@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Laser Heist - Webcam Pose Tracking Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0D10;
+    --surface: #13161C;
+    --surface-2: #1A1F28;
+    --border: rgba(255, 255, 255, 0.1);
+    --ink: #F4F6F8;
+    --muted: #94A0B2;
+    --emerald: #2CE88A;
+    --emerald-dim: rgba(44, 232, 138, 0.14);
+    --coral: #FF3B5C;
+    --coral-dim: rgba(255, 59, 92, 0.16);
+    --amber: #FFB020;
+    --amber-dim: rgba(255, 176, 32, 0.16);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 16px 20px;
+    gap: 12px;
+  }
+
+  /* Single-line top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 54px;
+    padding: 8px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--coral);
+    box-shadow: 0 0 12px var(--coral);
+  }
+
+  .brand h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .stats-strip {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .stat-cell {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .stat-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .stat-val.emerald {
+    color: var(--emerald);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  button {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:hover:not(:disabled) {
+    background: #232A36;
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--emerald);
+    outline-offset: 2px;
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--emerald);
+    color: #08120C;
+    border-color: transparent;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #4CF29E;
+    border-color: transparent;
+  }
+
+  .btn-danger {
+    background: var(--coral);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: #FF5975;
+    border-color: transparent;
+  }
+
+  .btn-cam-active {
+    background: var(--emerald-dim);
+    border-color: var(--emerald);
+    color: var(--emerald);
+  }
+
+  /* Main Arena */
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 430px;
+    background: #07090C;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+  }
+
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  #webcamVideo {
+    display: none;
+  }
+
+  /* Live HUD overlay inside stage */
+  .hud-overlay {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(11, 13, 16, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    padding: 6px 12px;
+    border-radius: 10px;
+  }
+
+  .hud-metric {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+
+  .hud-metric span.lbl {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .hud-metric span.val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shields-row {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .shield-pip {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--emerald);
+    box-shadow: 0 0 8px rgba(44, 232, 138, 0.6);
+  }
+
+  .shield-pip.lost {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: none;
+  }
+
+  .posture-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--ink);
+  }
+
+  .posture-pill.squat {
+    background: var(--emerald-dim);
+    color: var(--emerald);
+  }
+
+  .posture-pill.frozen {
+    background: var(--amber-dim);
+    color: var(--amber);
+  }
+
+  .posture-pill.alert {
+    background: var(--coral-dim);
+    color: var(--coral);
+  }
+
+  /* Overlays / Modals */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 9, 12, 0.84);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 10;
+  }
+
+  .modal-backdrop.hidden {
+    display: none;
+  }
+
+  .modal-panel {
+    width: 100%;
+    max-width: 460px;
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 24px 60px rgba(0, 0, 0, 0.65);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: left;
+  }
+
+  .modal-panel h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+
+  .modal-panel p {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .rule-list {
+    list-style: none;
+    border-top: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+
+  .rule-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .rule-list strong {
+    color: var(--ink);
+  }
+
+  .rule-list span {
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .modal-actions button {
+    flex: 1;
+    min-width: 140px;
+    padding: 11px 14px;
+    font-size: 14px;
+  }
+
+  .status-banner {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--amber);
+    margin-top: 12px;
+    min-height: 18px;
+  }
+
+  #handOverlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  button.hand-hover {
+    outline: 2px solid var(--emerald);
+    outline-offset: 2px;
+    box-shadow: 0 0 18px rgba(44, 232, 138, 0.35);
+  }
+
+  /* Bottom Controls Strip */
+  .controls-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    flex-wrap: wrap;
+  }
+
+  .touch-pad {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .touch-btn {
+    min-width: 82px;
+    padding: 10px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .touch-btn.active {
+    background: var(--emerald);
+    color: #08120C;
+    border-color: var(--emerald);
+  }
+
+  .hint-line {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .hint-line code {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.08);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 720px) {
+    .app-shell {
+      padding: 10px;
+    }
+    .stats-strip {
+      gap: 12px;
+    }
+    .stage-wrap {
+      min-height: 360px;
+    }
+    .controls-bar {
+      justify-content: center;
+    }
+    .hint-line {
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot" id="camIndicator"></div>
+      <h1>LASER HEIST</h1>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-cell">
+        <span class="stat-label">Stash</span>
+        <span class="stat-val emerald" id="bankedVal">$0</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">Streak</span>
+        <span class="stat-val" id="streakVal">0d</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">Best</span>
+        <span class="stat-val" id="bestVal">$0</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btnCamera" type="button">Enable Webcam</button>
+      <button id="btnCalibrate" type="button" disabled>Calibrate Pose</button>
+      <button id="btnMute" type="button">Sound: On</button>
+    </div>
+  </header>
+
+  <main class="stage-wrap" id="stageWrap">
+    <video id="webcamVideo" playsinline muted></video>
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hud-overlay">
+      <div class="hud-group">
+        <div class="hud-metric">
+          <span class="lbl">Floor</span>
+          <span class="val" id="hudFloor">1</span>
+        </div>
+        <div class="hud-metric">
+          <span class="lbl">Time</span>
+          <span class="val" id="hudTimer">15.0s</span>
+        </div>
+        <div class="hud-metric">
+          <span class="lbl">Bag</span>
+          <span class="val" style="color: var(--emerald);" id="hudBag">$0</span>
+        </div>
+        <div class="hud-metric">
+          <span class="lbl">Mult</span>
+          <span class="val" style="color: var(--amber);" id="hudMult">1.0x</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="shields-row" id="shieldsRow" aria-label="Shields">
+          <div class="shield-pip"></div>
+          <div class="shield-pip"></div>
+        </div>
+        <span class="posture-pill" id="posturePill">READY</span>
+      </div>
+    </div>
+
+    <!-- Start / Pause Modal -->
+    <div class="modal-backdrop" id="startModal">
+      <div class="modal-panel">
+        <h2>Crack the Vault</h2>
+        <p>Dodge lasers with your body using on-device MediaPipe pose tracking, or jump straight in with keyboard and touch controls.</p>
+        <ul class="rule-list">
+          <li><strong>Red High Beam</strong><span>Squat down to duck under</span></li>
+          <li><strong>Red Vertical Beam</strong><span>Sidestep into an open lane</span></li>
+          <li><strong>Amber Spotlight</strong><span>Freeze still while it scans you</span></li>
+          <li><strong>Emerald Gems</strong><span>Grab for loot and combo boost</span></li>
+        </ul>
+        <div class="modal-actions">
+          <button class="btn-primary" id="btnStartRun" type="button">Start Heist</button>
+          <button id="btnStartCam" type="button">Enable Webcam + Play</button>
+        </div>
+        <div class="status-banner" id="camStatus"></div>
+      </div>
+    </div>
+
+    <!-- Floor Cleared / Push-Your-Luck Extraction Modal -->
+    <div class="modal-backdrop hidden" id="extractModal">
+      <div class="modal-panel">
+        <h2 id="extractTitle">Floor 1 Cleared</h2>
+        <p id="extractDesc">Bank your unbanked loot now, or descend deeper for a higher multiplier. Getting busted forfeits unbanked loot.</p>
+        <ul class="rule-list">
+          <li><strong>Unbanked Bag</strong><span id="extractBag" style="color: var(--emerald); font-family: 'JetBrains Mono', monospace;">$0</span></li>
+          <li><strong>Next Floor Multiplier</strong><span id="extractNextMult" style="color: var(--amber); font-family: 'JetBrains Mono', monospace;">1.5x</span></li>
+        </ul>
+        <div class="modal-actions">
+          <button class="btn-primary" id="btnCashOut" type="button">Cash Out Safe</button>
+          <button class="btn-danger" id="btnGoDeeper" type="button">Risk Next Floor</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Busted / Game Over Modal -->
+    <div class="modal-backdrop hidden" id="bustModal">
+      <div class="modal-panel">
+        <h2 style="color: var(--coral);">Alarm Triggered</h2>
+        <p id="bustDesc">Security locked the vault and confiscated your unbanked bag. Your banked stash and streak remain safe.</p>
+        <ul class="rule-list">
+          <li><strong>Floor Reached</strong><span id="bustFloor">1</span></li>
+          <li><strong>Lost Bag</strong><span id="bustLost" style="color: var(--coral); font-family: 'JetBrains Mono', monospace;">$0</span></li>
+          <li><strong>Total Banked Stash</strong><span id="bustBanked" style="color: var(--emerald); font-family: 'JetBrains Mono', monospace;">$0</span></li>
+        </ul>
+        <div class="modal-actions">
+          <button class="btn-primary" id="btnRetry" type="button">Run It Back</button>
+        </div>
+      </div>
+    </div>
+
+    <canvas id="handOverlay"></canvas>
+  </main>
+
+  <footer class="controls-bar">
+    <div class="touch-pad">
+      <button class="touch-btn" id="btnLeft" type="button">LEFT (A)</button>
+      <button class="touch-btn" id="btnSquat" type="button">SQUAT (S)</button>
+      <button class="touch-btn" id="btnRight" type="button">RIGHT (D)</button>
+    </div>
+    <div class="hint-line">
+      Keyboard: <code>A</code>/<code>D</code> or Arrows to sidestep, hold <code>S</code>/<code>Down</code> to squat. With webcam on, hold your hand over menu buttons for 1s to click.
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // --- Persistent State (wrapped in try/catch for sandbox safety) ---
+  const STORAGE_KEY = 'laser_heist_proto_v1';
+  const defaultMeta = { banked: 0, best: 0, streak: 0, lastDay: '' };
+  let meta = { ...defaultMeta };
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) meta = { ...defaultMeta, ...JSON.parse(saved) };
+  } catch (_) {}
+
+  function saveMeta() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(meta)); } catch (_) {}
+  }
+
+  // --- Web Audio Synth (starts on first user gesture) ---
+  let audioCtx = null;
+  let muted = false;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTone(freq, dur, type = 'sine', gainVal = 0.08, slideTo = null) {
+    if (muted || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+
+  const sfx = {
+    gem: (combo) => playTone(520 + Math.min(combo, 10) * 55, 0.14, 'triangle', 0.11, 880 + combo * 40),
+    warn: () => playTone(220, 0.12, 'sawtooth', 0.04, 280),
+    hit: () => playTone(140, 0.28, 'sawtooth', 0.12, 55),
+    clear: () => {
+      playTone(440, 0.14, 'triangle', 0.1);
+      setTimeout(() => playTone(660, 0.18, 'triangle', 0.1), 110);
+      setTimeout(() => playTone(880, 0.26, 'triangle', 0.1), 220);
+    },
+    cashout: () => {
+      playTone(587, 0.12, 'sine', 0.1);
+      setTimeout(() => playTone(880, 0.25, 'sine', 0.12), 100);
+    }
+  };
+
+  // --- DOM References ---
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const handCanvas = document.getElementById('handOverlay');
+  const hctx = handCanvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+  const videoEl = document.getElementById('webcamVideo');
+
+  const els = {
+    banked: document.getElementById('bankedVal'),
+    streak: document.getElementById('streakVal'),
+    best: document.getElementById('bestVal'),
+    hudFloor: document.getElementById('hudFloor'),
+    hudTimer: document.getElementById('hudTimer'),
+    hudBag: document.getElementById('hudBag'),
+    hudMult: document.getElementById('hudMult'),
+    shieldsRow: document.getElementById('shieldsRow'),
+    posturePill: document.getElementById('posturePill'),
+    camIndicator: document.getElementById('camIndicator'),
+    camStatus: document.getElementById('camStatus'),
+    startModal: document.getElementById('startModal'),
+    extractModal: document.getElementById('extractModal'),
+    bustModal: document.getElementById('bustModal'),
+    extractTitle: document.getElementById('extractTitle'),
+    extractBag: document.getElementById('extractBag'),
+    extractNextMult: document.getElementById('extractNextMult'),
+    bustFloor: document.getElementById('bustFloor'),
+    bustLost: document.getElementById('bustLost'),
+    bustBanked: document.getElementById('bustBanked'),
+    btnCamera: document.getElementById('btnCamera'),
+    btnCalibrate: document.getElementById('btnCalibrate'),
+    btnMute: document.getElementById('btnMute'),
+    btnStartRun: document.getElementById('btnStartRun'),
+    btnStartCam: document.getElementById('btnStartCam'),
+    btnCashOut: document.getElementById('btnCashOut'),
+    btnGoDeeper: document.getElementById('btnGoDeeper'),
+    btnRetry: document.getElementById('btnRetry'),
+    btnLeft: document.getElementById('btnLeft'),
+    btnSquat: document.getElementById('btnSquat'),
+    btnRight: document.getElementById('btnRight')
+  };
+
+  // --- Game Constants & State ---
+  const FLOOR_DURATION = 15.0;
+  const LANE_CENTERS = [0.22, 0.50, 0.78];
+
+  const state = {
+    mode: 'MENU', // MENU | PLAYING | EXTRACT | BUSTED
+    floor: 1,
+    timer: FLOOR_DURATION,
+    bag: 0,
+    mult: 1.0,
+    combo: 0,
+    shields: 2,
+    invuln: 0,
+    shake: 0,
+    hazards: [],
+    gems: [],
+    particles: [],
+    spawnCooldown: 1.1,
+    gemCooldown: 1.4,
+    // Player normalized state (x: 0..1, squat: boolean, motion: 0..1)
+    player: {
+      x: 0.5,
+      targetX: 0.5,
+      squat: false,
+      motion: 0,
+      prevX: 0.5,
+      prevSquat: false
+    }
+  };
+
+  // --- Input State (Keyboard / Touch) ---
+  const keys = { left: false, right: false, squat: false };
+
+  // --- Webcam & MediaPipe Pose Tracking State ---
+  // shortcut: loads MediaPipe Tasks Vision dynamically from jsDelivr on user click; falls back cleanly to keyboard/touch if camera or CDN is unavailable.
+  const CALIBRATE_DELAY_SEC = 5;
+  const cam = {
+    active: false,
+    loading: false,
+    landmarker: null,
+    lastVideoTime: -1,
+    landmarks: null,
+    baselineShoulderY: 0.38,
+    smoothX: 0.5,
+    smoothY: 0.38,
+    prevSmoothX: 0.5,
+    prevSmoothY: 0.38,
+    calibrating: false,
+    calibrateRemaining: 0,
+    calibrateTimerId: null,
+    hands: [
+      { x: 0.3, y: 0.5, visible: false },
+      { x: 0.7, y: 0.5, visible: false }
+    ],
+    dwellTarget: null,
+    dwellTime: 0,
+    dwellCooldown: 0
+  };
+  const DWELL_CLICK_SEC = 1.0;
+
+  async function enableWebcam() {
+    if (cam.loading) return false;
+    if (cam.active) {
+      disableWebcam();
+      return false;
+    }
+    ensureAudio();
+    cam.loading = true;
+    els.btnCamera.disabled = true;
+    els.btnCamera.textContent = 'Loading Pose AI...';
+    els.camStatus.textContent = 'Requesting camera access and loading MediaPipe Pose...';
+
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Camera API unavailable in this browser.');
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+        audio: false
+      });
+      videoEl.srcObject = stream;
+      await videoEl.play();
+
+      const visionMod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/vision_bundle.mjs');
+      const fileset = await visionMod.FilesetResolver.forVisionTasks(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/wasm'
+      );
+      cam.landmarker = await visionMod.PoseLandmarker.createFromOptions(fileset, {
+        baseOptions: {
+          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+          delegate: 'GPU'
+        },
+        runningMode: 'VIDEO',
+        numPoses: 1
+      });
+
+      cam.active = true;
+      cam.lastVideoTime = -1;
+      els.btnCamera.textContent = 'Webcam: Live';
+      els.btnCamera.classList.add('btn-cam-active');
+      els.btnCalibrate.disabled = false;
+      els.camIndicator.style.background = 'var(--emerald)';
+      els.camIndicator.style.boxShadow = '0 0 12px var(--emerald)';
+      els.camStatus.textContent = 'Webcam pose tracking active. Stand back 1.5m so your torso is visible.';
+      return true;
+    } catch (err) {
+      els.camStatus.textContent = 'Camera unavailable (' + (err.message || 'blocked') + '). Keyboard & touch controls are ready.';
+      disableWebcam();
+      return false;
+    } finally {
+      cam.loading = false;
+      els.btnCamera.disabled = false;
+    }
+  }
+
+  function cancelCalibration() {
+    if (cam.calibrateTimerId) {
+      clearInterval(cam.calibrateTimerId);
+      cam.calibrateTimerId = null;
+    }
+    cam.calibrating = false;
+    cam.calibrateRemaining = 0;
+    els.btnCalibrate.textContent = 'Calibrate Pose';
+  }
+
+  function disableWebcam() {
+    cancelCalibration();
+    cam.active = false;
+    cam.landmarks = null;
+    if (videoEl.srcObject) {
+      videoEl.srcObject.getTracks().forEach(t => t.stop());
+      videoEl.srcObject = null;
+    }
+    els.btnCamera.textContent = 'Enable Webcam';
+    els.btnCamera.classList.remove('btn-cam-active');
+    els.btnCalibrate.disabled = true;
+    els.camIndicator.style.background = 'var(--coral)';
+    els.camIndicator.style.boxShadow = '0 0 12px var(--coral)';
+  }
+
+  function finishCalibration() {
+    cancelCalibration();
+    const ls = cam.landmarks && cam.landmarks[11];
+    const rs = cam.landmarks && cam.landmarks[12];
+    if (ls && rs) {
+      cam.baselineShoulderY = (ls.y + rs.y) * 0.5;
+      els.camStatus.textContent = 'Standing posture calibrated.';
+      playTone(660, 0.12, 'triangle', 0.1, 880);
+    } else {
+      els.camStatus.textContent = 'No pose detected. Step into view and calibrate again.';
+      playTone(200, 0.16, 'sawtooth', 0.07);
+    }
+  }
+
+  function calibratePose() {
+    if (!cam.active) return;
+    ensureAudio();
+    if (cam.calibrating) {
+      cancelCalibration();
+      els.camStatus.textContent = 'Calibration canceled.';
+      return;
+    }
+    cam.calibrating = true;
+    cam.calibrateRemaining = CALIBRATE_DELAY_SEC;
+    els.btnCalibrate.textContent = 'Cancel (' + cam.calibrateRemaining + 's)';
+    els.camStatus.textContent = 'Move to your play spot. Calibrating in ' + cam.calibrateRemaining + 's...';
+    playTone(440, 0.08, 'sine', 0.07);
+
+    cam.calibrateTimerId = setInterval(() => {
+      cam.calibrateRemaining -= 1;
+      if (cam.calibrateRemaining <= 0) {
+        finishCalibration();
+      } else {
+        els.btnCalibrate.textContent = 'Cancel (' + cam.calibrateRemaining + 's)';
+        els.camStatus.textContent = 'Move to your play spot. Calibrating in ' + cam.calibrateRemaining + 's...';
+        playTone(440 + (CALIBRATE_DELAY_SEC - cam.calibrateRemaining) * 50, 0.08, 'sine', 0.07);
+      }
+    }, 1000);
+  }
+
+  function pollWebcamPose(nowMs) {
+    if (!cam.active || !cam.landmarker || videoEl.readyState < 2) return;
+    if (videoEl.currentTime === cam.lastVideoTime) return;
+    cam.lastVideoTime = videoEl.currentTime;
+
+    try {
+      const res = cam.landmarker.detectForVideo(videoEl, nowMs);
+      if (res.landmarks && res.landmarks.length > 0) {
+        const lm = res.landmarks[0];
+        cam.landmarks = lm;
+        const ls = lm[11];
+        const rs = lm[12];
+        if (ls && rs) {
+          // Mirror X so moving right in real life moves right on screen
+          const rawX = 1 - ((ls.x + rs.x) * 0.5);
+          const rawY = (ls.y + rs.y) * 0.5;
+          cam.prevSmoothX = cam.smoothX;
+          cam.prevSmoothY = cam.smoothY;
+          cam.smoothX += (rawX - cam.smoothX) * 0.35;
+          cam.smoothY += (rawY - cam.smoothY) * 0.35;
+
+          const clampedX = Math.max(0.12, Math.min(0.88, cam.smoothX));
+          state.player.x = clampedX;
+          // Squat if shoulders drop > 12% of frame height below calibrated standing baseline
+          state.player.squat = (cam.smoothY - cam.baselineShoulderY) > 0.11;
+
+          const delta = Math.hypot(cam.smoothX - cam.prevSmoothX, cam.smoothY - cam.prevSmoothY);
+          state.player.motion = Math.min(1, delta * 24);
+        }
+
+        // Track both hands for dwell-to-click menu buttons (mirrored X)
+        const handPairs = [[19, 15], [20, 16]];
+        for (let i = 0; i < 2; i++) {
+          const pt = lm[handPairs[i][0]] || lm[handPairs[i][1]];
+          const vis = pt && (pt.visibility === undefined || pt.visibility > 0.35);
+          if (vis) {
+            const hx = Math.max(0.02, Math.min(0.98, 1 - pt.x));
+            const hy = Math.max(0.02, Math.min(0.98, pt.y));
+            cam.hands[i].x += (hx - cam.hands[i].x) * 0.42;
+            cam.hands[i].y += (hy - cam.hands[i].y) * 0.42;
+            cam.hands[i].visible = true;
+          } else {
+            cam.hands[i].visible = false;
+          }
+        }
+      } else {
+        cam.hands[0].visible = false;
+        cam.hands[1].visible = false;
+      }
+    } catch (_) {}
+  }
+
+  // --- Pure Game Logic Helpers (also unit-checked on load) ---
+  function calcNextMultiplier(floor) {
+    return Number((1 + floor * 0.5).toFixed(1));
+  }
+
+  function calcDwellProgress(elapsedSec, durationSec = DWELL_CLICK_SEC) {
+    if (durationSec <= 0) return 1;
+    return Math.max(0, Math.min(1, elapsedSec / durationSec));
+  }
+
+  function clearHandHover() {
+    if (cam.dwellTarget) {
+      cam.dwellTarget.classList.remove('hand-hover');
+      cam.dwellTarget = null;
+    }
+    cam.dwellTime = 0;
+  }
+
+  function updateHandMenuDwell(dt) {
+    if (cam.dwellCooldown > 0) cam.dwellCooldown = Math.max(0, cam.dwellCooldown - dt);
+    if (!cam.active || state.mode === 'PLAYING' || cam.calibrating) {
+      clearHandHover();
+      return;
+    }
+    const stageRect = stageWrap.getBoundingClientRect();
+    const visibleButtons = Array.from(
+      stageWrap.querySelectorAll('.modal-backdrop:not(.hidden) button:not(:disabled)')
+    );
+
+    let hitBtn = null;
+    for (let i = 0; i < cam.hands.length; i++) {
+      const h = cam.hands[i];
+      if (!h.visible) continue;
+      const clientX = stageRect.left + h.x * stageRect.width;
+      const clientY = stageRect.top + h.y * stageRect.height;
+      for (const btn of visibleButtons) {
+        const r = btn.getBoundingClientRect();
+        // Generous 10px padding around buttons for comfortable air-pointing
+        if (clientX >= r.left - 10 && clientX <= r.right + 10 && clientY >= r.top - 10 && clientY <= r.bottom + 10) {
+          hitBtn = btn;
+          break;
+        }
+      }
+      if (hitBtn) break;
+    }
+
+    if (hitBtn && cam.dwellCooldown <= 0) {
+      if (cam.dwellTarget !== hitBtn) {
+        clearHandHover();
+        cam.dwellTarget = hitBtn;
+        cam.dwellTarget.classList.add('hand-hover');
+      }
+      cam.dwellTime += dt;
+      if (cam.dwellTime >= DWELL_CLICK_SEC) {
+        const toClick = cam.dwellTarget;
+        clearHandHover();
+        cam.dwellCooldown = 0.9;
+        playTone(740, 0.11, 'triangle', 0.1, 980);
+        toClick.click();
+      }
+    } else {
+      clearHandHover();
+    }
+  }
+
+  function renderHandOverlay() {
+    const w = handCanvas.clientWidth;
+    const h = handCanvas.clientHeight;
+    hctx.clearRect(0, 0, w, h);
+    if (!cam.active || state.mode === 'PLAYING' || cam.calibrating) return;
+
+    const prog = calcDwellProgress(cam.dwellTime);
+    for (let i = 0; i < cam.hands.length; i++) {
+      const hand = cam.hands[i];
+      if (!hand.visible) continue;
+      const cx = hand.x * w;
+      const cy = hand.y * h;
+
+      // Outer halo
+      hctx.beginPath();
+      hctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      hctx.fillStyle = cam.dwellTarget ? 'rgba(44, 232, 138, 0.22)' : 'rgba(244, 246, 248, 0.16)';
+      hctx.fill();
+      hctx.lineWidth = 2;
+      hctx.strokeStyle = cam.dwellTarget ? '#2CE88A' : 'rgba(244, 246, 248, 0.75)';
+      hctx.stroke();
+
+      // Dwell progress arc
+      if (cam.dwellTarget && prog > 0) {
+        hctx.beginPath();
+        hctx.arc(cx, cy, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+        hctx.lineWidth = 4;
+        hctx.strokeStyle = '#2CE88A';
+        hctx.stroke();
+      }
+
+      // Center pointer dot
+      hctx.beginPath();
+      hctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      hctx.fillStyle = '#F4F6F8';
+      hctx.fill();
+    }
+  }
+
+  function isPlayerHitByHazard(player, h) {
+    if (h.phase !== 'ACTIVE') return false;
+    if (h.type === 'HIGH_BEAM') {
+      return !player.squat;
+    }
+    if (h.type === 'VERT_LANE') {
+      return Math.abs(player.x - LANE_CENTERS[h.lane]) < 0.12;
+    }
+    if (h.type === 'SPOTLIGHT') {
+      const inCone = Math.abs(player.x - h.x) < h.width * 0.5;
+      return inCone && player.motion > 0.22;
+    }
+    return false;
+  }
+
+  function spawnParticles(px, py, color, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 60 + Math.random() * 190;
+      state.particles.push({
+        x: px, y: py,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 0.45 + Math.random() * 0.25,
+        maxLife: 0.7,
+        color
+      });
+    }
+  }
+
+  // --- Run Lifecycle ---
+  function updateMetaUI() {
+    els.banked.textContent = '$' + meta.banked.toLocaleString();
+    els.streak.textContent = meta.streak + 'd';
+    els.best.textContent = '$' + meta.best.toLocaleString();
+  }
+
+  function updateHudUI() {
+    els.hudFloor.textContent = String(state.floor);
+    els.hudTimer.textContent = Math.max(0, state.timer).toFixed(1) + 's';
+    els.hudBag.textContent = '$' + Math.round(state.bag).toLocaleString();
+    els.hudMult.textContent = state.mult.toFixed(1) + 'x';
+
+    const pips = els.shieldsRow.children;
+    for (let i = 0; i < pips.length; i++) {
+      pips[i].classList.toggle('lost', i >= state.shields);
+    }
+
+    const p = state.player;
+    els.posturePill.className = 'posture-pill';
+    if (state.invuln > 0) {
+      els.posturePill.textContent = 'HIT!';
+      els.posturePill.classList.add('alert');
+    } else if (p.squat) {
+      els.posturePill.textContent = 'SQUATTING';
+      els.posturePill.classList.add('squat');
+    } else if (p.motion < 0.14) {
+      els.posturePill.textContent = 'FROZEN';
+      els.posturePill.classList.add('frozen');
+    } else {
+      els.posturePill.textContent = 'MOVING';
+    }
+  }
+
+  function startNewHeist() {
+    ensureAudio();
+    state.floor = 1;
+    state.mult = 1.0;
+    state.bag = 0;
+    state.combo = 0;
+    state.shields = 2;
+    startFloor();
+  }
+
+  function startFloor() {
+    state.mode = 'PLAYING';
+    state.timer = FLOOR_DURATION;
+    state.invuln = 0;
+    state.hazards = [];
+    state.gems = [];
+    state.spawnCooldown = 1.0;
+    state.gemCooldown = 0.8;
+    els.startModal.classList.add('hidden');
+    els.extractModal.classList.add('hidden');
+    els.bustModal.classList.add('hidden');
+    updateHudUI();
+  }
+
+  function openExtractModal() {
+    state.mode = 'EXTRACT';
+    sfx.clear();
+    // Floor clear bonus
+    state.bag += Math.round(150 * state.mult);
+    els.extractTitle.textContent = 'Floor ' + state.floor + ' Cleared';
+    els.extractBag.textContent = '$' + Math.round(state.bag).toLocaleString();
+    els.extractNextMult.textContent = calcNextMultiplier(state.floor).toFixed(1) + 'x';
+    els.extractModal.classList.remove('hidden');
+    updateHudUI();
+  }
+
+  function cashOut() {
+    ensureAudio();
+    sfx.cashout();
+    const haul = Math.round(state.bag);
+    meta.banked += haul;
+    if (haul > meta.best) meta.best = haul;
+    const today = new Date().toISOString().slice(0, 10);
+    if (meta.lastDay !== today) {
+      meta.streak += 1;
+      meta.lastDay = today;
+    }
+    saveMeta();
+    updateMetaUI();
+    state.mode = 'MENU';
+    els.extractModal.classList.add('hidden');
+    els.startModal.classList.remove('hidden');
+    els.camStatus.textContent = 'Banked $' + haul.toLocaleString() + '! Streak: ' + meta.streak + ' day(s).';
+  }
+
+  function goDeeper() {
+    ensureAudio();
+    state.floor += 1;
+    state.mult = calcNextMultiplier(state.floor - 1);
+    startFloor();
+  }
+
+  function triggerBust() {
+    state.mode = 'BUSTED';
+    sfx.hit();
+    els.bustFloor.textContent = String(state.floor);
+    els.bustLost.textContent = '$' + Math.round(state.bag).toLocaleString();
+    els.bustBanked.textContent = '$' + meta.banked.toLocaleString();
+    els.bustModal.classList.remove('hidden');
+  }
+
+  // --- Hazard & Gem Spawning ---
+  function spawnHazard() {
+    const speedScale = 1 + (state.floor - 1) * 0.16;
+    const warnDur = Math.max(0.65, 1.15 - (state.floor - 1) * 0.08);
+    const roll = Math.random();
+
+    sfx.warn();
+    if (roll < 0.36) {
+      state.hazards.push({
+        type: 'HIGH_BEAM',
+        phase: 'WARN',
+        t: warnDur,
+        activeDur: Math.max(0.85, 1.25 / speedScale),
+        hitApplied: false
+      });
+    } else if (roll < 0.74) {
+      // Block 1 lane on floor 1, up to 2 lanes on floor 2+
+      const laneA = Math.floor(Math.random() * 3);
+      state.hazards.push({
+        type: 'VERT_LANE',
+        lane: laneA,
+        phase: 'WARN',
+        t: warnDur,
+        activeDur: Math.max(0.85, 1.2 / speedScale),
+        hitApplied: false
+      });
+      if (state.floor >= 2 && Math.random() < 0.55) {
+        const laneB = (laneA + 1 + Math.floor(Math.random() * 2)) % 3;
+        state.hazards.push({
+          type: 'VERT_LANE',
+          lane: laneB,
+          phase: 'WARN',
+          t: warnDur,
+          activeDur: Math.max(0.85, 1.2 / speedScale),
+          hitApplied: false
+        });
+      }
+    } else {
+      const fromLeft = Math.random() < 0.5;
+      state.hazards.push({
+        type: 'SPOTLIGHT',
+        phase: 'WARN',
+        t: warnDur,
+        activeDur: 2.3,
+        x: fromLeft ? 0.08 : 0.92,
+        vx: (fromLeft ? 1 : -1) * (0.36 + state.floor * 0.04),
+        width: 0.24,
+        hitApplied: false
+      });
+    }
+  }
+
+  function spawnGem() {
+    const lane = Math.floor(Math.random() * 3);
+    const low = Math.random() < 0.45;
+    state.gems.push({
+      x: LANE_CENTERS[lane],
+      low,
+      life: 3.6,
+      value: Math.round(50 * state.mult)
+    });
+  }
+
+  // --- Update Loop ---
+  function update(dt, nowMs) {
+    pollWebcamPose(nowMs);
+    updateHandMenuDwell(dt);
+
+    // Keyboard / Touch movement when webcam is off
+    if (!cam.active) {
+      const p = state.player;
+      p.prevX = p.x;
+      p.prevSquat = p.squat;
+      const moveSpeed = 1.35;
+      if (keys.left) p.x -= moveSpeed * dt;
+      if (keys.right) p.x += moveSpeed * dt;
+      p.x = Math.max(0.14, Math.min(0.86, p.x));
+      p.squat = keys.squat;
+
+      const moved = Math.abs(p.x - p.prevX) > 0.001 || p.squat !== p.prevSquat;
+      p.motion = moved ? 0.85 : Math.max(0, p.motion - dt * 5.5);
+    }
+
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
+
+    // Particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+
+    if (state.mode !== 'PLAYING') return;
+
+    state.timer -= dt;
+    if (state.invuln > 0) state.invuln = Math.max(0, state.invuln - dt);
+
+    if (state.timer <= 0) {
+      openExtractModal();
+      return;
+    }
+
+    state.spawnCooldown -= dt;
+    if (state.spawnCooldown <= 0) {
+      spawnHazard();
+      state.spawnCooldown = Math.max(1.15, 2.25 - (state.floor - 1) * 0.18);
+    }
+
+    state.gemCooldown -= dt;
+    if (state.gemCooldown <= 0 && state.gems.length < 2) {
+      spawnGem();
+      state.gemCooldown = 1.85;
+    }
+
+    // Update Hazards
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    for (let i = state.hazards.length - 1; i >= 0; i--) {
+      const hz = state.hazards[i];
+      hz.t -= dt;
+      if (hz.phase === 'WARN' && hz.t <= 0) {
+        hz.phase = 'ACTIVE';
+        hz.t = hz.activeDur;
+        playTone(180, 0.08, 'square', 0.04, 120);
+      } else if (hz.phase === 'ACTIVE') {
+        if (hz.type === 'SPOTLIGHT') {
+          hz.x += hz.vx * dt;
+        }
+        if (state.invuln <= 0 && isPlayerHitByHazard(state.player, hz)) {
+          state.shields -= 1;
+          state.combo = 0;
+          state.invuln = 1.25;
+          state.shake = 12;
+          spawnParticles(state.player.x * w, h * (state.player.squat ? 0.76 : 0.56), '#FF3B5C', 22);
+          if (state.shields <= 0) {
+            triggerBust();
+            return;
+          } else {
+            sfx.hit();
+          }
+        }
+        if (hz.t <= 0) state.hazards.splice(i, 1);
+      }
+    }
+
+    // Update Gems
+    for (let i = state.gems.length - 1; i >= 0; i--) {
+      const g = state.gems[i];
+      g.life -= dt;
+      const dx = Math.abs(state.player.x - g.x);
+      const postureMatch = !g.low || state.player.squat;
+      if (dx < 0.11 && postureMatch) {
+        state.combo += 1;
+        const earned = g.value + state.combo * 10;
+        state.bag += earned;
+        sfx.gem(state.combo);
+        spawnParticles(g.x * w, h * (g.low ? 0.78 : 0.48), '#2CE88A', 14);
+        state.gems.splice(i, 1);
+        continue;
+      }
+      if (g.life <= 0) state.gems.splice(i, 1);
+    }
+
+    updateHudUI();
+  }
+
+  // --- Render Loop ---
+  function render() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    ctx.save();
+    ctx.clearRect(0, 0, w, h);
+
+    if (state.shake > 0) {
+      ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+    }
+
+    // Background: Mirrored Webcam Feed (if active) or Tactical Vault Grid
+    if (cam.active && videoEl.readyState >= 2) {
+      ctx.save();
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.globalAlpha = 0.42;
+      const vRatio = videoEl.videoWidth / videoEl.videoHeight;
+      const cRatio = w / h;
+      let dw = w, dh = h, dx = 0, dy = 0;
+      if (cRatio > vRatio) {
+        dh = w / vRatio;
+        dy = (h - dh) * 0.5;
+      } else {
+        dw = h * vRatio;
+        dx = (w - dw) * 0.5;
+      }
+      ctx.drawImage(videoEl, dx, dy, dw, dh);
+      ctx.restore();
+    } else {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#0B0F15');
+      grad.addColorStop(1, '#07090C');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // Floor & 3 Tactical Lanes
+    const floorY = h * 0.86;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, floorY);
+    ctx.lineTo(w, floorY);
+    ctx.stroke();
+
+    for (let i = 0; i < 3; i++) {
+      const lx = LANE_CENTERS[i] * w;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.setLineDash([6, 8]);
+      ctx.beginPath();
+      ctx.moveTo(lx, 64);
+      ctx.lineTo(lx, floorY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Draw Live Skeleton Overlay when Webcam is Active
+    if (cam.active && cam.landmarks) {
+      const pairs = [
+        [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
+        [11, 23], [12, 24], [23, 24], [23, 25], [24, 26]
+      ];
+      ctx.strokeStyle = state.player.squat ? 'rgba(44, 232, 138, 0.85)' : 'rgba(244, 246, 248, 0.65)';
+      ctx.lineWidth = 3;
+      pairs.forEach(([a, b]) => {
+        const la = cam.landmarks[a];
+        const lb = cam.landmarks[b];
+        if (!la || !lb) return;
+        ctx.beginPath();
+        ctx.moveTo((1 - la.x) * w, la.y * h);
+        ctx.lineTo((1 - lb.x) * w, lb.y * h);
+        ctx.stroke();
+      });
+    }
+
+    // Draw Player Tactical Silhouette
+    const px = state.player.x * w;
+    const isSquat = state.player.squat;
+    const bodyH = isSquat ? h * 0.20 : h * 0.38;
+    const bodyW = isSquat ? 56 : 44;
+    const topY = floorY - bodyH;
+
+    ctx.save();
+    if (state.invuln > 0 && Math.floor(state.invuln * 16) % 2 === 0) {
+      ctx.globalAlpha = 0.45;
+    }
+    ctx.fillStyle = isSquat ? 'rgba(44, 232, 138, 0.24)' : 'rgba(244, 246, 248, 0.16)';
+    ctx.strokeStyle = isSquat ? '#2CE88A' : '#F4F6F8';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(px - bodyW * 0.5, topY + 26, bodyW, bodyH - 26, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    // Head
+    ctx.beginPath();
+    ctx.arc(px, topY + 12, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw Gems
+    const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.12;
+    state.gems.forEach(g => {
+      const gx = g.x * w;
+      const gy = h * (g.low ? 0.76 : 0.50);
+      const r = 13 * pulse;
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#2CE88A';
+      ctx.shadowColor = '#2CE88A';
+      ctx.shadowBlur = 14;
+      ctx.fillRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
+      ctx.restore();
+      if (g.low) {
+        ctx.fillStyle = '#2CE88A';
+        ctx.font = '700 11px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SQUAT', gx, gy + 26);
+      }
+    });
+
+    // Draw Hazards
+    state.hazards.forEach(hz => {
+      if (hz.type === 'HIGH_BEAM') {
+        const beamY = h * 0.54;
+        if (hz.phase === 'WARN') {
+          ctx.strokeStyle = 'rgba(255, 59, 92, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([10, 8]);
+          ctx.beginPath();
+          ctx.moveTo(0, beamY);
+          ctx.lineTo(w, beamY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#FF3B5C';
+          ctx.font = '700 12px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('HIGH LASER INCOMING - SQUAT', w * 0.5, beamY - 12);
+        } else {
+          ctx.save();
+          ctx.strokeStyle = '#FF3B5C';
+          ctx.shadowColor = '#FF3B5C';
+          ctx.shadowBlur = 18;
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(0, beamY);
+          ctx.lineTo(w, beamY);
+          ctx.stroke();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else if (hz.type === 'VERT_LANE') {
+        const lx = LANE_CENTERS[hz.lane] * w;
+        if (hz.phase === 'WARN') {
+          ctx.fillStyle = 'rgba(255, 59, 92, 0.08)';
+          ctx.fillRect(lx - w * 0.11, 56, w * 0.22, floorY - 56);
+          ctx.strokeStyle = 'rgba(255, 59, 92, 0.7)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 8]);
+          ctx.beginPath();
+          ctx.moveTo(lx, 56);
+          ctx.lineTo(lx, floorY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#FF3B5C';
+          ctx.font = '700 12px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('SIDESTEP', lx, 82);
+        } else {
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 59, 92, 0.16)';
+          ctx.fillRect(lx - w * 0.11, 56, w * 0.22, floorY - 56);
+          ctx.strokeStyle = '#FF3B5C';
+          ctx.shadowColor = '#FF3B5C';
+          ctx.shadowBlur = 18;
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(lx, 56);
+          ctx.lineTo(lx, floorY);
+          ctx.stroke();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else if (hz.type === 'SPOTLIGHT') {
+        const sx = hz.x * w;
+        const sw = hz.width * w;
+        if (hz.phase === 'WARN') {
+          ctx.fillStyle = 'rgba(255, 176, 32, 0.12)';
+          ctx.fillRect(sx - sw * 0.5, 56, sw, floorY - 56);
+          ctx.fillStyle = '#FFB020';
+          ctx.font = '700 12px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('SPOTLIGHT - FREEZE', w * 0.5, 96);
+        } else {
+          const coneGrad = ctx.createLinearGradient(sx, 56, sx, floorY);
+          coneGrad.addColorStop(0, 'rgba(255, 176, 32, 0.34)');
+          coneGrad.addColorStop(1, 'rgba(255, 176, 32, 0.08)');
+          ctx.fillStyle = coneGrad;
+          ctx.beginPath();
+          ctx.moveTo(sx - sw * 0.2, 56);
+          ctx.lineTo(sx + sw * 0.2, 56);
+          ctx.lineTo(sx + sw * 0.55, floorY);
+          ctx.lineTo(sx - sw * 0.55, floorY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 176, 32, 0.6)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+    });
+
+    // Particles
+    state.particles.forEach(pt => {
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
+    });
+    ctx.globalAlpha = 1;
+
+    // Large distance-readable calibration countdown overlay
+    if (cam.calibrating && cam.calibrateRemaining > 0) {
+      ctx.fillStyle = 'rgba(7, 9, 12, 0.62)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#2CE88A';
+      ctx.font = '800 96px Syne, sans-serif';
+      ctx.fillText(String(cam.calibrateRemaining), w * 0.5, h * 0.52);
+      ctx.fillStyle = '#F4F6F8';
+      ctx.font = '700 15px JetBrains Mono, monospace';
+      ctx.fillText('GET INTO POSITION AND STAND STILL', w * 0.5, h * 0.52 + 42);
+    }
+
+    ctx.restore();
+  }
+
+  // --- Resize & Animation Loop ---
+  function resizeCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    handCanvas.width = canvas.width;
+    handCanvas.height = canvas.height;
+    hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    render();
+    renderHandOverlay();
+  }
+
+  let lastTs = 0;
+  let rafId = null;
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    update(dt, ts);
+    render();
+    renderHandOverlay();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // --- Event Listeners ---
+  window.addEventListener('resize', resizeCanvas);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.squat = true;
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.squat = false;
+  });
+
+  function bindHold(btn, keyName) {
+    const on = (e) => {
+      e.preventDefault();
+      ensureAudio();
+      keys[keyName] = true;
+      btn.classList.add('active');
+    };
+    const off = () => {
+      keys[keyName] = false;
+      btn.classList.remove('active');
+    };
+    btn.addEventListener('pointerdown', on);
+    btn.addEventListener('pointerup', off);
+    btn.addEventListener('pointerleave', off);
+    btn.addEventListener('pointercancel', off);
+  }
+
+  bindHold(els.btnLeft, 'left');
+  bindHold(els.btnSquat, 'squat');
+  bindHold(els.btnRight, 'right');
+
+  els.btnCamera.addEventListener('click', enableWebcam);
+  els.btnCalibrate.addEventListener('click', calibratePose);
+  els.btnMute.addEventListener('click', () => {
+    ensureAudio();
+    muted = !muted;
+    els.btnMute.textContent = muted ? 'Sound: Off' : 'Sound: On';
+  });
+
+  els.btnStartRun.addEventListener('click', startNewHeist);
+  els.btnStartCam.addEventListener('click', async () => {
+    await enableWebcam();
+    startNewHeist();
+  });
+  els.btnCashOut.addEventListener('click', cashOut);
+  els.btnGoDeeper.addEventListener('click', goDeeper);
+  els.btnRetry.addEventListener('click', startNewHeist);
+
+  // --- Minimal Self-Check (collision & multiplier math) ---
+  function runSelfCheck() {
+    console.assert(CALIBRATE_DELAY_SEC === 5, 'Calibration delay is 5s');
+    console.assert(calcDwellProgress(0.5, 1.0) === 0.5, 'Half dwell progress');
+    console.assert(calcDwellProgress(1.5, 1.0) === 1, 'Dwell progress clamped at 1');
+    console.assert(calcNextMultiplier(1) === 1.5, 'Floor 1 -> 1.5x');
+    console.assert(isPlayerHitByHazard({ x: 0.5, squat: false, motion: 0 }, { type: 'HIGH_BEAM', phase: 'ACTIVE' }) === true, 'Standing hit by high beam');
+    console.assert(isPlayerHitByHazard({ x: 0.5, squat: true, motion: 0 }, { type: 'HIGH_BEAM', phase: 'ACTIVE' }) === false, 'Squatting dodges high beam');
+    console.assert(isPlayerHitByHazard({ x: 0.5, squat: false, motion: 0.05 }, { type: 'SPOTLIGHT', phase: 'ACTIVE', x: 0.5, width: 0.24 }) === false, 'Frozen player safe in spotlight');
+    console.assert(isPlayerHitByHazard({ x: 0.5, squat: false, motion: 0.6 }, { type: 'SPOTLIGHT', phase: 'ACTIVE', x: 0.5, width: 0.24 }) === true, 'Moving player caught in spotlight');
+  }
+
+  window.onload = () => {
+    runSelfCheck();
+    updateMetaUI();
+    updateHudUI();
+    resizeCanvas();
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>
