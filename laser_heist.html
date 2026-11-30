@@ -535,6 +535,7 @@
         <p>Dodge lasers with your body using on-device MediaPipe pose tracking, or jump straight in with keyboard and touch controls.</p>
         <ul class="rule-list">
           <li><strong>Red High Beam</strong><span>Squat down to duck under</span></li>
+          <li><strong>Orange Low Beam</strong><span>Stand tall to clear it</span></li>
           <li><strong>Red Vertical Beam</strong><span>Sidestep into an open lane</span></li>
           <li><strong>Amber Spotlight</strong><span>Freeze still while it scans you</span></li>
           <li><strong>Emerald Gems</strong><span>Grab for loot and combo boost</span></li>
@@ -696,12 +697,15 @@
 
   // --- Game Constants & State ---
   const FLOOR_DURATION = 15.0;
+  const FLOOR_READY_SEC = 3;
   const LANE_CENTERS = [0.22, 0.50, 0.78];
 
   const state = {
     mode: 'MENU', // MENU | PLAYING | EXTRACT | BUSTED
     floor: 1,
     timer: FLOOR_DURATION,
+    readyTimer: 0,
+    readyLastSec: 0,
     bag: 0,
     mult: 1.0,
     combo: 0,
@@ -1030,10 +1034,23 @@
     }
   }
 
+  function canCollectGem(player, gem) {
+    return Math.abs(player.x - gem.x) < 0.11 && Boolean(gem.low) === Boolean(player.squat);
+  }
+
+  function canSpawnBeam(type, hazards) {
+    if (type === 'HIGH_BEAM') return !hazards.some(h => h.type === 'LOW_BEAM');
+    if (type === 'LOW_BEAM') return !hazards.some(h => h.type === 'HIGH_BEAM');
+    return true;
+  }
+
   function isPlayerHitByHazard(player, h) {
     if (h.phase !== 'ACTIVE') return false;
     if (h.type === 'HIGH_BEAM') {
       return !player.squat;
+    }
+    if (h.type === 'LOW_BEAM') {
+      return Boolean(player.squat);
     }
     if (h.type === 'VERT_LANE') {
       return Math.abs(player.x - LANE_CENTERS[h.lane]) < 0.12;
@@ -1080,7 +1097,10 @@
 
     const p = state.player;
     els.posturePill.className = 'posture-pill';
-    if (state.invuln > 0) {
+    if (state.mode === 'PLAYING' && state.readyTimer > 0) {
+      els.posturePill.textContent = 'GET READY';
+      els.posturePill.classList.add('frozen');
+    } else if (state.invuln > 0) {
       els.posturePill.textContent = 'HIT!';
       els.posturePill.classList.add('alert');
     } else if (p.squat) {
@@ -1107,7 +1127,10 @@
   function startFloor() {
     state.mode = 'PLAYING';
     state.timer = FLOOR_DURATION;
+    state.readyTimer = FLOOR_READY_SEC;
+    state.readyLastSec = FLOOR_READY_SEC;
     state.invuln = 0;
+    playTone(440, 0.08, 'sine', 0.07);
     state.hazards = [];
     state.gems = [];
     state.spawnCooldown = 1.0;
@@ -1172,7 +1195,7 @@
     const roll = Math.random();
 
     sfx.warn();
-    if (roll < 0.36) {
+    if (roll < 0.28 && canSpawnBeam('HIGH_BEAM', state.hazards)) {
       state.hazards.push({
         type: 'HIGH_BEAM',
         phase: 'WARN',
@@ -1180,7 +1203,15 @@
         activeDur: Math.max(0.85, 1.25 / speedScale),
         hitApplied: false
       });
-    } else if (roll < 0.74) {
+    } else if (roll < 0.52 && canSpawnBeam('LOW_BEAM', state.hazards)) {
+      state.hazards.push({
+        type: 'LOW_BEAM',
+        phase: 'WARN',
+        t: warnDur,
+        activeDur: Math.max(0.85, 1.25 / speedScale),
+        hitApplied: false
+      });
+    } else if (roll < 0.80) {
       // Block 1 lane on floor 1, up to 2 lanes on floor 2+
       const laneA = Math.floor(Math.random() * 3);
       state.hazards.push({
@@ -1261,6 +1292,21 @@
 
     if (state.mode !== 'PLAYING') return;
 
+    if (state.readyTimer > 0) {
+      state.readyTimer = Math.max(0, state.readyTimer - dt);
+      const secLeft = Math.ceil(state.readyTimer);
+      if (secLeft !== state.readyLastSec) {
+        state.readyLastSec = secLeft;
+        if (secLeft > 0) {
+          playTone(440 + (FLOOR_READY_SEC - secLeft) * 90, 0.08, 'sine', 0.07);
+        } else {
+          playTone(880, 0.15, 'triangle', 0.1);
+        }
+      }
+      updateHudUI();
+      return;
+    }
+
     state.timer -= dt;
     if (state.invuln > 0) state.invuln = Math.max(0, state.invuln - dt);
 
@@ -1316,9 +1362,7 @@
     for (let i = state.gems.length - 1; i >= 0; i--) {
       const g = state.gems[i];
       g.life -= dt;
-      const dx = Math.abs(state.player.x - g.x);
-      const postureMatch = !g.low || state.player.squat;
-      if (dx < 0.11 && postureMatch) {
+      if (canCollectGem(state.player, g)) {
         state.combo += 1;
         const earned = g.value + state.combo * 10;
         state.bag += earned;
@@ -1489,6 +1533,40 @@
           ctx.stroke();
           ctx.restore();
         }
+      } else if (hz.type === 'LOW_BEAM') {
+        const beamY = h * 0.78;
+        if (hz.phase === 'WARN') {
+          ctx.fillStyle = 'rgba(255, 122, 47, 0.10)';
+          ctx.fillRect(0, beamY - 18, w, floorY - (beamY - 18));
+          ctx.strokeStyle = 'rgba(255, 122, 47, 0.8)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([10, 8]);
+          ctx.beginPath();
+          ctx.moveTo(0, beamY);
+          ctx.lineTo(w, beamY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#FF7A2F';
+          ctx.font = '700 12px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('LOW LASER INCOMING - STAND UP', w * 0.5, beamY - 14);
+        } else {
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 122, 47, 0.16)';
+          ctx.fillRect(0, beamY - 16, w, floorY - (beamY - 16));
+          ctx.strokeStyle = '#FF7A2F';
+          ctx.shadowColor = '#FF7A2F';
+          ctx.shadowBlur = 18;
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(0, beamY);
+          ctx.lineTo(w, beamY);
+          ctx.stroke();
+          ctx.strokeStyle = '#FFF5EB';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        }
       } else if (hz.type === 'VERT_LANE') {
         const lx = LANE_CENTERS[hz.lane] * w;
         if (hz.phase === 'WARN') {
@@ -1559,6 +1637,20 @@
       ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
     });
     ctx.globalAlpha = 1;
+
+    // Pre-floor 3-second countdown overlay
+    if (state.mode === 'PLAYING' && state.readyTimer > 0 && !cam.calibrating) {
+      const secLeft = Math.ceil(state.readyTimer);
+      ctx.fillStyle = 'rgba(7, 9, 12, 0.45)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFB020';
+      ctx.font = '800 96px Syne, sans-serif';
+      ctx.fillText(String(secLeft), w * 0.5, h * 0.50);
+      ctx.fillStyle = '#F4F6F8';
+      ctx.font = '700 15px JetBrains Mono, monospace';
+      ctx.fillText('FLOOR ' + state.floor + ' - GET READY', w * 0.5, h * 0.50 + 40);
+    }
 
     // Large distance-readable calibration countdown overlay
     if (cam.calibrating && cam.calibrateRemaining > 0) {
@@ -1659,13 +1751,22 @@
   // --- Minimal Self-Check (collision & multiplier math) ---
   function runSelfCheck() {
     console.assert(CALIBRATE_DELAY_SEC === 5, 'Calibration delay is 5s');
+    console.assert(FLOOR_READY_SEC === 3, 'Floor start delay is 3s');
     console.assert(calcDwellProgress(0.5, 1.0) === 0.5, 'Half dwell progress');
     console.assert(calcDwellProgress(1.5, 1.0) === 1, 'Dwell progress clamped at 1');
     console.assert(calcNextMultiplier(1) === 1.5, 'Floor 1 -> 1.5x');
     console.assert(isPlayerHitByHazard({ x: 0.5, squat: false, motion: 0 }, { type: 'HIGH_BEAM', phase: 'ACTIVE' }) === true, 'Standing hit by high beam');
     console.assert(isPlayerHitByHazard({ x: 0.5, squat: true, motion: 0 }, { type: 'HIGH_BEAM', phase: 'ACTIVE' }) === false, 'Squatting dodges high beam');
+    console.assert(isPlayerHitByHazard({ x: 0.5, squat: true, motion: 0 }, { type: 'LOW_BEAM', phase: 'ACTIVE' }) === true, 'Squatting hit by low beam');
+    console.assert(isPlayerHitByHazard({ x: 0.5, squat: false, motion: 0 }, { type: 'LOW_BEAM', phase: 'ACTIVE' }) === false, 'Standing clears low beam');
+    console.assert(canSpawnBeam('HIGH_BEAM', [{ type: 'LOW_BEAM' }]) === false, 'Blocks high beam while low beam exists');
+    console.assert(canSpawnBeam('LOW_BEAM', [{ type: 'HIGH_BEAM' }]) === false, 'Blocks low beam while high beam exists');
     console.assert(isPlayerHitByHazard({ x: 0.5, squat: false, motion: 0.05 }, { type: 'SPOTLIGHT', phase: 'ACTIVE', x: 0.5, width: 0.24 }) === false, 'Frozen player safe in spotlight');
     console.assert(isPlayerHitByHazard({ x: 0.5, squat: false, motion: 0.6 }, { type: 'SPOTLIGHT', phase: 'ACTIVE', x: 0.5, width: 0.24 }) === true, 'Moving player caught in spotlight');
+    console.assert(canCollectGem({ x: 0.5, squat: false }, { x: 0.5, low: false }) === true, 'Standing collects top gem');
+    console.assert(canCollectGem({ x: 0.5, squat: true }, { x: 0.5, low: false }) === false, 'Squatting cannot collect top gem');
+    console.assert(canCollectGem({ x: 0.5, squat: true }, { x: 0.5, low: true }) === true, 'Squatting collects low gem');
+    console.assert(canCollectGem({ x: 0.5, squat: false }, { x: 0.5, low: true }) === false, 'Standing cannot collect low gem');
   }
 
   window.onload = () => {
