@@ -39,13 +39,13 @@
   }
 
   .app-shell {
+    height: 100dvh;
     min-height: 100dvh;
+    width: 100%;
     display: flex;
     flex-direction: column;
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 14px 16px 20px;
-    gap: 12px;
+    padding: clamp(8px, 1.2vmin, 22px);
+    gap: clamp(8px, 1.1vmin, 18px);
   }
 
   /* Single-line top bar */
@@ -53,24 +53,24 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    min-height: 54px;
-    padding: 8px 14px;
+    gap: clamp(10px, 1.4vmin, 24px);
+    min-height: clamp(50px, 6.2vmin, 88px);
+    padding: clamp(8px, 1vmin, 16px) clamp(12px, 1.8vmin, 28px);
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: clamp(10px, 1.4vmin, 18px);
     flex-wrap: wrap;
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: clamp(8px, 1vmin, 16px);
   }
 
   .brand-dot {
-    width: 10px;
-    height: 10px;
+    width: clamp(9px, 1.2vmin, 16px);
+    height: clamp(9px, 1.2vmin, 16px);
     border-radius: 50%;
     background: var(--coral);
     box-shadow: 0 0 12px var(--coral);
@@ -79,7 +79,7 @@
   .brand h1 {
     font-family: 'Syne', sans-serif;
     font-weight: 800;
-    font-size: 18px;
+    font-size: clamp(16px, 2.2vmin, 34px);
     letter-spacing: -0.02em;
     color: var(--ink);
   }
@@ -87,17 +87,17 @@
   .stats-strip {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: clamp(14px, 2.2vmin, 36px);
   }
 
   .stat-cell {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: clamp(5px, 0.7vmin, 12px);
   }
 
   .stat-label {
-    font-size: 11px;
+    font-size: clamp(11px, 1.25vmin, 18px);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--muted);
@@ -105,7 +105,7 @@
 
   .stat-val {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 14px;
+    font-size: clamp(13px, 1.75vmin, 26px);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
@@ -124,12 +124,12 @@
   button {
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-weight: 600;
-    font-size: 13px;
-    border-radius: 8px;
+    font-size: clamp(12px, 1.5vmin, 22px);
+    border-radius: clamp(8px, 1vmin, 14px);
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--ink);
-    padding: 8px 12px;
+    padding: clamp(7px, 0.9vmin, 14px) clamp(11px, 1.4vmin, 22px);
     cursor: pointer;
     transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     user-select: none;
@@ -223,23 +223,23 @@
   .hud-group {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: clamp(10px, 1.5vmin, 24px);
     background: rgba(11, 13, 16, 0.78);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    padding: 6px 12px;
-    border-radius: 10px;
+    padding: clamp(6px, 0.9vmin, 14px) clamp(12px, 1.6vmin, 24px);
+    border-radius: clamp(10px, 1.2vmin, 16px);
   }
 
   .hud-metric {
     display: flex;
     align-items: baseline;
-    gap: 5px;
+    gap: clamp(5px, 0.7vmin, 10px);
   }
 
   .hud-metric span.lbl {
-    font-size: 11px;
+    font-size: clamp(11px, 1.2vmin, 18px);
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -247,21 +247,21 @@
 
   .hud-metric span.val {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 14px;
+    font-size: clamp(14px, 1.9vmin, 28px);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 
   .shields-row {
     display: flex;
-    gap: 5px;
+    gap: clamp(5px, 0.7vmin, 10px);
     align-items: center;
   }
 
   .shield-pip {
-    width: 12px;
-    height: 12px;
-    border-radius: 3px;
+    width: clamp(12px, 1.5vmin, 22px);
+    height: clamp(12px, 1.5vmin, 22px);
+    border-radius: 4px;
     background: var(--emerald);
     box-shadow: 0 0 8px rgba(44, 232, 138, 0.6);
   }
@@ -273,10 +273,10 @@
 
   .posture-pill {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
+    font-size: clamp(12px, 1.45vmin, 22px);
     font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 6px;
+    padding: clamp(3px, 0.45vmin, 8px) clamp(8px, 1vmin, 16px);
+    border-radius: 8px;
     background: rgba(255, 255, 255, 0.08);
     color: var(--ink);
   }
@@ -315,44 +315,44 @@
 
   .modal-panel {
     width: 100%;
-    max-width: 460px;
+    max-width: clamp(440px, 46vw, 820px);
     background: var(--surface);
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 24px 60px rgba(0, 0, 0, 0.65);
-    border-radius: 16px;
-    padding: 24px;
+    border-radius: clamp(14px, 1.8vmin, 26px);
+    padding: clamp(22px, 2.8vmin, 44px);
     text-align: left;
   }
 
   .modal-panel h2 {
     font-family: 'Syne', sans-serif;
     font-weight: 800;
-    font-size: 28px;
-    line-height: 1.1;
+    font-size: clamp(26px, 3.6vmin, 54px);
+    line-height: 1.08;
     letter-spacing: -0.02em;
-    margin-bottom: 10px;
+    margin-bottom: clamp(10px, 1.2vmin, 18px);
   }
 
   .modal-panel p {
-    font-size: 14px;
-    line-height: 1.55;
+    font-size: clamp(14px, 1.75vmin, 24px);
+    line-height: 1.5;
     color: var(--muted);
-    margin-bottom: 16px;
+    margin-bottom: clamp(14px, 1.8vmin, 26px);
   }
 
   .rule-list {
     list-style: none;
     border-top: 1px solid var(--border);
-    margin-bottom: 18px;
+    margin-bottom: clamp(16px, 2vmin, 28px);
   }
 
   .rule-list li {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
-    padding: 9px 0;
+    gap: 14px;
+    padding: clamp(8px, 1.1vmin, 16px) 0;
     border-bottom: 1px solid var(--border);
-    font-size: 13px;
+    font-size: clamp(13px, 1.6vmin, 22px);
   }
 
   .rule-list strong {
@@ -366,15 +366,19 @@
 
   .modal-actions {
     display: flex;
-    gap: 10px;
+    gap: clamp(10px, 1.4vmin, 20px);
     flex-wrap: wrap;
   }
 
   .modal-actions button {
     flex: 1;
-    min-width: 140px;
-    padding: 11px 14px;
-    font-size: 14px;
+    min-width: clamp(140px, 18vmin, 240px);
+    padding: clamp(11px, 1.5vmin, 22px) clamp(14px, 1.8vmin, 28px);
+    font-size: clamp(14px, 1.8vmin, 26px);
+  }
+
+  body.tv-webcam-mode .controls-bar {
+    display: none;
   }
 
   .status-banner {
@@ -491,6 +495,7 @@
     <div class="top-actions">
       <button id="btnCamera" type="button">Enable Webcam</button>
       <button id="btnCalibrate" type="button" disabled>Calibrate Pose</button>
+      <button id="btnFullscreen" type="button">Fullscreen</button>
       <button id="btnMute" type="button">Sound: On</button>
     </div>
   </header>
@@ -684,6 +689,7 @@
     bustBanked: document.getElementById('bustBanked'),
     btnCamera: document.getElementById('btnCamera'),
     btnCalibrate: document.getElementById('btnCalibrate'),
+    btnFullscreen: document.getElementById('btnFullscreen'),
     btnMute: document.getElementById('btnMute'),
     btnStartRun: document.getElementById('btnStartRun'),
     btnStartCam: document.getElementById('btnStartCam'),
@@ -699,6 +705,15 @@
   const FLOOR_DURATION = 15.0;
   const FLOOR_READY_SEC = 3;
   const LANE_CENTERS = [0.22, 0.50, 0.78];
+  const STAGE_MIN_X = 0.06;
+  const STAGE_MAX_X = 0.94;
+  const CAM_MIN_X = 0.20;
+  const CAM_MAX_X = 0.80;
+
+  function mapWebcamXToStage(camX) {
+    const t = Math.max(0, Math.min(1, (camX - CAM_MIN_X) / (CAM_MAX_X - CAM_MIN_X)));
+    return Number((STAGE_MIN_X + t * (STAGE_MAX_X - STAGE_MIN_X)).toFixed(4));
+  }
 
   const state = {
     mode: 'MENU', // MENU | PLAYING | EXTRACT | BUSTED
@@ -796,6 +811,7 @@
 
       cam.active = true;
       cam.lastVideoTime = -1;
+      document.body.classList.add('tv-webcam-mode');
       els.btnCamera.textContent = 'Webcam: Live';
       els.btnCamera.classList.add('btn-cam-active');
       els.btnCalibrate.disabled = false;
@@ -826,6 +842,7 @@
   function disableWebcam() {
     cancelCalibration();
     cam.active = false;
+    document.body.classList.remove('tv-webcam-mode');
     cam.landmarks = null;
     if (videoEl.srcObject) {
       videoEl.srcObject.getTracks().forEach(t => t.stop());
@@ -899,8 +916,7 @@
           cam.smoothX += (rawX - cam.smoothX) * 0.35;
           cam.smoothY += (rawY - cam.smoothY) * 0.35;
 
-          const clampedX = Math.max(0.12, Math.min(0.88, cam.smoothX));
-          state.player.x = clampedX;
+          state.player.x = mapWebcamXToStage(cam.smoothX);
           // Squat if shoulders drop > 12% of frame height below calibrated standing baseline
           state.player.squat = (cam.smoothY - cam.baselineShoulderY) > 0.11;
 
@@ -935,6 +951,21 @@
     return Number((1 + floor * 0.5).toFixed(1));
   }
 
+  function calcCanvasScale(w, h) {
+    return Math.max(0.65, Math.min(w / 1000, h / 600));
+  }
+
+  function calcRenderBuffer(cssW, cssH, dpr = 1, maxW = 1920, maxH = 1080) {
+    const rawW = Math.max(300, cssW * dpr);
+    const rawH = Math.max(300, cssH * dpr);
+    const cap = Math.min(1, maxW / rawW, maxH / rawH);
+    return {
+      width: Math.round(rawW * cap),
+      height: Math.round(rawH * cap),
+      transformScale: dpr * cap
+    };
+  }
+
   function calcDwellProgress(elapsedSec, durationSec = DWELL_CLICK_SEC) {
     if (durationSec <= 0) return 1;
     return Math.max(0, Math.min(1, elapsedSec / durationSec));
@@ -967,8 +998,8 @@
       const clientY = stageRect.top + h.y * stageRect.height;
       for (const btn of visibleButtons) {
         const r = btn.getBoundingClientRect();
-        // Generous 10px padding around buttons for comfortable air-pointing
-        if (clientX >= r.left - 10 && clientX <= r.right + 10 && clientY >= r.top - 10 && clientY <= r.bottom + 10) {
+        const pad = Math.round(14 * calcCanvasScale(stageRect.width, stageRect.height));
+        if (clientX >= r.left - pad && clientX <= r.right + pad && clientY >= r.top - pad && clientY <= r.bottom + pad) {
           hitBtn = btn;
           break;
         }
@@ -1001,6 +1032,7 @@
     hctx.clearRect(0, 0, w, h);
     if (!cam.active || state.mode === 'PLAYING' || cam.calibrating) return;
 
+    const s = calcCanvasScale(w, h);
     const prog = calcDwellProgress(cam.dwellTime);
     for (let i = 0; i < cam.hands.length; i++) {
       const hand = cam.hands[i];
@@ -1010,25 +1042,25 @@
 
       // Outer halo
       hctx.beginPath();
-      hctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      hctx.arc(cx, cy, 20 * s, 0, Math.PI * 2);
       hctx.fillStyle = cam.dwellTarget ? 'rgba(44, 232, 138, 0.22)' : 'rgba(244, 246, 248, 0.16)';
       hctx.fill();
-      hctx.lineWidth = 2;
+      hctx.lineWidth = 2.5 * s;
       hctx.strokeStyle = cam.dwellTarget ? '#2CE88A' : 'rgba(244, 246, 248, 0.75)';
       hctx.stroke();
 
       // Dwell progress arc
       if (cam.dwellTarget && prog > 0) {
         hctx.beginPath();
-        hctx.arc(cx, cy, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
-        hctx.lineWidth = 4;
+        hctx.arc(cx, cy, 27 * s, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+        hctx.lineWidth = 4.5 * s;
         hctx.strokeStyle = '#2CE88A';
         hctx.stroke();
       }
 
       // Center pointer dot
       hctx.beginPath();
-      hctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      hctx.arc(cx, cy, 4.5 * s, 0, Math.PI * 2);
       hctx.fillStyle = '#F4F6F8';
       hctx.fill();
     }
@@ -1272,7 +1304,7 @@
       const moveSpeed = 1.35;
       if (keys.left) p.x -= moveSpeed * dt;
       if (keys.right) p.x += moveSpeed * dt;
-      p.x = Math.max(0.14, Math.min(0.86, p.x));
+      p.x = Math.max(STAGE_MIN_X, Math.min(STAGE_MAX_X, p.x));
       p.squat = keys.squat;
 
       const moved = Math.abs(p.x - p.prevX) > 0.001 || p.squat !== p.prevSquat;
@@ -1381,6 +1413,7 @@
   function render() {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
+    const s = calcCanvasScale(w, h);
     ctx.save();
     ctx.clearRect(0, 0, w, h);
 
@@ -1441,7 +1474,7 @@
         [11, 23], [12, 24], [23, 24], [23, 25], [24, 26]
       ];
       ctx.strokeStyle = state.player.squat ? 'rgba(44, 232, 138, 0.85)' : 'rgba(244, 246, 248, 0.65)';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.5 * s;
       pairs.forEach(([a, b]) => {
         const la = cam.landmarks[a];
         const lb = cam.landmarks[b];
@@ -1457,7 +1490,9 @@
     const px = state.player.x * w;
     const isSquat = state.player.squat;
     const bodyH = isSquat ? h * 0.20 : h * 0.38;
-    const bodyW = isSquat ? 56 : 44;
+    const bodyW = (isSquat ? 60 : 46) * s;
+    const headR = 14 * s;
+    const neckY = headR * 2.1;
     const topY = floorY - bodyH;
 
     ctx.save();
@@ -1466,38 +1501,39 @@
     }
     ctx.fillStyle = isSquat ? 'rgba(44, 232, 138, 0.24)' : 'rgba(244, 246, 248, 0.16)';
     ctx.strokeStyle = isSquat ? '#2CE88A' : '#F4F6F8';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.5 * s;
     ctx.beginPath();
-    ctx.roundRect(px - bodyW * 0.5, topY + 26, bodyW, bodyH - 26, 12);
+    ctx.roundRect(px - bodyW * 0.5, topY + neckY, bodyW, Math.max(16 * s, bodyH - neckY), 12 * s);
     ctx.fill();
     ctx.stroke();
 
     // Head
     ctx.beginPath();
-    ctx.arc(px, topY + 12, 13, 0, Math.PI * 2);
+    ctx.arc(px, topY + headR, headR, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
 
     // Draw Gems
     const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.12;
+    const warnFont = '700 ' + Math.round(15 * s) + 'px JetBrains Mono, monospace';
     state.gems.forEach(g => {
       const gx = g.x * w;
       const gy = h * (g.low ? 0.76 : 0.50);
-      const r = 13 * pulse;
+      const r = 15 * s * pulse;
       ctx.save();
       ctx.translate(gx, gy);
       ctx.rotate(Math.PI / 4);
       ctx.fillStyle = '#2CE88A';
       ctx.shadowColor = '#2CE88A';
-      ctx.shadowBlur = 14;
+      ctx.shadowBlur = 14 * s;
       ctx.fillRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
       ctx.restore();
       if (g.low) {
         ctx.fillStyle = '#2CE88A';
-        ctx.font = '700 11px JetBrains Mono, monospace';
+        ctx.font = '700 ' + Math.round(12 * s) + 'px JetBrains Mono, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('SQUAT', gx, gy + 26);
+        ctx.fillText('SQUAT', gx, gy + 28 * s);
       }
     });
 
@@ -1515,15 +1551,15 @@
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.fillStyle = '#FF3B5C';
-          ctx.font = '700 12px JetBrains Mono, monospace';
+          ctx.font = warnFont;
           ctx.textAlign = 'center';
-          ctx.fillText('HIGH LASER INCOMING - SQUAT', w * 0.5, beamY - 12);
+          ctx.fillText('HIGH LASER INCOMING - SQUAT', w * 0.5, beamY - 14 * s);
         } else {
           ctx.save();
           ctx.strokeStyle = '#FF3B5C';
           ctx.shadowColor = '#FF3B5C';
-          ctx.shadowBlur = 18;
-          ctx.lineWidth = 10;
+          ctx.shadowBlur = 18 * s;
+          ctx.lineWidth = 11 * s;
           ctx.beginPath();
           ctx.moveTo(0, beamY);
           ctx.lineTo(w, beamY);
@@ -1547,17 +1583,17 @@
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.fillStyle = '#FF7A2F';
-          ctx.font = '700 12px JetBrains Mono, monospace';
+          ctx.font = warnFont;
           ctx.textAlign = 'center';
-          ctx.fillText('LOW LASER INCOMING - STAND UP', w * 0.5, beamY - 14);
+          ctx.fillText('LOW LASER INCOMING - STAND UP', w * 0.5, beamY - 16 * s);
         } else {
           ctx.save();
           ctx.fillStyle = 'rgba(255, 122, 47, 0.16)';
           ctx.fillRect(0, beamY - 16, w, floorY - (beamY - 16));
           ctx.strokeStyle = '#FF7A2F';
           ctx.shadowColor = '#FF7A2F';
-          ctx.shadowBlur = 18;
-          ctx.lineWidth = 10;
+          ctx.shadowBlur = 18 * s;
+          ctx.lineWidth = 11 * s;
           ctx.beginPath();
           ctx.moveTo(0, beamY);
           ctx.lineTo(w, beamY);
@@ -1581,17 +1617,17 @@
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.fillStyle = '#FF3B5C';
-          ctx.font = '700 12px JetBrains Mono, monospace';
+          ctx.font = warnFont;
           ctx.textAlign = 'center';
-          ctx.fillText('SIDESTEP', lx, 82);
+          ctx.fillText('SIDESTEP', lx, h * 0.16);
         } else {
           ctx.save();
           ctx.fillStyle = 'rgba(255, 59, 92, 0.16)';
           ctx.fillRect(lx - w * 0.11, 56, w * 0.22, floorY - 56);
           ctx.strokeStyle = '#FF3B5C';
           ctx.shadowColor = '#FF3B5C';
-          ctx.shadowBlur = 18;
-          ctx.lineWidth = 10;
+          ctx.shadowBlur = 18 * s;
+          ctx.lineWidth = 11 * s;
           ctx.beginPath();
           ctx.moveTo(lx, 56);
           ctx.lineTo(lx, floorY);
@@ -1608,9 +1644,9 @@
           ctx.fillStyle = 'rgba(255, 176, 32, 0.12)';
           ctx.fillRect(sx - sw * 0.5, 56, sw, floorY - 56);
           ctx.fillStyle = '#FFB020';
-          ctx.font = '700 12px JetBrains Mono, monospace';
+          ctx.font = warnFont;
           ctx.textAlign = 'center';
-          ctx.fillText('SPOTLIGHT - FREEZE', w * 0.5, 96);
+          ctx.fillText('SPOTLIGHT - FREEZE', w * 0.5, h * 0.20);
         } else {
           const coneGrad = ctx.createLinearGradient(sx, 56, sx, floorY);
           coneGrad.addColorStop(0, 'rgba(255, 176, 32, 0.34)');
@@ -1634,7 +1670,7 @@
     state.particles.forEach(pt => {
       ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
       ctx.fillStyle = pt.color;
-      ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
+      ctx.fillRect(pt.x - 3.5 * s, pt.y - 3.5 * s, 7 * s, 7 * s);
     });
     ctx.globalAlpha = 1;
 
@@ -1645,11 +1681,11 @@
       ctx.fillRect(0, 0, w, h);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#FFB020';
-      ctx.font = '800 96px Syne, sans-serif';
+      ctx.font = '800 ' + Math.round(108 * s) + 'px Syne, sans-serif';
       ctx.fillText(String(secLeft), w * 0.5, h * 0.50);
       ctx.fillStyle = '#F4F6F8';
-      ctx.font = '700 15px JetBrains Mono, monospace';
-      ctx.fillText('FLOOR ' + state.floor + ' - GET READY', w * 0.5, h * 0.50 + 40);
+      ctx.font = '700 ' + Math.round(18 * s) + 'px JetBrains Mono, monospace';
+      ctx.fillText('FLOOR ' + state.floor + ' - GET READY', w * 0.5, h * 0.50 + 44 * s);
     }
 
     // Large distance-readable calibration countdown overlay
@@ -1658,11 +1694,11 @@
       ctx.fillRect(0, 0, w, h);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#2CE88A';
-      ctx.font = '800 96px Syne, sans-serif';
+      ctx.font = '800 ' + Math.round(108 * s) + 'px Syne, sans-serif';
       ctx.fillText(String(cam.calibrateRemaining), w * 0.5, h * 0.52);
       ctx.fillStyle = '#F4F6F8';
-      ctx.font = '700 15px JetBrains Mono, monospace';
-      ctx.fillText('GET INTO POSITION AND STAND STILL', w * 0.5, h * 0.52 + 42);
+      ctx.font = '700 ' + Math.round(18 * s) + 'px JetBrains Mono, monospace';
+      ctx.fillText('GET INTO POSITION AND STAND STILL', w * 0.5, h * 0.52 + 44 * s);
     }
 
     ctx.restore();
@@ -1672,12 +1708,13 @@
   function resizeCanvas() {
     const rect = stageWrap.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(300, Math.floor(rect.height * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    handCanvas.width = canvas.width;
-    handCanvas.height = canvas.height;
-    hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const buf = calcRenderBuffer(rect.width, rect.height, dpr);
+    canvas.width = buf.width;
+    canvas.height = buf.height;
+    ctx.setTransform(buf.transformScale, 0, 0, buf.transformScale, 0, 0);
+    handCanvas.width = buf.width;
+    handCanvas.height = buf.height;
+    hctx.setTransform(buf.transformScale, 0, 0, buf.transformScale, 0, 0);
     render();
     renderHandOverlay();
   }
@@ -1733,6 +1770,21 @@
 
   els.btnCamera.addEventListener('click', enableWebcam);
   els.btnCalibrate.addEventListener('click', calibratePose);
+  els.btnFullscreen.addEventListener('click', async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (_) {
+      els.camStatus.textContent = 'Fullscreen blocked by browser preview. Open in a standalone tab for TV fullscreen.';
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    els.btnFullscreen.textContent = document.fullscreenElement ? 'Exit Fullscreen' : 'Fullscreen';
+    resizeCanvas();
+  });
   els.btnMute.addEventListener('click', () => {
     ensureAudio();
     muted = !muted;
@@ -1752,6 +1804,12 @@
   function runSelfCheck() {
     console.assert(CALIBRATE_DELAY_SEC === 5, 'Calibration delay is 5s');
     console.assert(FLOOR_READY_SEC === 3, 'Floor start delay is 3s');
+    const tvBuf = calcRenderBuffer(3840, 2160, 1);
+    console.assert(tvBuf.width === 1920 && tvBuf.height === 1080, '4K caps backing buffer to 1080p');
+    console.assert(calcCanvasScale(3840, 2160) > calcCanvasScale(1280, 720), '4K scales canvas sprites larger');
+    console.assert(mapWebcamXToStage(0.20) === 0.06, 'Webcam left 20% maps to stage 6%');
+    console.assert(mapWebcamXToStage(0.50) === 0.5, 'Webcam center maps to stage 50%');
+    console.assert(mapWebcamXToStage(0.80) === 0.94, 'Webcam right 80% maps to stage 94%');
     console.assert(calcDwellProgress(0.5, 1.0) === 0.5, 'Half dwell progress');
     console.assert(calcDwellProgress(1.5, 1.0) === 1, 'Dwell progress clamped at 1');
     console.assert(calcNextMultiplier(1) === 1.5, 'Floor 1 -> 1.5x');
