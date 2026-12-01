@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Living Room Defenders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0E1013;
+  --surface: #161A20;
+  --surface-2: #1E242D;
+  --hair: #2A313C;
+  --ink: #F5F7FA;
+  --ink-2: #C7D0DC;
+  --mute: #8F9BA8;
+  --emerald: #38F28B;
+  --emerald-ink: #072214;
+  --coral: #FF5C77;
+  --amber: #FFB84D;
+  --cyan: #4DE2FF;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  touch-action: none;
+}
+
+.app {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(8px, 1.2vmin, 18px);
+  gap: clamp(8px, 1.1vmin, 16px);
+}
+
+/* Top HUD Bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 1.2vw, 18px);
+  padding: clamp(8px, 1.1vmin, 14px) clamp(12px, 1.6vw, 24px);
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: clamp(10px, 1.2vmin, 16px);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 14px);
+}
+
+.brand-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(16px, 2.2vmin, 30px);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.mode-pill {
+  font-family: 'Google Sans Code', monospace;
+  font-size: clamp(10px, 1.2vmin, 15px);
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--hair);
+  color: var(--emerald);
+  background: rgba(56, 242, 139, 0.08);
+  text-transform: uppercase;
+}
+
+.hud-stats {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 30px);
+  flex-wrap: wrap;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  font-family: 'Google Sans Code', monospace;
+  font-size: clamp(9px, 1.05vmin, 13px);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+
+.stat-val {
+  font-family: 'Google Sans Code', monospace;
+  font-weight: 600;
+  font-size: clamp(14px, 2vmin, 28px);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-val.emerald { color: var(--emerald); }
+.stat-val.amber { color: var(--amber); }
+.stat-val.coral { color: var(--coral); }
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 0.8vw, 12px);
+  flex-wrap: wrap;
+}
+
+button {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  font-size: clamp(12px, 1.45vmin, 19px);
+  padding: clamp(7px, 0.95vmin, 13px) clamp(11px, 1.4vmin, 20px);
+  border-radius: clamp(8px, 1vmin, 12px);
+  border: 1px solid var(--hair);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.14s ease, border-color 0.14s ease;
+  white-space: nowrap;
+}
+
+button:hover { background: #262E3A; border-color: #3E4858; }
+button:active { transform: scale(0.97); }
+button:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+button.primary {
+  background: var(--emerald);
+  color: var(--emerald-ink);
+  border-color: var(--emerald);
+  font-weight: 700;
+}
+button.primary:hover { background: #52F69C; border-color: #52F69C; }
+
+button.danger {
+  background: rgba(255, 92, 119, 0.14);
+  color: #FF8DA0;
+  border-color: rgba(255, 92, 119, 0.45);
+}
+button.danger:hover { background: rgba(255, 92, 119, 0.24); }
+
+button.active-toggle {
+  border-color: var(--emerald);
+  color: var(--emerald);
+  background: rgba(56, 242, 139, 0.12);
+}
+
+/* Stage Container */
+.stage-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: clamp(12px, 1.4vmin, 20px);
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  background: #090B0E;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#handOverlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+  pointer-events: none;
+}
+
+#webcamVideo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.status-banner {
+  position: absolute;
+  top: clamp(10px, 1.4vmin, 20px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: clamp(6px, 0.8vmin, 10px) clamp(12px, 1.5vmin, 20px);
+  background: rgba(22, 26, 32, 0.9);
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  font-size: clamp(11px, 1.3vmin, 16px);
+  color: var(--ink-2);
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  text-align: center;
+  max-width: 90%;
+}
+.status-banner.visible { opacity: 1; }
+
+/* Modals */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2vmin, 28px);
+  background: rgba(10, 12, 16, 0.78);
+  backdrop-filter: blur(8px);
+  z-index: 12;
+}
+.modal-backdrop.hidden { display: none; }
+
+.modal {
+  width: 100%;
+  max-width: clamp(440px, 52vw, 860px);
+  max-height: 92%;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px rgba(0, 0, 0, 0.55);
+  border-radius: clamp(14px, 1.8vmin, 24px);
+  padding: clamp(18px, 2.6vmin, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 1.8vmin, 24px);
+}
+
+.modal h2 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(24px, 3.6vmin, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.modal p {
+  font-size: clamp(13px, 1.55vmin, 20px);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vmin, 18px);
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  padding: clamp(12px, 1.6vmin, 20px) 0;
+}
+
+.meta-cell .k {
+  font-family: 'Google Sans Code', monospace;
+  font-size: clamp(10px, 1.15vmin, 14px);
+  color: var(--mute);
+  text-transform: uppercase;
+}
+.meta-cell .v {
+  font-family: 'Google Sans Code', monospace;
+  font-weight: 600;
+  font-size: clamp(18px, 2.5vmin, 34px);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.quest-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.quest-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  font-size: clamp(12px, 1.4vmin, 17px);
+  color: var(--ink-2);
+}
+.quest-item.done {
+  border-color: rgba(56, 242, 139, 0.45);
+  color: var(--emerald);
+}
+.quest-item .q-prog {
+  font-family: 'Google Sans Code', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(8px, 1.2vmin, 16px);
+}
+.modal-actions button {
+  flex: 1 1 160px;
+  padding: clamp(11px, 1.4vmin, 18px) clamp(14px, 1.8vmin, 24px);
+  font-size: clamp(14px, 1.75vmin, 22px);
+}
+
+.reel-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+.reel-box.hidden { display: none; }
+.reel-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+#reelCanvas {
+  width: clamp(180px, 22vw, 300px);
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  border: 1px solid var(--hair);
+  background: #090B0E;
+}
+
+/* Bottom Fallback Controls Bar */
+.controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 1.2vw, 18px);
+  padding: clamp(8px, 1vmin, 12px) clamp(12px, 1.6vw, 22px);
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: clamp(10px, 1.2vmin, 16px);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+body.tv-webcam-mode .controls-bar { display: none; }
+
+.touch-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hint-text {
+  font-size: clamp(11px, 1.25vmin, 15px);
+  color: var(--mute);
+}
+
+@media (max-width: 768px) {
+  .meta-grid { grid-template-columns: 1fr; }
+  .hud-stats { gap: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">LIVING ROOM DEFENDERS</div>
+      <span class="mode-pill" id="modePill">1P SOLO</span>
+    </div>
+    <div class="hud-stats">
+      <div class="stat">
+        <span class="stat-label">Wave</span>
+        <span class="stat-val" id="hudWave">1</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Time</span>
+        <span class="stat-val" id="hudTime">45.0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Round</span>
+        <span class="stat-val emerald" id="hudRound">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Combo</span>
+        <span class="stat-val amber" id="hudCombo">0x</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Shield</span>
+        <span class="stat-val coral" id="hudShield">3</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Shockwave</span>
+        <span class="stat-val" id="hudCharge">0%</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="btnPlayers" title="Switch 1P Solo or 2P Co-op">1P / 2P: 1P</button>
+      <button id="btnWebcam">Enable Webcam</button>
+      <button id="btnCalibrate" disabled>Calibrate Pose</button>
+      <button id="btnSound" class="active-toggle">Sound: On</button>
+      <button id="btnFullscreen">Fullscreen</button>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <canvas id="gameCanvas"></canvas>
+    <video id="webcamVideo" autoplay playsinline muted></video>
+    <div class="status-banner" id="statusBanner"></div>
+
+    <!-- Start / Wave / Game Over Modal -->
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal" id="modalBox">
+        <h2 id="modalTitle">Defend the Living Room</h2>
+        <p id="modalDesc">Swat incoming meteors with your hands, catch emerald power-ups, squat under coral flares, stand up over amber floor sweeps, and clap overhead (or high-five in 2P) at 100% charge to fire a Shockwave.</p>
+        <div class="meta-grid">
+          <div class="meta-cell">
+            <div class="k">Banked Score</div>
+            <div class="v" id="metaBanked">0</div>
+          </div>
+          <div class="meta-cell">
+            <div class="k">Best Wave / Combo</div>
+            <div class="v" id="metaBest">W1 / 0x</div>
+          </div>
+          <div class="meta-cell">
+            <div class="k">Daily Streak</div>
+            <div class="v" id="metaStreak">1d (1 Freeze)</div>
+          </div>
+        </div>
+        <ul class="quest-list" id="questList"></ul>
+        <div class="reel-box hidden" id="reelBox">
+          <p id="reelLabel">6-Second Silhouette Highlight Reel (Best Save)</p>
+          <div class="reel-row">
+            <canvas id="reelCanvas" width="320" height="180"></canvas>
+            <div style="display:flex;flex-direction:column;gap:8px;flex:1 1 160px;">
+              <button id="btnReplayReel">Replay Highlight</button>
+              <button id="btnSaveReel">Download Highlight</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions" id="modalActions">
+          <button id="btnStart" class="primary">Start Defense</button>
+          <button id="btnModalCoop">Switch to 2P Co-op</button>
+          <button id="btnModalCam">Enable Webcam</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="controls-bar" id="controlsBar">
+    <div class="touch-group">
+      <button id="tcLeft">Left</button>
+      <button id="tcRight">Right</button>
+      <button id="tcSquat">Squat</button>
+      <button id="tcSwat">Swat</button>
+      <button id="tcShock" class="primary">Shockwave</button>
+    </div>
+    <div class="hint-text">Keyboard: A/D or Arrows move, S/Down squat, W/Up or click/drag stage to swat, Space shockwave.</div>
+  </footer>
+</div>
+
+<canvas id="handOverlay"></canvas>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. PURE LOGIC FUNCTIONS (Validated by startup runSelfCheck)
+  // =========================================================================
+  const CAM_MIN_X = 0.20;
+  const CAM_MAX_X = 0.80;
+  const STAGE_MIN_X = 0.06;
+  const STAGE_MAX_X = 0.94;
+  const SQUAT_DROP_THRESHOLD = 0.11;
+  const MOTION_FROZEN_MAX = 0.14;
+  const MOTION_MOVING_MIN = 0.22;
+  const DWELL_SECONDS = 1.0;
+  const DWELL_COOLDOWN = 0.9;
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function mapWebcamXToStage(camX, camMin = CAM_MIN_X, camMax = CAM_MAX_X, stageMin = STAGE_MIN_X, stageMax = STAGE_MAX_X) {
+    const t = clamp((camX - camMin) / (camMax - camMin), 0, 1);
+    return Number((stageMin + t * (stageMax - stageMin)).toFixed(4));
+  }
+
+  function calcRenderBuffer(cssW, cssH, dpr = 1, maxW = 1920, maxH = 1080) {
+    const rawW = Math.max(300, cssW * dpr);
+    const rawH = Math.max(300, cssH * dpr);
+    const cap = Math.min(1, maxW / rawW, maxH / rawH);
+    return {
+      width: Math.round(rawW * cap),
+      height: Math.round(rawH * cap),
+      transformScale: dpr * cap
+    };
+  }
+
+  function calcCanvasScale(w, h) {
+    return Math.max(0.65, Math.min(w / 1000, h / 600));
+  }
+
+  function calcDwellProgress(elapsedSec, durationSec = DWELL_SECONDS) {
+    if (durationSec <= 0) return 1;
+    return clamp(elapsedSec / durationSec, 0, 1);
+  }
+
+  function isPlayerFrozen(motionVal) {
+    return motionVal < MOTION_FROZEN_MAX;
+  }
+
+  function isPlayerMoving(motionVal) {
+    return motionVal > MOTION_MOVING_MIN;
+  }
+
+  function canSpawnBeam(activeBeams, newBeamType) {
+    // Opposing posture hazards (high vs low) must never warn or fire simultaneously
+    for (let i = 0; i < activeBeams.length; i++) {
+      const b = activeBeams[i];
+      if ((b.type === 'high' && newBeamType === 'low') || (b.type === 'low' && newBeamType === 'high')) {
+        return false;
+      }
+      if (b.type === newBeamType) return false;
+    }
+    return true;
+  }
+
+  function doesBeamHitPlayer(beamType, isSquatting) {
+    if (beamType === 'high') return !isSquatting;
+    if (beamType === 'low') return Boolean(isSquatting);
+    return false;
+  }
+
+  function canCollectItem(item, player, hitRadius = 0.095) {
+    const dx = Math.abs(item.x - player.x);
+    if (dx > hitRadius) return false;
+    return Boolean(item.low) === Boolean(player.squat);
+  }
+
+  function checkSwatHit(handX, handY, handSpeed, meteorX, meteorY, meteorRadius) {
+    // Expand hitbox slightly on fast swats for forgiving monocular tracking
+    const bonus = clamp(handSpeed * 0.045, 0, 0.055);
+    const dist = Math.hypot(handX - meteorX, handY - meteorY);
+    return dist <= (meteorRadius + 0.045 + bonus);
+  }
+
+  function checkShockwaveTrigger(players, isCoop, chargePct) {
+    if (chargePct < 100) return false;
+    if (isCoop && players.length >= 2) {
+      const p1 = players[0], p2 = players[1];
+      const hands1 = [p1.lHand, p1.rHand];
+      const hands2 = [p2.lHand, p2.rHand];
+      for (const h1 of hands1) {
+        for (const h2 of hands2) {
+          if (h1.y < 0.62 && h2.y < 0.62 && Math.hypot(h1.x - h2.x, h1.y - h2.y) < 0.13) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+    // 1P Solo: overhead double-hand clap
+    const p = players[0];
+    if (!p) return false;
+    return p.lHand.y < 0.36 && p.rHand.y < 0.36 && Math.hypot(p.lHand.x - p.rHand.x, p.lHand.y - p.rHand.y) < 0.12;
+  }
+
+  function stopWebcamResources(stream, calibTimerId, clearFn = clearInterval) {
+    let stopped = 0;
+    if (stream && typeof stream.getTracks === 'function') {
+      stream.getTracks().forEach(t => {
+        if (typeof t.stop === 'function') { t.stop(); stopped++; }
+      });
+    }
+    if (calibTimerId !== null && calibTimerId !== undefined) {
+      clearFn(calibTimerId);
+    }
+    return { stoppedTracks: stopped, calibCleared: calibTimerId !== null && calibTimerId !== undefined };
+  }
+
+  function runSelfCheck() {
+    const assert = (cond, msg) => { if (!cond) throw new Error('SelfCheck failed: ' + msg); };
+
+    // 1. Bounds & remapping
+    assert(mapWebcamXToStage(0.20) === 0.06, 'remap min');
+    assert(mapWebcamXToStage(0.50) === 0.5, 'remap center');
+    assert(mapWebcamXToStage(0.80) === 0.94, 'remap max');
+    assert(mapWebcamXToStage(0.05) === 0.06, 'remap clamp low');
+    assert(mapWebcamXToStage(0.95) === 0.94, 'remap clamp high');
+
+    // 2. Collision truth table
+    assert(doesBeamHitPlayer('high', false) === true, 'high beam hits standing');
+    assert(doesBeamHitPlayer('high', true) === false, 'high beam misses squat');
+    assert(doesBeamHitPlayer('low', false) === false, 'low beam misses standing');
+    assert(doesBeamHitPlayer('low', true) === true, 'low beam hits squat');
+    assert(canCollectItem({ x: 0.5, low: false }, { x: 0.52, squat: false }) === true, 'collect high standing');
+    assert(canCollectItem({ x: 0.5, low: false }, { x: 0.52, squat: true }) === false, 'squat cannot collect high');
+    assert(canCollectItem({ x: 0.5, low: true }, { x: 0.52, squat: true }) === true, 'collect low squat');
+    assert(checkSwatHit(0.5, 0.4, 0.5, 0.54, 0.42, 0.04) === true, 'swat hit');
+    assert(checkShockwaveTrigger([{ lHand: { x: 0.48, y: 0.25 }, rHand: { x: 0.52, y: 0.26 } }], false, 100) === true, '1P clap shockwave');
+    assert(checkShockwaveTrigger([
+      { lHand: { x: 0.46, y: 0.4 }, rHand: { x: 0.49, y: 0.4 } },
+      { lHand: { x: 0.52, y: 0.4 }, rHand: { x: 0.65, y: 0.5 } }
+    ], true, 100) === true, '2P high-five shockwave');
+
+    // 3. Overlap protection
+    assert(canSpawnBeam([{ type: 'high' }], 'low') === false, 'block low during high');
+    assert(canSpawnBeam([{ type: 'low' }], 'high') === false, 'block high during low');
+    assert(canSpawnBeam([], 'high') === true, 'allow high when clear');
+
+    // 4. Stillness / freeze logic
+    assert(isPlayerFrozen(0.10) === true, 'frozen below 0.14');
+    assert(isPlayerMoving(0.25) === true, 'moving above 0.22');
+    assert(isPlayerFrozen(0.25) === false, 'moving fails frozen check');
+
+    // 5. Dwell clamping
+    assert(calcDwellProgress(-0.2) === 0, 'dwell clamp low');
+    assert(calcDwellProgress(0.5, 1.0) === 0.5, 'dwell mid');
+    assert(calcDwellProgress(1.8, 1.0) === 1, 'dwell clamp high');
+
+    // 6. 4K render cap & proportional scale
+    const buf4k = calcRenderBuffer(3840, 2160, 1);
+    assert(buf4k.width === 1920 && buf4k.height === 1080, '4K buffer cap 1920x1080');
+    assert(calcCanvasScale(3840, 2160) > calcCanvasScale(1280, 720), '4K scale > 720p scale');
+
+    // 7. Clean teardown
+    let trackStopped = false, cleared = false;
+    const td = stopWebcamResources({ getTracks: () => [{ stop: () => { trackStopped = true; } }] }, 42, () => { cleared = true; });
+    assert(trackStopped && cleared && td.stoppedTracks === 1 && td.calibCleared, 'clean teardown');
+  }
+
+  runSelfCheck();
+
+  // =========================================================================
+  // 2. AUDIO ENGINE (Web Audio API, user-gesture safe)
+  // =========================================================================
+  const audio = {
+    ctx: null,
+    enabled: true,
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    },
+    tone(freq, dur = 0.11, type = 'triangle', gainVal = 0.14, slideTo = null) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    },
+    swat(combo) {
+      const base = 320 * Math.pow(1.055, Math.min(combo, 18));
+      this.tone(base, 0.09, 'triangle', 0.16, base * 1.45);
+    },
+    powerup() {
+      this.tone(520, 0.1, 'sine', 0.14, 780);
+      setTimeout(() => this.tone(780, 0.14, 'sine', 0.14, 1040), 70);
+    },
+    shockwave() {
+      this.tone(180, 0.45, 'sawtooth', 0.16, 48);
+      this.tone(540, 0.35, 'triangle', 0.14, 1280);
+    },
+    hurt() {
+      this.tone(190, 0.22, 'sawtooth', 0.18, 85);
+    },
+    tick(step) {
+      this.tone(360 + step * 75, 0.08, 'sine', 0.12);
+    },
+    confirm() {
+      this.tone(587, 0.1, 'triangle', 0.14);
+      setTimeout(() => this.tone(880, 0.16, 'triangle', 0.16), 90);
+    }
+  };
+
+  // =========================================================================
+  // 3. PERSISTENT MACRO LOOP (Safe localStorage)
+  // =========================================================================
+  const STORE_KEY = 'lrd_save_v1';
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function loadSave() {
+    const def = {
+      banked: 0,
+      bestWave: 1,
+      bestCombo: 0,
+      streak: 1,
+      freezes: 1,
+      lastDay: todayStr(),
+      questsDay: todayStr(),
+      quests: { swats: 0, catches: 0, shockwaves: 0 },
+      chestClaimedDay: ''
+    };
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return def;
+      const parsed = Object.assign(def, JSON.parse(raw));
+      const today = todayStr();
+      if (parsed.lastDay !== today) {
+        const diffDays = Math.round((new Date(today) - new Date(parsed.lastDay)) / 86400000);
+        if (diffDays === 1) {
+          parsed.streak += 1;
+          if (parsed.streak % 4 === 0) parsed.freezes = Math.min(3, parsed.freezes + 1);
+        } else if (diffDays > 1) {
+          // Shame-free streak protection: spend a rest-day freeze if available
+          if (parsed.freezes > 0) {
+            parsed.freezes -= 1;
+          } else {
+            parsed.streak = 1;
+          }
+        }
+        parsed.lastDay = today;
+      }
+      if (parsed.questsDay !== today) {
+        parsed.questsDay = today;
+        parsed.quests = { swats: 0, catches: 0, shockwaves: 0 };
+      }
+      return parsed;
+    } catch (_) {
+      return def;
+    }
+  }
+
+  function writeSave(save) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(save)); } catch (_) {}
+  }
+
+  const saveData = loadSave();
+  writeSave(saveData);
+
+  // =========================================================================
+  // 4. DOM & STATE
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const handCanvas = document.getElementById('handOverlay');
+  const handCtx = handCanvas.getContext('2d');
+  const video = document.getElementById('webcamVideo');
+  const statusBanner = document.getElementById('statusBanner');
+
+  const hudWave = document.getElementById('hudWave');
+  const hudTime = document.getElementById('hudTime');
+  const hudRound = document.getElementById('hudRound');
+  const hudCombo = document.getElementById('hudCombo');
+  const hudShield = document.getElementById('hudShield');
+  const hudCharge = document.getElementById('hudCharge');
+  const modePill = document.getElementById('modePill');
+
+  const btnPlayers = document.getElementById('btnPlayers');
+  const btnWebcam = document.getElementById('btnWebcam');
+  const btnCalibrate = document.getElementById('btnCalibrate');
+  const btnSound = document.getElementById('btnSound');
+  const btnFullscreen = document.getElementById('btnFullscreen');
+
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalDesc = document.getElementById('modalDesc');
+  const modalActions = document.getElementById('modalActions');
+  const metaBanked = document.getElementById('metaBanked');
+  const metaBest = document.getElementById('metaBest');
+  const metaStreak = document.getElementById('metaStreak');
+  const questList = document.getElementById('questList');
+  const reelBox = document.getElementById('reelBox');
+  const reelCanvas = document.getElementById('reelCanvas');
+  const reelCtx = reelCanvas.getContext('2d');
+  const btnReplayReel = document.getElementById('btnReplayReel');
+  const btnSaveReel = document.getElementById('btnSaveReel');
+
+  function makePlayer(id, initX, color) {
+    return {
+      id,
+      color,
+      x: initX,
+      targetX: initX,
+      smoothY: 0.45,
+      baselineY: 0.45,
+      squat: false,
+      motion: 0,
+      prevX: initX,
+      prevY: 0.45,
+      lHand: { x: initX - 0.08, y: 0.56, vx: 0, vy: 0, speed: 0, trail: [] },
+      rHand: { x: initX + 0.08, y: 0.56, vx: 0, vy: 0, speed: 0, trail: [] },
+      swatPulse: 0,
+      invuln: 0,
+      skeleton: null,
+      visible: true
+    };
+  }
+
+  const state = {
+    mode: 'MENU', // MENU | READY | PLAYING | WAVE_CLEAR | GAMEOVER
+    coop: false,
+    wave: 1,
+    waveMult: 1.0,
+    timeLeft: 45,
+    roundScore: 0,
+    combo: 0,
+    maxRunCombo: 0,
+    shield: 3,
+    charge: 0,
+    slowMoTimer: 0,
+    doubleTimer: 0,
+    readyTimer: 0,
+    shake: 0,
+    shockFlash: 0,
+    reps: 0,
+    activeSec: 0,
+    players: [makePlayer(1, 0.5, '#38F28B')],
+    meteors: [],
+    powerups: [],
+    beams: [],
+    particles: [],
+    popups: [],
+    meteorSpawnT: 0.8,
+    powerupSpawnT: 6.0,
+    beamSpawnT: 9.0,
+    // Webcam & Pose
+    webcamActive: false,
+    webcamStream: null,
+    poseLandmarker: null,
+    poseBusy: false,
+    lastVideoTime: -1,
+    // 5-second Calibration
+    calibActive: false,
+    calibRemaining: 0,
+    calibInterval: null,
+    // Hands-free Dwell menu
+    menuHands: [],
+    dwellTarget: null,
+    dwellElapsed: 0,
+    dwellCooldown: 0,
+    // 6-second Silhouette Highlight Reel (10 FPS -> 60 frames)
+    reelBuffer: [],
+    reelBestClip: [],
+    reelBestScore: 0,
+    reelCaptureT: 0,
+    reelPlayIdx: 0,
+    reelPlaying: false,
+    // Keyboard/Touch input
+    keys: {},
+    pointerDown: false,
+    pointerX: 0.5,
+    pointerY: 0.5
+  };
+
+  let bannerTimer = null;
+  function showBanner(msg, ms = 2800) {
+    statusBanner.textContent = msg;
+    statusBanner.classList.add('visible');
+    if (bannerTimer) clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => statusBanner.classList.remove('visible'), ms);
+  }
+
+  // =========================================================================
+  // 5. RESIZE & 4K RENDER BUFFER
+  // =========================================================================
+  let cssW = 1000, cssH = 600, renderScale = 1, drawScale = 1;
+  function resizeCanvases() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    cssW = Math.max(300, rect.width);
+    cssH = Math.max(240, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const buf = calcRenderBuffer(cssW, cssH, dpr, 1920, 1080);
+    canvas.width = buf.width;
+    canvas.height = buf.height;
+    renderScale = buf.transformScale;
+    drawScale = calcCanvasScale(cssW, cssH);
+
+    const hBuf = calcRenderBuffer(window.innerWidth, window.innerHeight, dpr, 1920, 1080);
+    handCanvas.width = hBuf.width;
+    handCanvas.height = hBuf.height;
+    handCanvas._tScale = hBuf.transformScale;
+  }
+  window.addEventListener('resize', resizeCanvases);
+  resizeCanvases();
+
+  // =========================================================================
+  // 6. WEBCAM & MEDIAPIPE POSE LANDMARKER (On-Demand)
+  // =========================================================================
+  async function loadPoseModel(numPoses) {
+    showBanner('Loading on-device pose tracking...', 5000);
+    const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/vision_bundle.mjs');
+    const fileset = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/wasm');
+    return vision.PoseLandmarker.createFromOptions(fileset, {
+      baseOptions: {
+        modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+        delegate: 'GPU'
+      },
+      runningMode: 'VIDEO',
+      numPoses
+    });
+  }
+
+  async function toggleWebcam() {
+    audio.ensure();
+    if (state.webcamActive) {
+      disableWebcam();
+      return;
+    }
+    btnWebcam.disabled = true;
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Camera API unavailable in this browser.');
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 640 }, height: { ideal: 360 }, facingMode: 'user' },
+        audio: false
+      });
+      video.srcObject = stream;
+      await video.play();
+      state.webcamStream = stream;
+      state.poseLandmarker = await loadPoseModel(state.coop ? 2 : 1);
+      state.webcamActive = true;
+      document.body.classList.add('tv-webcam-mode');
+      btnWebcam.textContent = 'Disable Webcam';
+      btnWebcam.classList.add('active-toggle');
+      btnCalibrate.disabled = false;
+      showBanner('Webcam active! Step back 1.5-3m and click Calibrate Pose.', 3600);
+    } catch (err) {
+      disableWebcam();
+      showBanner('Webcam unavailable (' + (err.message || 'permission denied') + '). Keyboard/touch stays active.', 4200);
+    } finally {
+      btnWebcam.disabled = false;
+      syncModalButtons();
+    }
+  }
+
+  function disableWebcam() {
+    stopWebcamResources(state.webcamStream, state.calibInterval, clearInterval);
+    state.webcamStream = null;
+    state.calibInterval = null;
+    state.calibActive = false;
+    state.calibRemaining = 0;
+    state.webcamActive = false;
+    state.menuHands = [];
+    if (state.poseLandmarker && typeof state.poseLandmarker.close === 'function') {
+      try { state.poseLandmarker.close(); } catch (_) {}
+    }
+    state.poseLandmarker = null;
+    video.srcObject = null;
+    document.body.classList.remove('tv-webcam-mode');
+    btnWebcam.textContent = 'Enable Webcam';
+    btnWebcam.classList.remove('active-toggle');
+    btnCalibrate.textContent = 'Calibrate Pose';
+    btnCalibrate.disabled = true;
+    syncModalButtons();
+  }
+
+  async function setCoopMode(nextCoop) {
+    state.coop = nextCoop;
+    modePill.textContent = state.coop ? '2P CO-OP' : '1P SOLO';
+    btnPlayers.textContent = state.coop ? '1P / 2P: 2P' : '1P / 2P: 1P';
+    state.players = state.coop
+      ? [makePlayer(1, 0.34, '#38F28B'), makePlayer(2, 0.66, '#4DE2FF')]
+      : [makePlayer(1, 0.5, '#38F28B')];
+    if (state.webcamActive && state.poseLandmarker) {
+      try {
+        await state.poseLandmarker.setOptions({ numPoses: state.coop ? 2 : 1 });
+      } catch (_) {
+        state.poseLandmarker = await loadPoseModel(state.coop ? 2 : 1).catch(() => state.poseLandmarker);
+      }
+    }
+    syncModalButtons();
+  }
+
+  // =========================================================================
+  // 7. 5-SECOND DELAYED POSE CALIBRATION
+  // =========================================================================
+  function toggleCalibration() {
+    audio.ensure();
+    if (!state.webcamActive) return;
+    if (state.calibActive) {
+      clearInterval(state.calibInterval);
+      state.calibInterval = null;
+      state.calibActive = false;
+      state.calibRemaining = 0;
+      btnCalibrate.textContent = 'Calibrate Pose';
+      showBanner('Calibration cancelled.', 1800);
+      return;
+    }
+    state.calibActive = true;
+    state.calibRemaining = 5;
+    btnCalibrate.textContent = 'Cancel (5s)';
+    audio.tick(0);
+    state.calibInterval = setInterval(() => {
+      state.calibRemaining -= 1;
+      if (state.calibRemaining > 0) {
+        btnCalibrate.textContent = `Cancel (${state.calibRemaining}s)`;
+        audio.tick(5 - state.calibRemaining);
+      } else {
+        clearInterval(state.calibInterval);
+        state.calibInterval = null;
+        state.calibActive = false;
+        btnCalibrate.textContent = 'Calibrate Pose';
+        let calibratedCount = 0;
+        for (const p of state.players) {
+          if (p.skeleton) {
+            p.baselineY = p.smoothY;
+            calibratedCount++;
+          }
+        }
+        if (calibratedCount > 0) {
+          audio.confirm();
+          showBanner('Standing pose locked in! Ready to defend.', 2600);
+        } else {
+          audio.hurt();
+          showBanner('No body detected at 0. Previous baseline kept; step into view and retry.', 3600);
+        }
+      }
+    }, 1000);
+  }
+
+  // =========================================================================
+  // 8. POSE EXTRACTION (Mirrored X remapping + Hand Cursors)
+  // =========================================================================
+  function updatePoseFromWebcam(dt) {
+    if (!state.webcamActive || !state.poseLandmarker || video.readyState < 2) return;
+    if (video.currentTime === state.lastVideoTime) return;
+    state.lastVideoTime = video.currentTime;
+
+    let result;
+    try {
+      result = state.poseLandmarker.detectForVideo(video, performance.now());
+    } catch (_) {
+      return;
+    }
+
+    const landmarksList = (result && result.landmarks) ? result.landmarks : [];
+    // Sort detected poses left-to-right in mirrored screen space for stable 2P assignment
+    const sorted = landmarksList
+      .filter(lm => lm && lm[11] && lm[12])
+      .map(lm => ({ lm, midX: 1 - (lm[11].x + lm[12].x) / 2 }))
+      .sort((a, b) => a.midX - b.midX);
+
+    const nextMenuHands = [];
+
+    for (let idx = 0; idx < state.players.length; idx++) {
+      const p = state.players[idx];
+      const entry = sorted[idx];
+      if (!entry) {
+        p.skeleton = null;
+        continue;
+      }
+      const lm = entry.lm;
+      p.skeleton = lm;
+      const ls = lm[11], rs = lm[12];
+      const rawX = 1 - (ls.x + rs.x) / 2;
+      const rawY = (ls.y + rs.y) / 2;
+      const mappedX = mapWebcamXToStage(rawX);
+
+      // EMA smoothing (alpha = 0.35)
+      p.prevX = p.x;
+      p.prevY = p.smoothY;
+      p.x = p.x + (mappedX - p.x) * 0.35;
+      p.smoothY = p.smoothY + (rawY - p.smoothY) * 0.35;
+
+      const dx = p.x - p.prevX;
+      const dy = p.smoothY - p.prevY;
+      p.motion = Math.min(1, Math.hypot(dx, dy) * 24);
+      const wasSquat = p.squat;
+      p.squat = (p.smoothY - p.baselineY) > SQUAT_DROP_THRESHOLD;
+      if (!wasSquat && p.squat && state.mode === 'PLAYING') state.reps += 1;
+
+      // Hands: index tips (19, 20) with wrist fallback (15, 16)
+      const pickHand = (tipIdx, wristIdx) => {
+        const tip = lm[tipIdx], wr = lm[wristIdx];
+        if (tip && (tip.visibility === undefined || tip.visibility > 0.35)) return tip;
+        if (wr && (wr.visibility === undefined || wr.visibility > 0.35)) return wr;
+        return null;
+      };
+      const lh = pickHand(19, 15);
+      const rh = pickHand(20, 16);
+
+      const updateHand = (handObj, pt) => {
+        if (!pt) return;
+        const nx = mapWebcamXToStage(1 - pt.x);
+        const ny = clamp(pt.y, 0.05, 0.94);
+        const ox = handObj.x, oy = handObj.y;
+        handObj.x = ox + (nx - ox) * 0.42;
+        handObj.y = oy + (ny - oy) * 0.42;
+        handObj.vx = (handObj.x - ox) / Math.max(0.008, dt);
+        handObj.vy = (handObj.y - oy) / Math.max(0.008, dt);
+        handObj.speed = Math.hypot(handObj.vx, handObj.vy);
+        handObj.trail.push({ x: handObj.x, y: handObj.y, a: 1 });
+        if (handObj.trail.length > 9) handObj.trail.shift();
+
+        // Viewport coordinates for dwell-to-click menus
+        nextMenuHands.push({
+          vx: clamp(1 - pt.x, 0, 1) * window.innerWidth,
+          vy: clamp(pt.y, 0, 1) * window.innerHeight,
+          color: p.color
+        });
+      };
+      updateHand(p.lHand, lh);
+      updateHand(p.rHand, rh);
+    }
+
+    state.menuHands = nextMenuHands;
+  }
+
+  // =========================================================================
+  // 9. HANDS-FREE DWELL-TO-CLICK MENU OVERLAY
+  // =========================================================================
+  function updateAndDrawHandOverlay(dt) {
+    const tScale = handCanvas._tScale || 1;
+    handCtx.setTransform(tScale, 0, 0, tScale, 0, 0);
+    handCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    if (!state.webcamActive || state.mode === 'PLAYING' || state.menuHands.length === 0) {
+      state.dwellTarget = null;
+      state.dwellElapsed = 0;
+      return;
+    }
+
+    if (state.dwellCooldown > 0) state.dwellCooldown = Math.max(0, state.dwellCooldown - dt);
+
+    const buttons = Array.from(document.querySelectorAll('button')).filter(b => {
+      if (b.disabled) return false;
+      const r = b.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && b.offsetParent !== null;
+    });
+
+    const pad = Math.round(14 * drawScale);
+    let hoveredBtn = null;
+    let activeHand = null;
+
+    for (const h of state.menuHands) {
+      for (const b of buttons) {
+        const r = b.getBoundingClientRect();
+        if (h.vx >= r.left - pad && h.vx <= r.right + pad && h.vy >= r.top - pad && h.vy <= r.bottom + pad) {
+          hoveredBtn = b;
+          activeHand = h;
+          break;
+        }
+      }
+      if (hoveredBtn) break;
+    }
+
+    if (hoveredBtn && state.dwellCooldown <= 0) {
+      if (state.dwellTarget === hoveredBtn) {
+        state.dwellElapsed += dt;
+      } else {
+        state.dwellTarget = hoveredBtn;
+        state.dwellElapsed = 0;
+      }
+      const prog = calcDwellProgress(state.dwellElapsed, DWELL_SECONDS);
+      if (prog >= 1) {
+        audio.confirm();
+        hoveredBtn.click();
+        state.dwellTarget = null;
+        state.dwellElapsed = 0;
+        state.dwellCooldown = DWELL_COOLDOWN;
+      }
+    } else {
+      state.dwellTarget = null;
+      state.dwellElapsed = 0;
+    }
+
+    const rHand = 18 * drawScale;
+    for (const h of state.menuHands) {
+      handCtx.save();
+      handCtx.beginPath();
+      handCtx.arc(h.vx, h.vy, rHand, 0, Math.PI * 2);
+      handCtx.fillStyle = 'rgba(56, 242, 139, 0.22)';
+      handCtx.fill();
+      handCtx.lineWidth = 3 * drawScale;
+      handCtx.strokeStyle = h.color;
+      handCtx.stroke();
+
+      if (activeHand === h && state.dwellTarget) {
+        const prog = calcDwellProgress(state.dwellElapsed, DWELL_SECONDS);
+        handCtx.beginPath();
+        handCtx.arc(h.vx, h.vy, rHand + 7 * drawScale, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+        handCtx.lineWidth = 5 * drawScale;
+        handCtx.strokeStyle = '#FFFFFF';
+        handCtx.stroke();
+      }
+      handCtx.restore();
+    }
+  }
+
+  // =========================================================================
+  // 10. KEYBOARD & POINTER FALLBACK INPUT
+  // =========================================================================
+  function updateFallbackControls(dt) {
+    const moveSpeed = 0.72;
+    state.players.forEach((p, idx) => {
+      if (state.webcamActive && p.skeleton) return;
+      let dir = 0;
+      let wantSquat = false;
+      let wantSwat = false;
+      if (idx === 0) {
+        if (state.keys['KeyA'] || (!state.coop && state.keys['ArrowLeft'])) dir -= 1;
+        if (state.keys['KeyD'] || (!state.coop && state.keys['ArrowRight'])) dir += 1;
+        wantSquat = Boolean(state.keys['KeyS'] || (!state.coop && state.keys['ArrowDown']));
+        wantSwat = Boolean(state.keys['KeyW'] || (!state.coop && state.keys['ArrowUp']));
+      } else {
+        if (state.keys['ArrowLeft']) dir -= 1;
+        if (state.keys['ArrowRight']) dir += 1;
+        wantSquat = Boolean(state.keys['ArrowDown']);
+        wantSwat = Boolean(state.keys['ArrowUp']);
+      }
+
+      p.prevX = p.x;
+      p.x = clamp(p.x + dir * moveSpeed * dt, STAGE_MIN_X, STAGE_MAX_X);
+      const wasSquat = p.squat;
+      p.squat = wantSquat;
+      if (!wasSquat && p.squat && state.mode === 'PLAYING') state.reps += 1;
+      p.motion = Math.min(1, Math.abs(p.x - p.prevX) * 24);
+
+      if (wantSwat && p.swatPulse <= 0) p.swatPulse = 0.24;
+      if (p.swatPulse > 0) p.swatPulse = Math.max(0, p.swatPulse - dt);
+
+      const baseY = p.squat ? 0.68 : 0.48;
+      const reach = p.swatPulse > 0 ? 0.24 : 0;
+      const targetLX = state.pointerDown && idx === 0 ? state.pointerX : clamp(p.x - 0.09 - reach * 0.35, 0.03, 0.97);
+      const targetLY = state.pointerDown && idx === 0 ? state.pointerY : clamp(baseY - reach, 0.08, 0.9);
+      const targetRX = state.pointerDown && idx === 0 ? clamp(state.pointerX + 0.06, 0.03, 0.97) : clamp(p.x + 0.09 + reach * 0.35, 0.03, 0.97);
+      const targetRY = state.pointerDown && idx === 0 ? state.pointerY : clamp(baseY - reach, 0.08, 0.9);
+
+      const moveHand = (h, tx, ty) => {
+        const ox = h.x, oy = h.y;
+        h.x = ox + (tx - ox) * Math.min(1, dt * 18);
+        h.y = oy + (ty - oy) * Math.min(1, dt * 18);
+        h.vx = (h.x - ox) / Math.max(0.008, dt);
+        h.vy = (h.y - oy) / Math.max(0.008, dt);
+        h.speed = Math.hypot(h.vx, h.vy) + (p.swatPulse > 0 ? 0.9 : 0);
+        h.trail.push({ x: h.x, y: h.y, a: 1 });
+        if (h.trail.length > 8) h.trail.shift();
+      };
+      moveHand(p.lHand, targetLX, targetLY);
+      moveHand(p.rHand, targetRX, targetRY);
+    });
+  }
+
+  // =========================================================================
+  // 11. GAMEPLAY LOOP, SPAWNERS, COLLISIONS & REWARD LOOPS
+  // =========================================================================
+  function startWave(waveNum) {
+    audio.ensure();
+    state.wave = waveNum;
+    state.waveMult = Number((1 + (waveNum - 1) * 0.5).toFixed(2));
+    state.timeLeft = 45;
+    state.meteors = [];
+    state.powerups = [];
+    state.beams = [];
+    state.particles = [];
+    state.popups = [];
+    state.meteorSpawnT = 0.7;
+    state.powerupSpawnT = 5.5;
+    state.beamSpawnT = 8.0;
+    state.readyTimer = 3.0;
+    state.mode = 'READY';
+    modalBackdrop.classList.add('hidden');
+    audio.tick(0);
+  }
+
+  function startNewRun() {
+    state.roundScore = 0;
+    state.combo = 0;
+    state.maxRunCombo = 0;
+    state.shield = 3;
+    state.charge = 0;
+    state.slowMoTimer = 0;
+    state.doubleTimer = 0;
+    state.reps = 0;
+    state.activeSec = 0;
+    state.reelBuffer = [];
+    state.reelBestClip = [];
+    state.reelBestScore = 0;
+    startWave(1);
+  }
+
+  function spawnParticles(x, y, color, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 0.12 + Math.random() * 0.42;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.35 + Math.random() * 0.3,
+        maxLife: 0.65,
+        color,
+        r: 3 + Math.random() * 4
+      });
+    }
+  }
+
+  function addPopup(x, y, text, color) {
+    state.popups.push({ x, y, text, color, life: 0.85, maxLife: 0.85 });
+  }
+
+  function triggerShockwave() {
+    state.charge = 0;
+    state.shockFlash = 0.55;
+    state.shake = 0.35;
+    audio.shockwave();
+    saveData.quests.shockwaves += 1;
+    writeSave(saveData);
+
+    const cleared = state.meteors.length;
+    for (const m of state.meteors) {
+      spawnParticles(m.x, m.y, '#38F28B', 10);
+    }
+    state.meteors = [];
+    const bonus = Math.round((150 + cleared * 45) * state.waveMult * (state.doubleTimer > 0 ? 2 : 1));
+    state.roundScore += bonus;
+    state.combo += Math.max(1, cleared);
+    state.maxRunCombo = Math.max(state.maxRunCombo, state.combo);
+    addPopup(0.5, 0.35, state.coop ? `HIGH-FIVE SHOCKWAVE +${bonus}` : `CLAP SHOCKWAVE +${bonus}`, '#38F28B');
+
+    // Lock highlight reel on big shockwave moments
+    lockHighlightMoment(bonus + 300);
+  }
+
+  function lockHighlightMoment(scoreVal) {
+    if (scoreVal > state.reelBestScore && state.reelBuffer.length >= 10) {
+      state.reelBestScore = scoreVal;
+      state.reelBestClip = state.reelBuffer.slice(-60);
+    }
+  }
+
+  function captureSilhouetteFrame() {
+    const snap = {
+      players: state.players.map(p => ({
+        x: p.x,
+        y: p.squat ? 0.66 : 0.46,
+        squat: p.squat,
+        color: p.color,
+        lHand: { x: p.lHand.x, y: p.lHand.y },
+        rHand: { x: p.rHand.x, y: p.rHand.y }
+      })),
+      meteors: state.meteors.slice(0, 12).map(m => ({ x: m.x, y: m.y, r: m.r })),
+      shock: state.shockFlash > 0.1
+    };
+    state.reelBuffer.push(snap);
+    if (state.reelBuffer.length > 60) state.reelBuffer.shift();
+  }
+
+  function hurtTeam(reasonText) {
+    state.shield -= 1;
+    state.combo = 0;
+    state.shake = 0.3;
+    audio.hurt();
+    addPopup(0.5, 0.45, reasonText, '#FF5C77');
+    if (state.shield <= 0) {
+      endRun(false);
+    }
+  }
+
+  function updateGameplay(dt) {
+    if (state.mode === 'READY') {
+      const prevSec = Math.ceil(state.readyTimer);
+      state.readyTimer -= dt;
+      const curSec = Math.ceil(state.readyTimer);
+      if (curSec !== prevSec && curSec > 0) audio.tick(3 - curSec);
+      if (state.readyTimer <= 0) {
+        state.mode = 'PLAYING';
+        audio.confirm();
+      }
+      return;
+    }
+
+    if (state.mode !== 'PLAYING') return;
+
+    state.activeSec += dt;
+    const speedMult = state.slowMoTimer > 0 ? 0.52 : 1.0;
+    if (state.slowMoTimer > 0) state.slowMoTimer = Math.max(0, state.slowMoTimer - dt);
+    if (state.doubleTimer > 0) state.doubleTimer = Math.max(0, state.doubleTimer - dt);
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt);
+    if (state.shockFlash > 0) state.shockFlash = Math.max(0, state.shockFlash - dt);
+
+    state.timeLeft -= dt;
+    if (state.timeLeft <= 0) {
+      state.timeLeft = 0;
+      finishWave();
+      return;
+    }
+
+    // Highlight reel capture at 10 FPS
+    state.reelCaptureT += dt;
+    if (state.reelCaptureT >= 0.1) {
+      state.reelCaptureT = 0;
+      captureSilhouetteFrame();
+    }
+
+    // Check Shockwave High-Five / Overhead Clap
+    if (checkShockwaveTrigger(state.players, state.coop, state.charge)) {
+      triggerShockwave();
+    }
+
+    // Spawn Meteors
+    state.meteorSpawnT -= dt;
+    if (state.meteorSpawnT <= 0) {
+      const baseInterval = Math.max(0.45, 1.35 - state.wave * 0.12 - (state.coop ? 0.18 : 0));
+      state.meteorSpawnT = baseInterval * (0.75 + Math.random() * 0.5);
+      const x = STAGE_MIN_X + Math.random() * (STAGE_MAX_X - STAGE_MIN_X);
+      const fast = Math.random() < Math.min(0.4, 0.12 + state.wave * 0.06);
+      state.meteors.push({
+        x,
+        y: -0.05,
+        vx: (Math.random() - 0.5) * 0.14,
+        vy: (fast ? 0.34 : 0.22) + state.wave * 0.025,
+        r: fast ? 0.036 : 0.044,
+        fast
+      });
+    }
+
+    // Spawn Power-Ups (exact posture collectibles: high or low)
+    state.powerupSpawnT -= dt;
+    if (state.powerupSpawnT <= 0) {
+      state.powerupSpawnT = 7.5 + Math.random() * 4.5;
+      const kinds = ['shield', 'double', 'slowmo'];
+      const kind = kinds[Math.floor(Math.random() * kinds.length)];
+      const low = Math.random() < 0.45;
+      state.powerups.push({
+        x: STAGE_MIN_X + 0.06 + Math.random() * (STAGE_MAX_X - STAGE_MIN_X - 0.12),
+        y: low ? 0.72 : 0.34,
+        low,
+        kind,
+        life: 6.5
+      });
+    }
+
+    // Spawn Opposing Posture Beams (anti-camping High vs Low, never overlapping)
+    state.beamSpawnT -= dt;
+    if (state.beamSpawnT <= 0) {
+      state.beamSpawnT = Math.max(5.5, 10.5 - state.wave * 0.7);
+      const nextType = Math.random() < 0.55 ? 'high' : 'low';
+      if (canSpawnBeam(state.beams, nextType)) {
+        state.beams.push({
+          type: nextType,
+          phase: 'WARN',
+          timer: Math.max(0.75, 1.15 - state.wave * 0.05),
+          hitChecked: false
+        });
+      }
+    }
+
+    // Update Meteors & Swat Collisions
+    for (let i = state.meteors.length - 1; i >= 0; i--) {
+      const m = state.meteors[i];
+      m.x = clamp(m.x + m.vx * dt * speedMult, 0.04, 0.96);
+      m.y += m.vy * dt * speedMult;
+
+      let swatted = false;
+      for (const p of state.players) {
+        const hands = [p.lHand, p.rHand];
+        for (const h of hands) {
+          if (checkSwatHit(h.x, h.y, h.speed, m.x, m.y, m.r)) {
+            swatted = true;
+            state.combo += 1;
+            state.reps += 1;
+            state.maxRunCombo = Math.max(state.maxRunCombo, state.combo);
+            const perfect = h.speed > 0.45 || m.y > 0.45;
+            const pts = Math.round((perfect ? 40 : 25) * (1 + Math.min(state.combo, 20) * 0.1) * state.waveMult * (state.doubleTimer > 0 ? 2 : 1));
+            state.roundScore += pts;
+            state.charge = Math.min(100, state.charge + (perfect ? 14 : 10));
+            saveData.quests.swats += 1;
+            audio.swat(state.combo);
+            spawnParticles(m.x, m.y, perfect ? '#38F28B' : '#FFB84D', 16);
+            addPopup(m.x, m.y, `${perfect ? 'PERFECT' : 'GREAT'} +${pts}`, perfect ? '#38F28B' : '#FFB84D');
+            if (state.combo >= 6) lockHighlightMoment(state.combo * 30);
+            break;
+          }
+        }
+        if (swatted) break;
+      }
+
+      if (swatted) {
+        state.meteors.splice(i, 1);
+      } else if (m.y > 0.94) {
+        state.meteors.splice(i, 1);
+        spawnParticles(m.x, 0.92, '#FF5C77', 12);
+        hurtTeam('METEOR IMPACT!');
+        if (state.mode !== 'PLAYING') return;
+      }
+    }
+
+    // Update Power-Ups (exact posture matching required)
+    for (let i = state.powerups.length - 1; i >= 0; i--) {
+      const it = state.powerups[i];
+      it.life -= dt;
+      let collected = false;
+      for (const p of state.players) {
+        if (canCollectItem(it, p, 0.095)) {
+          collected = true;
+          saveData.quests.catches += 1;
+          audio.powerup();
+          spawnParticles(it.x, it.y, '#38F28B', 18);
+          if (it.kind === 'shield') {
+            state.shield = Math.min(5, state.shield + 1);
+            addPopup(it.x, it.y, 'SHIELD +1', '#38F28B');
+          } else if (it.kind === 'double') {
+            state.doubleTimer = 8.0;
+            addPopup(it.x, it.y, '2X SCORE (8s)', '#FFB84D');
+          } else {
+            state.slowMoTimer = 6.0;
+            addPopup(it.x, it.y, 'SLOW-MO (6s)', '#4DE2FF');
+          }
+          state.charge = Math.min(100, state.charge + 15);
+          break;
+        }
+      }
+      if (collected || it.life <= 0) state.powerups.splice(i, 1);
+    }
+
+    // Update Opposing Posture Beams
+    for (let i = state.beams.length - 1; i >= 0; i--) {
+      const b = state.beams[i];
+      b.timer -= dt;
+      if (b.phase === 'WARN' && b.timer <= 0) {
+        b.phase = 'FIRE';
+        b.timer = 0.45;
+      } else if (b.phase === 'FIRE') {
+        if (!b.hitChecked) {
+          b.hitChecked = true;
+          let anyHit = false;
+          for (const p of state.players) {
+            if (doesBeamHitPlayer(b.type, p.squat)) anyHit = true;
+          }
+          if (anyHit) {
+            hurtTeam(b.type === 'high' ? 'HIT BY HIGH FLARE! SQUAT!' : 'HIT BY FLOOR SWEEP! STAND UP!');
+            if (state.mode !== 'PLAYING') return;
+          } else {
+            const evadePts = Math.round(50 * state.waveMult);
+            state.roundScore += evadePts;
+            addPopup(0.5, b.type === 'high' ? 0.35 : 0.72, `EVADED +${evadePts}`, '#38F28B');
+          }
+        }
+        if (b.timer <= 0) state.beams.splice(i, 1);
+      }
+    }
+
+    // Particles & Popups
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+    for (let i = state.popups.length - 1; i >= 0; i--) {
+      const pop = state.popups[i];
+      pop.y -= 0.09 * dt;
+      pop.life -= dt;
+      if (pop.life <= 0) state.popups.splice(i, 1);
+    }
+  }
+
+  function finishWave() {
+    state.mode = 'WAVE_CLEAR';
+    audio.confirm();
+    saveData.bestWave = Math.max(saveData.bestWave, state.wave);
+    saveData.bestCombo = Math.max(saveData.bestCombo, state.maxRunCombo);
+    writeSave(saveData);
+
+    const nextMult = Number((1 + state.wave * 0.5).toFixed(2));
+    openModal(
+      `Wave ${state.wave} Cleared!`,
+      `Unbanked round score: ${state.roundScore} (${state.reps} reps, ${Math.round(state.activeSec)}s active). Bank safely now, or risk it for Wave ${state.wave + 1} at ${nextMult}x multiplier?`,
+      [
+        { label: `Risk Wave ${state.wave + 1} (${nextMult}x)`, cls: 'primary', onClick: () => startWave(state.wave + 1) },
+        { label: `Bank ${state.roundScore} Safe`, cls: '', onClick: () => bankAndFinish() }
+      ],
+      state.reelBestClip.length > 0
+    );
+  }
+
+  function bankAndFinish() {
+    const chestBonus = computeChestBonus();
+    saveData.banked += state.roundScore + chestBonus;
+    saveData.bestWave = Math.max(saveData.bestWave, state.wave);
+    saveData.bestCombo = Math.max(saveData.bestCombo, state.maxRunCombo);
+    writeSave(saveData);
+    audio.powerup();
+    state.mode = 'MENU';
+    const chestNote = chestBonus > 0 ? ` Daily Reward Chest opened: +${chestBonus} bonus!` : '';
+    openModal(
+      'Score Banked!',
+      `Banked +${state.roundScore} points across ${state.wave} wave(s).${chestNote}`,
+      [
+        { label: 'Play Again', cls: 'primary', onClick: () => startNewRun() },
+        { label: state.coop ? 'Switch to 1P Solo' : 'Switch to 2P Co-op', cls: '', onClick: () => setCoopMode(!state.coop) }
+      ],
+      state.reelBestClip.length > 0
+    );
+  }
+
+  function endRun(won) {
+    state.mode = 'GAMEOVER';
+    saveData.bestCombo = Math.max(saveData.bestCombo, state.maxRunCombo);
+    writeSave(saveData);
+    openModal(
+      won ? 'Victory!' : 'Shields Depleted',
+      `You reached Wave ${state.wave} with ${state.maxRunCombo}x max combo (${state.reps} reps). Your permanent banked score (${saveData.banked}) and daily streak are completely safe.`,
+      [
+        { label: 'Retry Defense', cls: 'primary', onClick: () => startNewRun() },
+        { label: state.coop ? 'Switch to 1P Solo' : 'Switch to 2P Co-op', cls: '', onClick: () => setCoopMode(!state.coop) }
+      ],
+      state.reelBestClip.length > 0
+    );
+  }
+
+  function computeChestBonus() {
+    const today = todayStr();
+    if (saveData.chestClaimedDay === today) return 0;
+    const q = saveData.quests;
+    const completed = (q.swats >= 25 ? 1 : 0) + (q.catches >= 4 ? 1 : 0) + (q.shockwaves >= 2 ? 1 : 0);
+    if (completed === 0) return 0;
+    saveData.chestClaimedDay = today;
+    const roll = [150, 250, 400][Math.floor(Math.random() * 3)];
+    return roll * completed;
+  }
+
+  // =========================================================================
+  // 12. MODAL & 6-SECOND SILHOUETTE HIGHLIGHT REEL
+  // =========================================================================
+  function renderQuests() {
+    const q = saveData.quests;
+    const rows = [
+      { name: 'Swat 25 Meteors', cur: Math.min(25, q.swats), max: 25 },
+      { name: 'Catch 4 Power-Ups', cur: Math.min(4, q.catches), max: 4 },
+      { name: 'Trigger 2 Shockwaves', cur: Math.min(2, q.shockwaves), max: 2 }
+    ];
+    questList.innerHTML = rows.map(r =>
+      `<li class="quest-item ${r.cur >= r.max ? 'done' : ''}"><span>${r.name}</span><span class="q-prog">${r.cur} / ${r.max}</span></li>`
+    ).join('');
+  }
+
+  function syncMeta() {
+    metaBanked.textContent = String(saveData.banked);
+    metaBest.textContent = `W${saveData.bestWave} / ${saveData.bestCombo}x`;
+    metaStreak.textContent = `${saveData.streak}d (${saveData.freezes} Freeze)`;
+    renderQuests();
+  }
+
+  function syncModalButtons() {
+    const camBtn = document.getElementById('btnModalCam');
+    if (camBtn) camBtn.textContent = state.webcamActive ? 'Disable Webcam' : 'Enable Webcam';
+    const coopBtn = document.getElementById('btnModalCoop');
+    if (coopBtn) coopBtn.textContent = state.coop ? 'Switch to 1P Solo' : 'Switch to 2P Co-op';
+  }
+
+  function openModal(title, desc, buttons, showReel) {
+    modalTitle.textContent = title;
+    modalDesc.textContent = desc;
+    syncMeta();
+    modalActions.innerHTML = '';
+    for (const b of buttons) {
+      const el = document.createElement('button');
+      el.textContent = b.label;
+      if (b.cls) el.className = b.cls;
+      el.addEventListener('click', b.onClick);
+      modalActions.appendChild(el);
+    }
+    if (showReel && state.reelBestClip.length > 0) {
+      reelBox.classList.remove('hidden');
+      state.reelPlayIdx = 0;
+      state.reelPlaying = true;
+    } else {
+      reelBox.classList.add('hidden');
+      state.reelPlaying = false;
+    }
+    modalBackdrop.classList.remove('hidden');
+  }
+
+  function drawReelFrame(frame) {
+    const rw = reelCanvas.width, rh = reelCanvas.height;
+    reelCtx.fillStyle = frame.shock ? '#143322' : '#090B0E';
+    reelCtx.fillRect(0, 0, rw, rh);
+    for (const m of frame.meteors) {
+      reelCtx.beginPath();
+      reelCtx.arc(m.x * rw, m.y * rh, m.r * rw, 0, Math.PI * 2);
+      reelCtx.fillStyle = '#FF5C77';
+      reelCtx.fill();
+    }
+    for (const p of frame.players) {
+      const px = p.x * rw, py = p.y * rh;
+      reelCtx.strokeStyle = p.color;
+      reelCtx.lineWidth = 4;
+      reelCtx.beginPath();
+      reelCtx.arc(px, py - 18, 9, 0, Math.PI * 2);
+      reelCtx.moveTo(px, py - 9);
+      reelCtx.lineTo(px, py + 24);
+      reelCtx.moveTo(px, py - 2);
+      reelCtx.lineTo(p.lHand.x * rw, p.lHand.y * rh);
+      reelCtx.moveTo(px, py - 2);
+      reelCtx.lineTo(p.rHand.x * rw, p.rHand.y * rh);
+      reelCtx.stroke();
+    }
+  }
+
+  let reelTickT = 0;
+  function updateReelPlayback(dt) {
+    if (!state.reelPlaying || state.reelBestClip.length === 0) return;
+    reelTickT += dt;
+    if (reelTickT >= 0.1) {
+      reelTickT = 0;
+      drawReelFrame(state.reelBestClip[state.reelPlayIdx]);
+      state.reelPlayIdx = (state.reelPlayIdx + 1) % state.reelBestClip.length;
+    }
+  }
+
+  // shortcut: downloads a WebM clip via MediaRecorder when supported, else a PNG frame snapshot (avoids external GIF encoder deps)
+  function downloadHighlightReel() {
+    if (state.reelBestClip.length === 0) return;
+    if (typeof MediaRecorder !== 'undefined' && typeof reelCanvas.captureStream === 'function') {
+      try {
+        const stream = reelCanvas.captureStream(10);
+        const rec = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        const chunks = [];
+        rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        rec.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'living-room-defenders-highlight.webm';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        };
+        rec.start();
+        let i = 0;
+        const iv = setInterval(() => {
+          drawReelFrame(state.reelBestClip[i % state.reelBestClip.length]);
+          i++;
+          if (i >= state.reelBestClip.length) {
+            clearInterval(iv);
+            rec.stop();
+          }
+        }, 100);
+        showBanner('Exporting 6-second silhouette clip...', 2500);
+        return;
+      } catch (_) {}
+    }
+    const url = reelCanvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'living-room-defenders-highlight.png';
+    a.click();
+  }
+
+  // =========================================================================
+  // 13. CANVAS RENDERER (Proportional drawScale + 1080p capped buffer)
+  // =========================================================================
+  function renderStage() {
+    ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+    const w = cssW, h = cssH, s = drawScale;
+
+    ctx.save();
+    if (state.shake > 0) {
+      const mag = state.shake * 14 * s;
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    // Background grid
+    ctx.fillStyle = '#090B0E';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(42, 49, 60, 0.35)';
+    ctx.lineWidth = 1 * s;
+    const step = 64 * s;
+    for (let gx = 0; gx < w; gx += step) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for (let gy = 0; gy < h; gy += step) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+
+    // Living-room floor line
+    const floorY = h * 0.92;
+    ctx.strokeStyle = '#2A313C';
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath(); ctx.moveTo(w * 0.04, floorY); ctx.lineTo(w * 0.96, floorY); ctx.stroke();
+
+    // Shockwave flash
+    if (state.shockFlash > 0) {
+      ctx.fillStyle = `rgba(56, 242, 139, ${state.shockFlash * 0.32})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // Opposing Posture Beams (High Coral Flare vs Low Amber Sweep)
+    for (const b of state.beams) {
+      const isHigh = b.type === 'high';
+      const by = isHigh ? h * 0.36 : h * 0.78;
+      const bh = isHigh ? 28 * s : 24 * s;
+      const col = isHigh ? '#FF5C77' : '#FFB84D';
+      ctx.save();
+      if (b.phase === 'WARN') {
+        ctx.setLineDash([12 * s, 8 * s]);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3 * s;
+        ctx.strokeRect(w * 0.03, by - bh / 2, w * 0.94, bh);
+        ctx.setLineDash([]);
+        ctx.fillStyle = col;
+        ctx.font = `700 ${Math.round(20 * s)}px "Syne", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(isHigh ? 'HIGH FLARE INCOMING: SQUAT!' : 'LOW SWEEP INCOMING: STAND UP!', w * 0.5, by - bh);
+      } else {
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 18 * s;
+        ctx.fillRect(w * 0.02, by - bh / 2, w * 0.96, bh);
+      }
+      ctx.restore();
+    }
+
+    // Power-Ups
+    for (const it of state.powerups) {
+      const ix = it.x * w, iy = it.y * h, ir = 20 * s;
+      const col = it.kind === 'shield' ? '#38F28B' : it.kind === 'double' ? '#FFB84D' : '#4DE2FF';
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ix, iy, ir, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(14, 16, 19, 0.85)';
+      ctx.fill();
+      ctx.lineWidth = 3.5 * s;
+      ctx.strokeStyle = col;
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.font = `700 ${Math.round(12 * s)}px "Google Sans Code", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(it.kind === 'shield' ? '+HP' : it.kind === 'double' ? '2X' : 'SLO', ix, iy);
+      ctx.font = `600 ${Math.round(11 * s)}px "Google Sans Code", monospace`;
+      ctx.fillText(it.low ? 'SQUAT CATCH' : 'STAND CATCH', ix, iy + ir + 12 * s);
+      ctx.restore();
+    }
+
+    // Meteors
+    for (const m of state.meteors) {
+      const mx = m.x * w, my = m.y * h, mr = m.r * Math.min(w, h);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(mx, my, mr, 0, Math.PI * 2);
+      ctx.fillStyle = m.fast ? '#FFB84D' : '#FF5C77';
+      ctx.shadowColor = m.fast ? '#FFB84D' : '#FF5C77';
+      ctx.shadowBlur = 14 * s;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(mx - mr * 0.25, my - mr * 0.25, mr * 0.35, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Players (Clear neon silhouettes + limb trails)
+    for (const p of state.players) {
+      const px = p.x * w;
+      const torsoTop = (p.squat ? 0.56 : 0.38) * h;
+      const torsoBot = (p.squat ? 0.80 : 0.72) * h;
+      const headR = 18 * s;
+
+      // Hand trails
+      for (const hand of [p.lHand, p.rHand]) {
+        for (let t = 0; t < hand.trail.length; t++) {
+          const pt = hand.trail[t];
+          const alpha = (t + 1) / hand.trail.length * 0.35;
+          ctx.beginPath();
+          ctx.arc(pt.x * w, pt.y * h, (8 + t) * s, 0, Math.PI * 2);
+          ctx.fillStyle = p.id === 1 ? `rgba(56, 242, 139, ${alpha})` : `rgba(77, 226, 255, ${alpha})`;
+          ctx.fill();
+        }
+      }
+
+      ctx.save();
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 6 * s;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Head & Torso
+      ctx.beginPath();
+      ctx.arc(px, torsoTop - headR - 4 * s, headR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(px, torsoTop);
+      ctx.lineTo(px, torsoBot);
+      // Legs
+      ctx.moveTo(px, torsoBot);
+      ctx.lineTo(px - 22 * s, floorY);
+      ctx.moveTo(px, torsoBot);
+      ctx.lineTo(px + 22 * s, floorY);
+      // Arms to live hand positions
+      ctx.moveTo(px, torsoTop + 12 * s);
+      ctx.lineTo(p.lHand.x * w, p.lHand.y * h);
+      ctx.moveTo(px, torsoTop + 12 * s);
+      ctx.lineTo(p.rHand.x * w, p.rHand.y * h);
+      ctx.stroke();
+
+      // Swat Gloves
+      for (const hand of [p.lHand, p.rHand]) {
+        ctx.beginPath();
+        ctx.arc(hand.x * w, hand.y * h, 16 * s, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      }
+
+      // Posture Pill
+      const tag = `P${p.id} ${p.squat ? 'SQUAT' : 'STAND'}`;
+      ctx.font = `600 ${Math.round(12 * s)}px "Google Sans Code", monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = p.color;
+      ctx.fillText(tag, px, floorY + 18 * s);
+      ctx.restore();
+    }
+
+    // Shockwave Ready Prompt
+    if (state.mode === 'PLAYING' && state.charge >= 100) {
+      ctx.save();
+      ctx.font = `800 ${Math.round(22 * s)}px "Syne", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#38F28B';
+      ctx.fillText(
+        state.coop ? 'SHOCKWAVE READY: HIGH-FIVE IN MID-AIR!' : 'SHOCKWAVE READY: CLAP HANDS OVERHEAD (OR SPACE)!',
+        w * 0.5,
+        42 * s
+      );
+      ctx.restore();
+    }
+
+    // Particles
+    for (const pt of state.particles) {
+      ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x * w, pt.y * h, pt.r * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Score Popups
+    for (const pop of state.popups) {
+      ctx.save();
+      ctx.globalAlpha = clamp(pop.life / pop.maxLife, 0, 1);
+      ctx.font = `700 ${Math.round(18 * s)}px "Google Sans Code", monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x * w, pop.y * h);
+      ctx.restore();
+    }
+
+    // 3-Second GET READY Overlay
+    if (state.mode === 'READY') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(9, 11, 14, 0.45)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#38F28B';
+      ctx.font = `800 ${Math.round(30 * s)}px "Syne", sans-serif`;
+      ctx.fillText(`WAVE ${state.wave}  GET READY`, w * 0.5, h * 0.38);
+      ctx.font = `800 ${Math.round(92 * s)}px "Syne", sans-serif`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(String(Math.max(1, Math.ceil(state.readyTimer))), w * 0.5, h * 0.56);
+      ctx.restore();
+    }
+
+    // 5-Second Delayed Pose Calibration Overlay
+    if (state.calibActive) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(9, 11, 14, 0.65)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFB84D';
+      ctx.font = `800 ${Math.round(28 * s)}px "Syne", sans-serif`;
+      ctx.fillText('STEP BACK AND STAND TALL', w * 0.5, h * 0.36);
+      ctx.font = `800 ${Math.round(112 * s)}px "Syne", sans-serif`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(String(Math.max(1, state.calibRemaining)), w * 0.5, h * 0.58);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function syncHud() {
+    hudWave.textContent = String(state.wave);
+    hudTime.textContent = state.timeLeft.toFixed(1);
+    hudRound.textContent = String(state.roundScore);
+    hudCombo.textContent = `${state.combo}x`;
+    hudShield.textContent = String(state.shield);
+    hudCharge.textContent = `${Math.round(state.charge)}%`;
+  }
+
+  // =========================================================================
+  // 14. MAIN ANIMATION LOOP
+  // =========================================================================
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    updatePoseFromWebcam(dt);
+    updateFallbackControls(dt);
+    updateGameplay(dt);
+    renderStage();
+    syncHud();
+    updateAndDrawHandOverlay(dt);
+    updateReelPlayback(dt);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // =========================================================================
+  // 15. EVENT WIRING
+  // =========================================================================
+  document.getElementById('btnStart').addEventListener('click', startNewRun);
+  document.getElementById('btnModalCoop').addEventListener('click', () => setCoopMode(!state.coop));
+  document.getElementById('btnModalCam').addEventListener('click', toggleWebcam);
+  btnPlayers.addEventListener('click', () => setCoopMode(!state.coop));
+  btnWebcam.addEventListener('click', toggleWebcam);
+  btnCalibrate.addEventListener('click', toggleCalibration);
+
+  btnSound.addEventListener('click', () => {
+    audio.enabled = !audio.enabled;
+    btnSound.textContent = audio.enabled ? 'Sound: On' : 'Sound: Off';
+    btnSound.classList.toggle('active-toggle', audio.enabled);
+    if (audio.enabled) audio.confirm();
+  });
+
+  btnFullscreen.addEventListener('click', () => {
+    try {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    } catch (_) {
+      showBanner('Fullscreen blocked by browser sandbox.', 2200);
+    }
+  });
+
+  btnReplayReel.addEventListener('click', () => {
+    state.reelPlayIdx = 0;
+    state.reelPlaying = true;
+  });
+  btnSaveReel.addEventListener('click', downloadHighlightReel);
+
+  window.addEventListener('keydown', e => {
+    state.keys[e.code] = true;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (state.mode === 'PLAYING' && state.charge >= 100) triggerShockwave();
+    }
+  });
+  window.addEventListener('keyup', e => { state.keys[e.code] = false; });
+
+  // Direct mouse / touch drag swatting on canvas
+  const setPointer = e => {
+    const r = canvas.getBoundingClientRect();
+    state.pointerX = clamp((e.clientX - r.left) / r.width, 0.03, 0.97);
+    state.pointerY = clamp((e.clientY - r.top) / r.height, 0.05, 0.94);
+  };
+  canvas.addEventListener('pointerdown', e => { audio.ensure(); state.pointerDown = true; setPointer(e); });
+  canvas.addEventListener('pointermove', e => { if (state.pointerDown) setPointer(e); });
+  window.addEventListener('pointerup', () => { state.pointerDown = false; });
+
+  // Bottom touch buttons
+  const bindHold = (id, keyCode) => {
+    const el = document.getElementById(id);
+    el.addEventListener('pointerdown', () => { audio.ensure(); state.keys[keyCode] = true; });
+    const off = () => { state.keys[keyCode] = false; };
+    el.addEventListener('pointerup', off);
+    el.addEventListener('pointerleave', off);
+    el.addEventListener('pointercancel', off);
+  };
+  bindHold('tcLeft', 'KeyA');
+  bindHold('tcRight', 'KeyD');
+  bindHold('tcSquat', 'KeyS');
+  bindHold('tcSwat', 'KeyW');
+  document.getElementById('tcShock').addEventListener('click', () => {
+    audio.ensure();
+    if (state.mode === 'PLAYING' && state.charge >= 100) triggerShockwave();
+  });
+
+  syncMeta();
+  syncModalButtons();
+})();
+</script>
+</body>
+</html>
