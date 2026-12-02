@@ -1123,6 +1123,17 @@ body.tv-webcam-mode .controls-bar { display: none; }
       p.smoothY = p.smoothY + (rawY - p.smoothY) * 0.35;
       p.rawCamX = rawX;
       p.rawCamY = p.smoothY;
+
+      const dx = p.x - p.prevX;
+      const dy = p.smoothY - p.prevY;
+      p.motion = Math.min(1, Math.hypot(dx, dy) * 24);
+      const wasSquat = p.squat;
+      p.squat = (p.smoothY - p.baselineY) > SQUAT_DROP_THRESHOLD;
+      if (!wasSquat && p.squat && state.mode === 'PLAYING') state.reps += 1;
+
+      // Hands: index tips (19, 20) with wrist fallback (15, 16)
+      const pickHand = (tipIdx, wristIdx) => {
+        const tip = lm[tipIdx], wr = lm[wristIdx];
         if (tip && (tip.visibility === undefined || tip.visibility > 0.35)) return tip;
         if (wr && (wr.visibility === undefined || wr.visibility > 0.35)) return wr;
         return null;
@@ -1694,6 +1705,89 @@ body.tv-webcam-mode .controls-bar { display: none; }
     ctx.lineWidth = 1 * s;
     const step = 64 * s;
     for (let gx = 0; gx < w; gx += step) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for (let gy = 0; gy < h; gy += step) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+
+    // Living-room floor line
+    const floorY = h * 0.92;
+    ctx.strokeStyle = '#2A313C';
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath(); ctx.moveTo(w * 0.04, floorY); ctx.lineTo(w * 0.96, floorY); ctx.stroke();
+
+    // Shockwave flash
+    if (state.shockFlash > 0) {
+      ctx.fillStyle = `rgba(56, 242, 139, ${state.shockFlash * 0.32})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // Opposing Posture Beams (High Coral Flare vs Low Amber Sweep)
+    for (const b of state.beams) {
+      const isHigh = b.type === 'high';
+      const by = isHigh ? h * 0.36 : h * 0.78;
+      const bh = isHigh ? 28 * s : 24 * s;
+      const col = isHigh ? '#FF5C77' : '#FFB84D';
+      ctx.save();
+      if (b.phase === 'WARN') {
+        ctx.setLineDash([12 * s, 8 * s]);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3 * s;
+        ctx.strokeRect(w * 0.03, by - bh / 2, w * 0.94, bh);
+        ctx.setLineDash([]);
+        ctx.fillStyle = col;
+        ctx.font = `700 ${Math.round(20 * s)}px "Syne", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(isHigh ? 'HIGH FLARE INCOMING: SQUAT!' : 'LOW SWEEP INCOMING: STAND UP!', w * 0.5, by - bh);
+      } else {
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 18 * s;
+        ctx.fillRect(w * 0.02, by - bh / 2, w * 0.96, bh);
+      }
+      ctx.restore();
+    }
+
+    // Power-Ups
+    for (const it of state.powerups) {
+      const ix = it.x * w, iy = it.y * h, ir = 20 * s;
+      const col = it.kind === 'shield' ? '#38F28B' : it.kind === 'double' ? '#FFB84D' : '#4DE2FF';
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ix, iy, ir, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(14, 16, 19, 0.85)';
+      ctx.fill();
+      ctx.lineWidth = 3.5 * s;
+      ctx.strokeStyle = col;
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.font = `700 ${Math.round(12 * s)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(it.kind === 'shield' ? '+HP' : it.kind === 'double' ? '2X' : 'SLO', ix, iy);
+      ctx.font = `600 ${Math.round(11 * s)}px "JetBrains Mono", monospace`;
+      ctx.fillText(it.low ? 'SQUAT CATCH' : 'STAND CATCH', ix, iy + ir + 12 * s);
+      ctx.restore();
+    }
+
+    // Meteors
+    for (const m of state.meteors) {
+      const mx = m.x * w, my = m.y * h, mr = m.r * Math.min(w, h);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(mx, my, mr, 0, Math.PI * 2);
+      ctx.fillStyle = m.fast ? '#FFB84D' : '#FF5C77';
+      ctx.shadowColor = m.fast ? '#FFB84D' : '#FF5C77';
+      ctx.shadowBlur = 14 * s;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(mx - mr * 0.25, my - mr * 0.25, mr * 0.35, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fill();
+      ctx.restore();
+    }
+
     // Players (Clear neon silhouettes + limb trails)
     for (const p of state.players) {
       const px = p.x * w;
