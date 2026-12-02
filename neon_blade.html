@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NEON BLADE (v0.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0E1013;
+  --surface: #161A20;
+  --surface-2: #1E242D;
+  --hair: #2A313C;
+  --ink: #F5F7FA;
+  --ink-2: #C7D0DC;
+  --mute: #8F9BA8;
+  --emerald: #38F28B;
+  --emerald-ink: #072214;
+  --cyan: #4DE2FF;
+  --coral: #FF5C77;
+  --amber: #FFB84D;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  touch-action: none;
+}
+
+.app {
+  width: 100%;
+  max-width: 100vw;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(8px, 1.2vmin, 18px);
+  gap: clamp(8px, 1.1vmin, 14px);
+  overflow: hidden;
+}
+
+/* Top HUD Bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 1.2vw, 18px);
+  padding: clamp(8px, 1.1vmin, 14px) clamp(12px, 1.6vw, 22px);
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: clamp(10px, 1.2vmin, 16px);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 12px);
+}
+
+.brand-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(16px, 2.2vmin, 30px);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  background: linear-gradient(90deg, var(--emerald), var(--cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.version-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(10px, 1.15vmin, 14px);
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--hair);
+  color: var(--cyan);
+  background: rgba(77, 226, 255, 0.08);
+}
+
+.hud-stats {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.7vw, 26px);
+  flex-wrap: wrap;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(9px, 1.0vmin, 12px);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+
+.stat-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(14px, 1.9vmin, 26px);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-val.emerald { color: var(--emerald); }
+.stat-val.cyan { color: var(--cyan); }
+.stat-val.amber { color: var(--amber); }
+.stat-val.coral { color: var(--coral); }
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 0.8vw, 10px);
+  flex-wrap: wrap;
+}
+
+button {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  font-size: clamp(12px, 1.4vmin, 18px);
+  padding: clamp(7px, 0.9vmin, 12px) clamp(10px, 1.3vmin, 18px);
+  border-radius: clamp(8px, 1vmin, 12px);
+  border: 1px solid var(--hair);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.14s ease, border-color 0.14s ease;
+  white-space: normal;
+  text-align: center;
+}
+
+.topbar button, .controls-bar button {
+  white-space: nowrap;
+}
+
+button:hover { background: #262E3A; border-color: #3E4858; }
+button:active { transform: scale(0.97); }
+button:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+button.primary {
+  background: var(--emerald);
+  color: var(--emerald-ink);
+  border-color: var(--emerald);
+  font-weight: 700;
+}
+button.primary:hover { background: #52F69C; border-color: #52F69C; }
+
+button.cyan-btn {
+  background: rgba(77, 226, 255, 0.14);
+  color: var(--cyan);
+  border-color: rgba(77, 226, 255, 0.45);
+}
+button.cyan-btn:hover { background: rgba(77, 226, 255, 0.24); }
+
+button.active-toggle {
+  border-color: var(--emerald);
+  color: var(--emerald);
+  background: rgba(56, 242, 139, 0.12);
+}
+
+/* Stage */
+.stage-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: clamp(12px, 1.4vmin, 20px);
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  background: #090B0E;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+#handOverlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+  pointer-events: none;
+}
+
+#webcamVideo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.status-banner {
+  position: absolute;
+  top: clamp(10px, 1.4vmin, 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: clamp(6px, 0.8vmin, 10px) clamp(12px, 1.5vmin, 20px);
+  background: rgba(22, 26, 32, 0.92);
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  font-size: clamp(11px, 1.3vmin, 16px);
+  color: var(--ink-2);
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  text-align: center;
+  max-width: 92%;
+}
+.status-banner.visible { opacity: 1; }
+
+/* Modals */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 1.8vmin, 24px);
+  background: rgba(10, 12, 16, 0.8);
+  backdrop-filter: blur(8px);
+  z-index: 12;
+}
+.modal-backdrop.hidden { display: none; }
+
+.modal {
+  width: 100%;
+  max-width: min(740px, calc(100vw - 24px));
+  max-height: 92%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px rgba(0, 0, 0, 0.55);
+  border-radius: clamp(14px, 1.8vmin, 24px);
+  padding: clamp(16px, 2.4vmin, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.6vmin, 20px);
+}
+
+.modal h2 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(22px, 3.4vmin, 44px);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+}
+
+.modal p {
+  font-size: clamp(13px, 1.5vmin, 19px);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.legend-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.legend-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--hair);
+  background: rgba(14, 16, 19, 0.55);
+  font-size: clamp(11px, 1.3vmin, 15px);
+  color: var(--ink-2);
+  min-width: 0;
+}
+
+.legend-card strong {
+  display: block;
+  margin-bottom: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(11px, 1.25vmin, 14px);
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.2vmin, 16px);
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  padding: clamp(10px, 1.4vmin, 18px) 0;
+}
+
+.meta-cell { min-width: 0; }
+.meta-cell .k {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(9px, 1.05vmin, 13px);
+  color: var(--mute);
+  text-transform: uppercase;
+}
+.meta-cell .v {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(15px, 2.1vmin, 28px);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(8px, 1.2vmin, 14px);
+}
+.modal-actions button {
+  flex: 1 1 170px;
+  padding: clamp(11px, 1.4vmin, 17px) clamp(14px, 1.8vmin, 22px);
+  font-size: clamp(13px, 1.65vmin, 20px);
+}
+
+/* Bottom Fallback Controls Bar */
+.controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 1.2vw, 16px);
+  padding: clamp(8px, 1vmin, 12px) clamp(12px, 1.6vw, 20px);
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: clamp(10px, 1.2vmin, 16px);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+body.tv-webcam-mode .controls-bar { display: none; }
+
+.touch-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hint-text {
+  font-size: clamp(11px, 1.2vmin, 14px);
+  color: var(--mute);
+}
+
+@media (max-width: 720px) {
+  .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .legend-grid { grid-template-columns: 1fr; }
+  .hud-stats { gap: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">NEON BLADE</div>
+      <span class="version-pill" id="appVersion">v0.2</span>
+    </div>
+    <div class="hud-stats">
+      <div class="stat">
+        <span class="stat-label">Wave</span>
+        <span class="stat-val" id="hudWave">1</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Time</span>
+        <span class="stat-val" id="hudTime">40.0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Round</span>
+        <span class="stat-val emerald" id="hudRound">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Combo</span>
+        <span class="stat-val amber" id="hudCombo">0x</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Best Multi</span>
+        <span class="stat-val cyan" id="hudMulti">0x</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Shield</span>
+        <span class="stat-val coral" id="hudShield">3</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Overdrive</span>
+        <span class="stat-val emerald" id="hudOverdrive">0%</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="btnWebcam">Enable Webcam</button>
+      <button id="btnCalibrate" disabled>Calibrate Pose</button>
+      <button id="btnSound" class="active-toggle">Sound: On</button>
+      <button id="btnFullscreen">Fullscreen</button>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <canvas id="gameCanvas"></canvas>
+    <video id="webcamVideo" autoplay playsinline muted></video>
+    <div class="status-banner" id="statusBanner"></div>
+
+    <!-- Start / Wave Clear / Game Over Modal -->
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal">
+        <h2 id="modalTitle">NEON BLADE</h2>
+        <p id="modalDesc">Wield dual energy blades to slice cores along their white arrow direction. Rip one choreographed sweep through aligned emerald formations for Multi-Slice Combos while dodging vault lasers.</p>
+        <div class="legend-grid">
+          <div class="legend-card">
+            <strong style="color:var(--cyan);">DIRECTIONAL &amp; MULTI-SLICE</strong>
+            Follow each core's white arrow (Wave 1: 4-way, Wave 2+: 8-way). Wrong-angle hits clang &amp; deflect. Hollow gold/emerald Wild Orbs slice from any direction!
+          </div>
+          <div class="legend-card">
+            <strong style="color:var(--coral);">DODGE VAULT LASERS</strong>
+            Squat under Coral High Lasers, stand tall over Amber Floor Lasers, and sidestep Vertical Beams.
+          </div>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-cell">
+            <div class="k">Banked Score</div>
+            <div class="v" id="metaBanked">0</div>
+          </div>
+          <div class="meta-cell">
+            <div class="k">Best Wave</div>
+            <div class="v" id="metaWave">W1</div>
+          </div>
+          <div class="meta-cell">
+            <div class="k">Best Multi</div>
+            <div class="v" id="metaMulti">0x</div>
+          </div>
+          <div class="meta-cell">
+            <div class="k">Daily Streak</div>
+            <div class="v" id="metaStreak">1d</div>
+          </div>
+        </div>
+        <div class="modal-actions" id="modalActions">
+          <button id="btnStart" class="primary">Start Wave 1</button>
+          <button id="btnModalCam" class="cyan-btn">Enable Webcam</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="controls-bar" id="controlsBar">
+    <div class="touch-group">
+      <button id="tcLeft">Left</button>
+      <button id="tcRight">Right</button>
+      <button id="tcSquat">Squat</button>
+      <button id="tcSlash" class="cyan-btn">Wide Slash</button>
+      <button id="tcOverdrive" class="primary">Overdrive</button>
+    </div>
+    <div class="hint-text">Drag on arena to slice combos · A/D sidestep · S squat · W wide slash · Space Blade Nova</div>
+  </footer>
+</div>
+
+<canvas id="handOverlay"></canvas>
+
+<script>
+(() => {
+  'use strict';
+
+  const APP_VERSION = 'v0.2';
+  document.getElementById('appVersion').textContent = APP_VERSION;
+  document.title = `NEON BLADE (${APP_VERSION})`;
+
+  // =========================================================================
+  // 1. PURE LOGIC FUNCTIONS & STARTUP SELF-CHECK
+  // =========================================================================
+  const CAM_MIN_X = 0.20;
+  const CAM_MAX_X = 0.80;
+  const STAGE_MIN_X = 0.06;
+  const STAGE_MAX_X = 0.94;
+  const SQUAT_DROP_THRESHOLD = 0.11;
+  const DWELL_SECONDS = 1.0;
+  const DWELL_COOLDOWN = 0.9;
+  const STROKE_WINDOW_SEC = 0.24;
+  const WAVE_DURATION_SEC = 40;
+
+  const INV_SQRT2 = Math.SQRT1_2;
+  const DIRS = {
+    RIGHT:      { id: 'RIGHT',      dx: 1,          dy: 0 },
+    LEFT:       { id: 'LEFT',       dx: -1,         dy: 0 },
+    DOWN:       { id: 'DOWN',       dx: 0,          dy: 1 },
+    UP:         { id: 'UP',         dx: 0,          dy: -1 },
+    DOWN_RIGHT: { id: 'DOWN_RIGHT', dx: INV_SQRT2,  dy: INV_SQRT2 },
+    DOWN_LEFT:  { id: 'DOWN_LEFT',  dx: -INV_SQRT2, dy: INV_SQRT2 },
+    UP_RIGHT:   { id: 'UP_RIGHT',   dx: INV_SQRT2,  dy: -INV_SQRT2 },
+    UP_LEFT:    { id: 'UP_LEFT',    dx: -INV_SQRT2, dy: -INV_SQRT2 }
+  };
+  const CARDINAL_DIRS = [DIRS.RIGHT, DIRS.LEFT, DIRS.DOWN, DIRS.UP];
+  const ALL_DIRS = [
+    DIRS.RIGHT, DIRS.LEFT, DIRS.DOWN, DIRS.UP,
+    DIRS.DOWN_RIGHT, DIRS.DOWN_LEFT, DIRS.UP_RIGHT, DIRS.UP_LEFT
+  ];
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function evaluateSlashDirection(vx, vy, requiredDir, minSpeed = 0.28, minDot = 0.65) {
+    const speed = Math.hypot(vx, vy);
+    if (speed < minSpeed) return 'TOO_SLOW';
+    if (!requiredDir || requiredDir === 'ANY') return 'HIT';
+    const dot = (vx / speed) * requiredDir.dx + (vy / speed) * requiredDir.dy;
+    return dot >= minDot ? 'HIT' : 'WRONG_WAY';
+  }
+
+  function mapWebcamXToStage(camX, camMin = CAM_MIN_X, camMax = CAM_MAX_X, stageMin = STAGE_MIN_X, stageMax = STAGE_MAX_X) {
+    const t = clamp((camX - camMin) / (camMax - camMin), 0, 1);
+    return Number((stageMin + t * (stageMax - stageMin)).toFixed(4));
+  }
+
+  function calcRenderBuffer(cssW, cssH, dpr = 1, maxW = 1920, maxH = 1080) {
+    const rawW = Math.max(300, cssW * dpr);
+    const rawH = Math.max(300, cssH * dpr);
+    const cap = Math.min(1, maxW / rawW, maxH / rawH);
+    return {
+      width: Math.round(rawW * cap),
+      height: Math.round(rawH * cap),
+      transformScale: dpr * cap
+    };
+  }
+
+  function calcCanvasScale(w, h) {
+    return Math.max(0.65, Math.min(w / 1000, h / 600));
+  }
+
+  function calcDwellProgress(elapsedSec, durationSec = DWELL_SECONDS) {
+    if (durationSec <= 0) return 1;
+    return clamp(elapsedSec / durationSec, 0, 1);
+  }
+
+  // Continuous line-segment-to-circle collision for zero-tunneling multi-slicing
+  function segmentCircleHit(x1, y1, x2, y2, cx, cy, r) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    let t = 0;
+    if (lenSq > 1e-9) {
+      t = clamp(((cx - x1) * dx + (cy - y1) * dy) / lenSq, 0, 1);
+    }
+    const px = x1 + t * dx;
+    const py = y1 + t * dy;
+    const distSq = (cx - px) * (cx - px) + (cy - py) * (cy - py);
+    return distSq <= r * r;
+  }
+
+  function calcMultiSliceBonus(count) {
+    if (count < 2) return { label: '', bonus: 0 };
+    if (count === 2) return { label: 'DOUBLE SLICE!', bonus: 100 };
+    if (count === 3) return { label: 'TRIPLE SLICE!', bonus: 250 };
+    return { label: `MEGA SLICE x${count}!`, bonus: 500 + (count - 4) * 200 };
+  }
+
+  function canSpawnLaser(activeLasers, newType) {
+    let postureCount = 0;
+    let verticalCount = 0;
+    for (let i = 0; i < activeLasers.length; i++) {
+      const l = activeLasers[i];
+      if (l.type === newType) return false;
+      if ((l.type === 'high' && newType === 'low') || (l.type === 'low' && newType === 'high')) {
+        return false;
+      }
+      if (l.type === 'high' || l.type === 'low') postureCount++;
+      if (l.type === 'vertical') verticalCount++;
+    }
+    if ((newType === 'high' || newType === 'low') && postureCount >= 1) return false;
+    if (newType === 'vertical' && verticalCount >= 1) return false;
+    return true;
+  }
+
+  function doesLaserHitPlayer(laser, player) {
+    if (laser.type === 'high') return !player.squat;
+    if (laser.type === 'low') return Boolean(player.squat);
+    if (laser.type === 'vertical') {
+      return Math.abs(player.x - laser.laneX) <= (laser.halfWidth || 0.10);
+    }
+    return false;
+  }
+
+  function stopWebcamResources(stream, calibTimerId, clearFn = clearInterval) {
+    let stoppedTracks = 0;
+    if (stream && typeof stream.getTracks === 'function') {
+      stream.getTracks().forEach(t => {
+        if (typeof t.stop === 'function') { t.stop(); stoppedTracks++; }
+      });
+    }
+    if (calibTimerId !== null && calibTimerId !== undefined) {
+      clearFn(calibTimerId);
+    }
+    return { stoppedTracks, calibCleared: calibTimerId !== null && calibTimerId !== undefined };
+  }
+
+  function runSelfCheck() {
+    const assert = (cond, msg) => { if (!cond) throw new Error('NEON BLADE SelfCheck failed: ' + msg); };
+
+    // 1. Directional slash evaluator
+    assert(evaluateSlashDirection(1.0, 0.0, DIRS.RIGHT) === 'HIT', 'exact match -> HIT');
+    assert(evaluateSlashDirection(0.8, 0.6, DIRS.RIGHT) === 'HIT', '~37 deg off -> HIT');
+    assert(evaluateSlashDirection(-1.0, 0.0, DIRS.RIGHT) === 'WRONG_WAY', 'opposite -> WRONG_WAY');
+    assert(evaluateSlashDirection(0.0, 1.0, DIRS.RIGHT) === 'WRONG_WAY', 'perpendicular -> WRONG_WAY');
+    assert(evaluateSlashDirection(0.1, 0.0, DIRS.RIGHT) === 'TOO_SLOW', 'below minSpeed -> TOO_SLOW');
+    assert(evaluateSlashDirection(0.0, -0.8, 'ANY') === 'HIT', 'ANY wild target -> HIT');
+
+    // 2. Swept segment-circle collision
+    assert(segmentCircleHit(0.1, 0.5, 0.9, 0.5, 0.5, 0.52, 0.05) === true, 'swept segment hit');
+    assert(segmentCircleHit(0.1, 0.5, 0.9, 0.5, 0.5, 0.70, 0.05) === false, 'swept segment miss');
+
+    // 3. Webcam X remapping
+    assert(mapWebcamXToStage(0.20) === 0.06, 'remap min');
+    assert(mapWebcamXToStage(0.50) === 0.5, 'remap center');
+    assert(mapWebcamXToStage(0.80) === 0.94, 'remap max');
+    assert(mapWebcamXToStage(0.0) === 0.06, 'remap clamp low');
+    assert(mapWebcamXToStage(1.0) === 0.94, 'remap clamp high');
+
+    // 4. Laser overlap protection & hit truth table
+    assert(canSpawnLaser([{ type: 'high' }], 'low') === false, 'block low during high');
+    assert(canSpawnLaser([{ type: 'low' }], 'high') === false, 'block high during low');
+    assert(canSpawnLaser([{ type: 'high' }], 'vertical') === true, 'allow vertical with high');
+    assert(canSpawnLaser([{ type: 'vertical' }], 'vertical') === false, 'block duplicate vertical');
+    assert(doesLaserHitPlayer({ type: 'high' }, { x: 0.5, squat: false }) === true, 'high hits standing');
+    assert(doesLaserHitPlayer({ type: 'high' }, { x: 0.5, squat: true }) === false, 'high misses squat');
+    assert(doesLaserHitPlayer({ type: 'low' }, { x: 0.5, squat: false }) === false, 'low misses standing');
+    assert(doesLaserHitPlayer({ type: 'low' }, { x: 0.5, squat: true }) === true, 'low hits squat');
+    assert(doesLaserHitPlayer({ type: 'vertical', laneX: 0.5, halfWidth: 0.1 }, { x: 0.52, squat: false }) === true, 'vertical hits inside lane');
+    assert(doesLaserHitPlayer({ type: 'vertical', laneX: 0.5, halfWidth: 0.1 }, { x: 0.22, squat: false }) === false, 'vertical misses outside lane');
+
+    // 5. Dwell progress clamping
+    assert(calcDwellProgress(-0.5) === 0, 'dwell low');
+    assert(calcDwellProgress(0.5, 1.0) === 0.5, 'dwell mid');
+    assert(calcDwellProgress(2.0, 1.0) === 1, 'dwell high');
+
+    // 6. 4K render buffer cap & proportional scale
+    const buf4k = calcRenderBuffer(3840, 2160, 1);
+    assert(buf4k.width === 1920 && buf4k.height === 1080, '4K buffer cap');
+    assert(calcCanvasScale(3840, 2160) > calcCanvasScale(1280, 720), '4K scale > 720p scale');
+
+    // 7. Multi-slice bonus tiers & clean teardown
+    assert(calcMultiSliceBonus(2).bonus === 100 && calcMultiSliceBonus(3).bonus === 250 && calcMultiSliceBonus(4).bonus === 500, 'multi-slice tiers');
+    let stopped = false, cleared = false;
+    const res = stopWebcamResources({ getTracks: () => [{ stop: () => { stopped = true; } }] }, 99, () => { cleared = true; });
+    assert(stopped && cleared && res.stoppedTracks === 1 && res.calibCleared, 'clean teardown');
+  }
+
+  runSelfCheck();
+
+  // =========================================================================
+  // 2. WEB AUDIO SYNTH ENGINE (User-Gesture Safe)
+  // =========================================================================
+  const audio = {
+    ctx: null,
+    enabled: true,
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    },
+    tone(freq, dur = 0.11, type = 'triangle', gainVal = 0.14, slideTo = null) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    },
+    slash(combo, multiCount = 1) {
+      const base = 360 * Math.pow(1.05, Math.min(combo, 18)) * (1 + (multiCount - 1) * 0.12);
+      this.tone(base, 0.085, 'sawtooth', 0.11, base * 1.65);
+      this.tone(base * 1.5, 0.07, 'triangle', 0.12, base * 2.1);
+    },
+    multiChime(count) {
+      const f = 520 + Math.min(count, 6) * 110;
+      this.tone(f, 0.12, 'sine', 0.15, f * 1.35);
+      setTimeout(() => this.tone(f * 1.25, 0.16, 'triangle', 0.14, f * 1.5), 65);
+    },
+    clang() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      // Inharmonic metallic chime (triangle + square) + short filtered noise burst
+      this.tone(1180, 0.11, 'triangle', 0.14, 720);
+      this.tone(1790, 0.08, 'square', 0.07, 1340);
+      const len = Math.floor(ctx.sampleRate * 0.045);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.09, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+      src.connect(g);
+      g.connect(ctx.destination);
+      src.start();
+    },
+    nova() {
+      this.tone(160, 0.5, 'sawtooth', 0.16, 48);
+      this.tone(480, 0.4, 'triangle', 0.15, 1320);
+    },
+    hurt() {
+      this.tone(185, 0.24, 'sawtooth', 0.18, 78);
+    },
+    warn() {
+      this.tone(420, 0.07, 'square', 0.06, 360);
+    },
+    tick(step) {
+      this.tone(360 + step * 75, 0.08, 'sine', 0.12);
+    },
+    ok() {
+      this.tone(587, 0.1, 'triangle', 0.14);
+      setTimeout(() => this.tone(880, 0.16, 'triangle', 0.15), 85);
+    }
+  };
+
+  // =========================================================================
+  // 3. PERSISTENT MACRO LOOP (Safe localStorage)
+  // =========================================================================
+  const STORE_KEY = 'neon_blade_save_v1';
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function loadSave() {
+    const def = {
+      banked: 0,
+      bestWave: 1,
+      bestCombo: 0,
+      bestMulti: 0,
+      streak: 1,
+      lastDay: todayStr()
+    };
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return def;
+      const parsed = Object.assign(def, JSON.parse(raw));
+      const today = todayStr();
+      if (parsed.lastDay !== today) {
+        const diff = Math.round((new Date(today) - new Date(parsed.lastDay)) / 86400000);
+        if (diff === 1) parsed.streak += 1;
+        else if (diff > 2) parsed.streak = 1; // 1-day grace period for shame-free streak
+        parsed.lastDay = today;
+      }
+      return parsed;
+    } catch (_) {
+      return def;
+    }
+  }
+
+  function writeSave(data) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (_) {}
+  }
+
+  const saveData = loadSave();
+  writeSave(saveData);
+
+  // =========================================================================
+  // 4. DOM & GAME STATE
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const handCanvas = document.getElementById('handOverlay');
+  const handCtx = handCanvas.getContext('2d');
+  const video = document.getElementById('webcamVideo');
+  const statusBanner = document.getElementById('statusBanner');
+
+  const hudWave = document.getElementById('hudWave');
+  const hudTime = document.getElementById('hudTime');
+  const hudRound = document.getElementById('hudRound');
+  const hudCombo = document.getElementById('hudCombo');
+  const hudMulti = document.getElementById('hudMulti');
+  const hudShield = document.getElementById('hudShield');
+  const hudOverdrive = document.getElementById('hudOverdrive');
+
+  const btnWebcam = document.getElementById('btnWebcam');
+  const btnCalibrate = document.getElementById('btnCalibrate');
+  const btnSound = document.getElementById('btnSound');
+  const btnFullscreen = document.getElementById('btnFullscreen');
+
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalDesc = document.getElementById('modalDesc');
+  const modalActions = document.getElementById('modalActions');
+  const metaBanked = document.getElementById('metaBanked');
+  const metaWave = document.getElementById('metaWave');
+  const metaMulti = document.getElementById('metaMulti');
+  const metaStreak = document.getElementById('metaStreak');
+
+  function makeBlade(color, x, y) {
+    return {
+      color,
+      x, y,
+      prevX: x,
+      prevY: y,
+      vx: 0,
+      vy: 0,
+      speed: 0,
+      trail: [],
+      strokeTimer: 0,
+      strokePoints: [] // {x, y} of targets sliced in current single stroke
+    };
+  }
+
+  const state = {
+    mode: 'MENU', // MENU | READY | PLAYING | WAVE_CLEAR | GAMEOVER
+    wave: 1,
+    waveMult: 1.0,
+    timeLeft: WAVE_DURATION_SEC,
+    roundScore: 0,
+    combo: 0,
+    maxRunCombo: 0,
+    bestRunMulti: 0,
+    shield: 3,
+    overdrive: 0,
+    readyTimer: 0,
+    hitStop: 0,
+    shake: 0,
+    novaFlash: 0,
+    player: {
+      x: 0.5,
+      smoothY: 0.45,
+      baselineY: 0.45,
+      squat: false,
+      skeleton: null,
+      wideSlashT: 0,
+      lBlade: makeBlade('#38F28B', 0.40, 0.52),
+      rBlade: makeBlade('#4DE2FF', 0.60, 0.52)
+    },
+    pointerBlade: {
+      active: false,
+      lastMoveTs: 0,
+      ...makeBlade('#4DE2FF', 0.5, 0.5)
+    },
+    outOfZoneWarnT: 0,
+    targets: [],
+    halves: [],
+    slashLines: [],
+    lasers: [],
+    particles: [],
+    popups: [],
+    targetSpawnT: 0.6,
+    laserSpawnT: 5.5,
+    // Webcam & Pose
+    webcamActive: false,
+    webcamStream: null,
+    poseLandmarker: null,
+    lastVideoTime: -1,
+    // 5-second Calibration
+    calibActive: false,
+    calibRemaining: 0,
+    calibInterval: null,
+    // Hands-free dwell menus
+    menuHands: [],
+    dwellTarget: null,
+    dwellElapsed: 0,
+    dwellCooldown: 0,
+    // Keyboard
+    keys: {}
+  };
+
+  let bannerTimer = null;
+  function showBanner(msg, ms = 2800) {
+    statusBanner.textContent = msg;
+    statusBanner.classList.add('visible');
+    if (bannerTimer) clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => statusBanner.classList.remove('visible'), ms);
+  }
+
+  // =========================================================================
+  // 5. RESIZE & 4K RENDER BUFFER
+  // =========================================================================
+  let cssW = 1000, cssH = 600, renderScale = 1, drawScale = 1;
+  function resizeCanvases() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    cssW = Math.max(300, rect.width);
+    cssH = Math.max(240, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const buf = calcRenderBuffer(cssW, cssH, dpr, 1920, 1080);
+    canvas.width = buf.width;
+    canvas.height = buf.height;
+    renderScale = buf.transformScale;
+    drawScale = calcCanvasScale(cssW, cssH);
+
+    const hBuf = calcRenderBuffer(window.innerWidth, window.innerHeight, dpr, 1920, 1080);
+    handCanvas.width = hBuf.width;
+    handCanvas.height = hBuf.height;
+    handCanvas._tScale = hBuf.transformScale;
+  }
+  window.addEventListener('resize', resizeCanvases);
+  resizeCanvases();
+
+  // =========================================================================
+  // 6. WEBCAM & MEDIAPIPE POSE LANDMARKER (On-Demand)
+  // =========================================================================
+  async function loadPoseModel() {
+    showBanner('Loading on-device MediaPipe Pose Landmarker...', 5000);
+    const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/vision_bundle.mjs');
+    const fileset = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/wasm');
+    return vision.PoseLandmarker.createFromOptions(fileset, {
+      baseOptions: {
+        modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+        delegate: 'GPU'
+      },
+      runningMode: 'VIDEO',
+      numPoses: 1
+    });
+  }
+
+  async function toggleWebcam() {
+    audio.ensure();
+    if (state.webcamActive) {
+      disableWebcam();
+      return;
+    }
+    btnWebcam.disabled = true;
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Camera API unavailable.');
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 640 }, height: { ideal: 360 }, facingMode: 'user' },
+        audio: false
+      });
+      video.srcObject = stream;
+      await video.play();
+      state.webcamStream = stream;
+      state.poseLandmarker = await loadPoseModel();
+      state.webcamActive = true;
+      document.body.classList.add('tv-webcam-mode');
+      btnWebcam.textContent = 'Disable Webcam';
+      btnWebcam.classList.add('active-toggle');
+      btnCalibrate.disabled = false;
+      showBanner('Webcam active! Step back 1.5–3m and click Calibrate Pose.', 3600);
+    } catch (err) {
+      disableWebcam();
+      showBanner('Webcam unavailable (' + (err.message || 'blocked') + '). Mouse/touch/keyboard stays active.', 4200);
+    } finally {
+      btnWebcam.disabled = false;
+      syncModalCamBtn();
+    }
+  }
+
+  function disableWebcam() {
+    stopWebcamResources(state.webcamStream, state.calibInterval, clearInterval);
+    state.webcamStream = null;
+    state.calibInterval = null;
+    state.calibActive = false;
+    state.calibRemaining = 0;
+    state.webcamActive = false;
+    state.menuHands = [];
+    state.player.skeleton = null;
+    if (state.poseLandmarker && typeof state.poseLandmarker.close === 'function') {
+      try { state.poseLandmarker.close(); } catch (_) {}
+    }
+    state.poseLandmarker = null;
+    video.srcObject = null;
+    document.body.classList.remove('tv-webcam-mode');
+    btnWebcam.textContent = 'Enable Webcam';
+    btnWebcam.classList.remove('active-toggle');
+    btnCalibrate.textContent = 'Calibrate Pose';
+    btnCalibrate.disabled = true;
+    syncModalCamBtn();
+  }
+
+  function syncModalCamBtn() {
+    const b = document.getElementById('btnModalCam');
+    if (b) b.textContent = state.webcamActive ? 'Disable Webcam' : 'Enable Webcam';
+  }
+
+  // =========================================================================
+  // 7. 5-SECOND DELAYED POSE CALIBRATION
+  // =========================================================================
+  function toggleCalibration() {
+    audio.ensure();
+    if (!state.webcamActive) return;
+    if (state.calibActive) {
+      clearInterval(state.calibInterval);
+      state.calibInterval = null;
+      state.calibActive = false;
+      state.calibRemaining = 0;
+      btnCalibrate.textContent = 'Calibrate Pose';
+      showBanner('Calibration cancelled.', 1800);
+      return;
+    }
+    state.calibActive = true;
+    state.calibRemaining = 5;
+    btnCalibrate.textContent = 'Cancel (5s)';
+    audio.tick(0);
+    state.calibInterval = setInterval(() => {
+      state.calibRemaining -= 1;
+      if (state.calibRemaining > 0) {
+        btnCalibrate.textContent = `Cancel (${state.calibRemaining}s)`;
+        audio.tick(5 - state.calibRemaining);
+      } else {
+        clearInterval(state.calibInterval);
+        state.calibInterval = null;
+        state.calibActive = false;
+        btnCalibrate.textContent = 'Calibrate Pose';
+        if (state.player.skeleton) {
+          state.player.baselineY = state.player.smoothY;
+          audio.ok();
+          showBanner('Standing pose locked in!', 2400);
+        } else {
+          audio.hurt();
+          showBanner('No body detected at 0. Previous baseline kept; step into view and retry.', 3400);
+        }
+      }
+    }, 1000);
+  }
+
+  // =========================================================================
+  // 8. POSE TRACKING & HANDS-FREE DWELL MENUS
+  // =========================================================================
+  function advanceBlade(blade, nx, ny, dt) {
+    const safeDt = Math.max(0.008, dt);
+    blade.prevX = blade.x;
+    blade.prevY = blade.y;
+    blade.x = nx;
+    blade.y = ny;
+    blade.vx = (blade.x - blade.prevX) / safeDt;
+    blade.vy = (blade.y - blade.prevY) / safeDt;
+    blade.speed = Math.hypot(blade.vx, blade.vy);
+    blade.trail.push({ x: blade.x, y: blade.y });
+    if (blade.trail.length > 11) blade.trail.shift();
+
+    if (blade.strokeTimer > 0) {
+      blade.strokeTimer -= dt;
+      if (blade.strokeTimer <= 0) {
+        blade.strokePoints = [];
+      }
+    }
+  }
+
+  function updatePoseFromWebcam(dt) {
+    if (!state.webcamActive || !state.poseLandmarker || video.readyState < 2) return;
+    if (video.currentTime === state.lastVideoTime) return;
+    state.lastVideoTime = video.currentTime;
+
+    let result;
+    try {
+      result = state.poseLandmarker.detectForVideo(video, performance.now());
+    } catch (_) {
+      return;
+    }
+
+    const lm = result && result.landmarks && result.landmarks[0];
+    const p = state.player;
+    if (!lm || !lm[11] || !lm[12]) {
+      p.skeleton = null;
+      state.menuHands = [];
+      return;
+    }
+    p.skeleton = lm;
+
+    const rawX = 1 - (lm[11].x + lm[12].x) / 2;
+    const rawY = (lm[11].y + lm[12].y) / 2;
+    const mappedX = mapWebcamXToStage(rawX);
+
+    if (state.outOfZoneWarnT > 0) state.outOfZoneWarnT = Math.max(0, state.outOfZoneWarnT - dt);
+    if ((rawX < CAM_MIN_X - 0.04 || rawX > CAM_MAX_X + 0.04) && state.outOfZoneWarnT <= 0) {
+      state.outOfZoneWarnT = 2.6;
+      showBanner('Step back toward the center of the camera view.', 2000);
+    }
+
+    p.x = p.x + (mappedX - p.x) * 0.35;
+    p.smoothY = p.smoothY + (rawY - p.smoothY) * 0.35;
+    p.squat = (p.smoothY - p.baselineY) > SQUAT_DROP_THRESHOLD;
+
+    const pickHand = (tipIdx, wristIdx) => {
+      const tip = lm[tipIdx], wr = lm[wristIdx];
+      if (tip && (tip.visibility === undefined || tip.visibility > 0.35)) return tip;
+      if (wr && (wr.visibility === undefined || wr.visibility > 0.35)) return wr;
+      return null;
+    };
+
+    const lh = pickHand(19, 15);
+    const rh = pickHand(20, 16);
+    const nextMenuHands = [];
+
+    if (lh) {
+      const lx = p.lBlade.x + (mapWebcamXToStage(1 - lh.x) - p.lBlade.x) * 0.42;
+      const ly = p.lBlade.y + (clamp(lh.y, 0.05, 0.94) - p.lBlade.y) * 0.42;
+      advanceBlade(p.lBlade, lx, ly, dt);
+      nextMenuHands.push({ vx: clamp(1 - lh.x, 0, 1) * window.innerWidth, vy: clamp(lh.y, 0, 1) * window.innerHeight, color: '#38F28B' });
+    }
+    if (rh) {
+      const rx = p.rBlade.x + (mapWebcamXToStage(1 - rh.x) - p.rBlade.x) * 0.42;
+      const ry = p.rBlade.y + (clamp(rh.y, 0.05, 0.94) - p.rBlade.y) * 0.42;
+      advanceBlade(p.rBlade, rx, ry, dt);
+      nextMenuHands.push({ vx: clamp(1 - rh.x, 0, 1) * window.innerWidth, vy: clamp(rh.y, 0, 1) * window.innerHeight, color: '#4DE2FF' });
+    }
+    state.menuHands = nextMenuHands;
+  }
+
+  function updateAndDrawHandOverlay(dt) {
+    const tScale = handCanvas._tScale || 1;
+    handCtx.setTransform(tScale, 0, 0, tScale, 0, 0);
+    handCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    if (!state.webcamActive || state.mode === 'PLAYING' || state.menuHands.length === 0) {
+      state.dwellTarget = null;
+      state.dwellElapsed = 0;
+      return;
+    }
+
+    if (state.dwellCooldown > 0) state.dwellCooldown = Math.max(0, state.dwellCooldown - dt);
+
+    const buttons = Array.from(document.querySelectorAll('button')).filter(b => {
+      if (b.disabled) return false;
+      const r = b.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && b.offsetParent !== null;
+    });
+
+    const pad = Math.round(14 * drawScale);
+    let hoveredBtn = null;
+    let activeHand = null;
+
+    for (const h of state.menuHands) {
+      for (const b of buttons) {
+        const r = b.getBoundingClientRect();
+        if (h.vx >= r.left - pad && h.vx <= r.right + pad && h.vy >= r.top - pad && h.vy <= r.bottom + pad) {
+          hoveredBtn = b;
+          activeHand = h;
+          break;
+        }
+      }
+      if (hoveredBtn) break;
+    }
+
+    if (hoveredBtn && state.dwellCooldown <= 0) {
+      if (state.dwellTarget === hoveredBtn) state.dwellElapsed += dt;
+      else { state.dwellTarget = hoveredBtn; state.dwellElapsed = 0; }
+      if (calcDwellProgress(state.dwellElapsed, DWELL_SECONDS) >= 1) {
+        audio.ok();
+        hoveredBtn.click();
+        state.dwellTarget = null;
+        state.dwellElapsed = 0;
+        state.dwellCooldown = DWELL_COOLDOWN;
+      }
+    } else {
+      state.dwellTarget = null;
+      state.dwellElapsed = 0;
+    }
+
+    const rHand = 18 * drawScale;
+    for (const h of state.menuHands) {
+      handCtx.save();
+      handCtx.beginPath();
+      handCtx.arc(h.vx, h.vy, rHand, 0, Math.PI * 2);
+      handCtx.fillStyle = 'rgba(77, 226, 255, 0.22)';
+      handCtx.fill();
+      handCtx.lineWidth = 3 * drawScale;
+      handCtx.strokeStyle = h.color;
+      handCtx.stroke();
+      if (activeHand === h && state.dwellTarget) {
+        const prog = calcDwellProgress(state.dwellElapsed, DWELL_SECONDS);
+        handCtx.beginPath();
+        handCtx.arc(h.vx, h.vy, rHand + 7 * drawScale, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+        handCtx.lineWidth = 5 * drawScale;
+        handCtx.strokeStyle = '#FFFFFF';
+        handCtx.stroke();
+      }
+      handCtx.restore();
+    }
+  }
+
+  // =========================================================================
+  // 9. KEYBOARD / FALLBACK CONTROLS
+  // =========================================================================
+  function triggerWideSlash() {
+    if (state.player.wideSlashT <= 0) {
+      state.player.wideSlashT = 0.26;
+      audio.slash(state.combo, 1);
+    }
+  }
+
+  function updateFallbackControls(dt) {
+    const p = state.player;
+    if (!state.webcamActive || !p.skeleton) {
+      let dir = 0;
+      if (state.keys['KeyA'] || state.keys['ArrowLeft']) dir -= 1;
+      if (state.keys['KeyD'] || state.keys['ArrowRight']) dir += 1;
+      p.x = clamp(p.x + dir * 0.78 * dt, STAGE_MIN_X, STAGE_MAX_X);
+      p.squat = Boolean(state.keys['KeyS'] || state.keys['ArrowDown']);
+
+      if (state.keys['KeyW'] || state.keys['ArrowUp']) triggerWideSlash();
+      if (p.wideSlashT > 0) p.wideSlashT = Math.max(0, p.wideSlashT - dt);
+
+      const baseY = p.squat ? 0.68 : 0.46;
+      let lx = clamp(p.x - 0.10, 0.04, 0.96);
+      let ly = baseY;
+      let rx = clamp(p.x + 0.10, 0.04, 0.96);
+      let ry = baseY;
+
+      if (p.wideSlashT > 0) {
+        const prog = 1 - p.wideSlashT / 0.26; // 0..1 sweep
+        const angL = Math.PI * (1.25 - prog * 1.1);
+        const angR = Math.PI * (-0.25 + prog * 1.1);
+        lx = clamp(p.x + Math.cos(angL) * 0.24, 0.03, 0.97);
+        ly = clamp(baseY - Math.sin(angL) * 0.24, 0.06, 0.92);
+        rx = clamp(p.x + Math.cos(angR) * 0.24, 0.03, 0.97);
+        ry = clamp(baseY - Math.sin(angR) * 0.24, 0.06, 0.92);
+      }
+      advanceBlade(p.lBlade, lx, ly, dt);
+      advanceBlade(p.rBlade, rx, ry, dt);
+    }
+
+    // Update pointer drag blade decay
+    const pb = state.pointerBlade;
+    if (!pb.active) {
+      pb.vx = 0;
+      pb.vy = 0;
+      pb.speed = 0;
+      if (pb.trail.length > 0) pb.trail.shift();
+      if (pb.strokeTimer > 0) {
+        pb.strokeTimer -= dt;
+        if (pb.strokeTimer <= 0) pb.strokePoints = [];
+      }
+    }
+  }
+
+  // =========================================================================
+  // 10. TARGET FORMATIONS, DIRECTIONAL MULTI-SLICING, LASERS & OVERDRIVE
+  // =========================================================================
+  let formationSeq = 1;
+
+  function pickWaveDir() {
+    const pool = state.wave >= 2 ? ALL_DIRS : CARDINAL_DIRS;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function makeTarget(x, y, vx, vy, r, dir, priority, formationId, color) {
+    return {
+      x, y, vx, vy, r,
+      dir,
+      priority,
+      formationId,
+      color,
+      deflectCooldown: 0,
+      flashTimer: 0,
+      jitterX: 0,
+      jitterY: 0
+    };
+  }
+
+  function spawnTargetFormation() {
+    const roll = Math.random();
+    const fid = formationSeq++;
+    const baseVy = 0.135 + state.wave * 0.016;
+    const isPriority = Math.random() < Math.min(0.4, 0.16 + state.wave * 0.05);
+
+    if (roll < 0.34) {
+      // Single target (15% chance Wild Orb 'ANY', else directional Cyan core)
+      const isWild = Math.random() < 0.15;
+      const dir = isWild ? 'ANY' : pickWaveDir();
+      const color = isWild ? '#FFB84D' : '#4DE2FF';
+      state.targets.push(makeTarget(
+        0.16 + Math.random() * 0.68,
+        -0.05,
+        (Math.random() - 0.5) * 0.05,
+        baseVy * 1.12,
+        0.044,
+        dir,
+        isPriority && !isWild,
+        0,
+        color
+      ));
+    } else {
+      // Aligned 2-4 target combo line sharing the SAME slash direction along that vector
+      const count = state.wave >= 2
+        ? (Math.random() < 0.32 ? 4 : Math.random() < 0.65 ? 3 : 2)
+        : (Math.random() < 0.55 ? 3 : 2);
+      const isWildLine = Math.random() < 0.12;
+      const dir = pickWaveDir();
+      const spacing = 0.118;
+      const spanX = dir.dx * spacing * (count - 1);
+      const spanY = dir.dy * spacing * (count - 1);
+
+      const minStartX = Math.max(0.14, 0.14 - spanX);
+      const maxStartX = Math.min(0.86, 0.86 - spanX);
+      const startX = minStartX + Math.random() * Math.max(0.02, maxStartX - minStartX);
+      // Place topmost target just above top edge so the whole formation enters smoothly
+      const minYOffset = Math.min(0, spanY);
+      const startY = -0.05 - minYOffset;
+
+      for (let i = 0; i < count; i++) {
+        const tx = clamp(startX + dir.dx * spacing * i, 0.10, 0.90);
+        const ty = startY + dir.dy * spacing * i;
+        const targetDir = isWildLine ? 'ANY' : dir;
+        const color = isWildLine ? '#FFB84D' : '#38F28B';
+        state.targets.push(makeTarget(
+          tx, ty,
+          0,
+          baseVy,
+          0.041,
+          targetDir,
+          i === Math.floor(count / 2) && isPriority && !isWildLine,
+          fid,
+          color
+        ));
+      }
+    }
+  }
+
+  function spawnParticles(x, y, color, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 0.14 + Math.random() * 0.45;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.32 + Math.random() * 0.28,
+        maxLife: 0.6,
+        color,
+        r: 2.5 + Math.random() * 3.5
+      });
+    }
+  }
+
+  function addPopup(x, y, text, color, big = false) {
+    state.popups.push({ x, y, text, color, big, life: big ? 1.1 : 0.8, maxLife: big ? 1.1 : 0.8 });
+  }
+
+  function sliceTarget(target, cutAngle, blade) {
+    // Split into two glowing rotating halves flying apart perpendicular to cutAngle
+    const perp = cutAngle + Math.PI / 2;
+    for (const dir of [-1, 1]) {
+      state.halves.push({
+        x: target.x,
+        y: target.y,
+        vx: Math.cos(perp) * 0.22 * dir + (Math.random() - 0.5) * 0.05,
+        vy: Math.sin(perp) * 0.22 * dir - 0.06,
+        r: target.r,
+        angle: cutAngle,
+        vAng: dir * (4.5 + Math.random() * 3),
+        side: dir,
+        color: target.color,
+        life: 0.48,
+        maxLife: 0.48
+      });
+    }
+    spawnParticles(target.x, target.y, target.color, 14);
+
+    // Register in blade's single-stroke combo
+    state.combo += 1;
+    state.maxRunCombo = Math.max(state.maxRunCombo, state.combo);
+
+    let multiCount = 1;
+    if (blade) {
+      blade.strokeTimer = STROKE_WINDOW_SEC;
+      blade.strokePoints.push({ x: target.x, y: target.y });
+      multiCount = blade.strokePoints.length;
+    }
+
+    const basePts = Math.round(35 * (1 + Math.min(state.combo, 25) * 0.08) * state.waveMult);
+    state.roundScore += basePts;
+    state.overdrive = Math.min(100, state.overdrive + 9);
+    state.hitStop = 0.032; // crisp ~32ms hit-stop
+    state.shake = Math.max(state.shake, 0.14);
+    audio.slash(state.combo, multiCount);
+
+    if (multiCount >= 2 && blade) {
+      const m = calcMultiSliceBonus(multiCount);
+      const bonusPts = Math.round(m.bonus * state.waveMult);
+      state.roundScore += bonusPts;
+      state.overdrive = Math.min(100, state.overdrive + 8);
+      state.bestRunMulti = Math.max(state.bestRunMulti, multiCount);
+      audio.multiChime(multiCount);
+      addPopup(target.x, clamp(target.y - 0.05, 0.12, 0.86), `${m.label} +${bonusPts}`, '#FFB84D', true);
+
+      // Connect all targets in this stroke with a bright neon slash line
+      state.slashLines.push({
+        pts: blade.strokePoints.slice(),
+        color: blade.color,
+        life: 0.42,
+        maxLife: 0.42
+      });
+    } else {
+      addPopup(target.x, target.y, `+${basePts}`, target.color, false);
+    }
+  }
+
+  function triggerBladeNova() {
+    if (state.mode !== 'PLAYING' || state.overdrive < 100) return;
+    state.overdrive = 0;
+    state.novaFlash = 0.55;
+    state.shake = 0.35;
+    audio.nova();
+
+    const count = state.targets.length;
+    const pts = [];
+    for (let i = state.targets.length - 1; i >= 0; i--) {
+      const t = state.targets[i];
+      pts.push({ x: t.x, y: t.y });
+      sliceTarget(t, -0.4, null);
+    }
+    state.targets = [];
+
+    if (count >= 2) {
+      state.bestRunMulti = Math.max(state.bestRunMulti, count);
+      const m = calcMultiSliceBonus(count);
+      const bonus = Math.round((m.bonus + 200) * state.waveMult);
+      state.roundScore += bonus;
+      state.slashLines.push({ pts, color: '#38F28B', life: 0.55, maxLife: 0.55 });
+      addPopup(0.5, 0.34, `BLADE NOVA ${m.label} +${bonus}`, '#38F28B', true);
+    } else {
+      const bonus = Math.round(250 * state.waveMult);
+      state.roundScore += bonus;
+      addPopup(0.5, 0.34, `BLADE NOVA +${bonus}`, '#38F28B', true);
+    }
+  }
+
+  function checkBladeCollisions(blade) {
+    const speedBonus = clamp(blade.speed * 0.018, 0, 0.035);
+    const cutAngle = Math.atan2(blade.vy, blade.vx);
+
+    for (let i = state.targets.length - 1; i >= 0; i--) {
+      const t = state.targets[i];
+      if (!segmentCircleHit(blade.prevX, blade.prevY, blade.x, blade.y, t.x, t.y, t.r + 0.022 + speedBonus)) {
+        continue;
+      }
+      const verdict = evaluateSlashDirection(blade.vx, blade.vy, t.dir);
+      if (verdict === 'TOO_SLOW') {
+        continue;
+      }
+      if (verdict === 'HIT') {
+        state.targets.splice(i, 1);
+        sliceTarget(t, cutAngle, blade);
+      } else if (verdict === 'WRONG_WAY' && t.deflectCooldown <= 0) {
+        // Clang & Deflect: block kill, reset combo, flash white/amber, knockback, NO shield loss
+        t.deflectCooldown = 0.32;
+        t.flashTimer = 0.22;
+        t.x = clamp(t.x + clamp(blade.vx * 0.014, -0.03, 0.03), 0.08, 0.92);
+        t.jitterX = (Math.random() - 0.5) * 0.018;
+        t.jitterY = (Math.random() - 0.5) * 0.018;
+        state.combo = 0;
+        state.shake = Math.max(state.shake, 0.09);
+        audio.clang();
+        spawnParticles(t.x, t.y, '#FFFFFF', 8);
+        spawnParticles(t.x, t.y, '#FFB84D', 6);
+        addPopup(t.x, clamp(t.y - 0.05, 0.10, 0.88), 'WRONG WAY', '#FFB84D', false);
+      }
+    }
+  }
+
+  function hurtPlayer(reason) {
+    state.shield -= 1;
+    state.combo = 0;
+    state.shake = 0.32;
+    audio.hurt();
+    addPopup(0.5, 0.42, reason, '#FF5C77', true);
+    if (state.shield <= 0) {
+      endRun();
+    }
+  }
+
+  function startWave(waveNum) {
+    audio.ensure();
+    state.wave = waveNum;
+    state.waveMult = Number((1 + (waveNum - 1) * 0.5).toFixed(2));
+    state.timeLeft = WAVE_DURATION_SEC;
+    state.targets = [];
+    state.halves = [];
+    state.slashLines = [];
+    state.lasers = [];
+    state.particles = [];
+    state.popups = [];
+    state.targetSpawnT = 0.65;
+    state.laserSpawnT = Math.max(3.8, 6.2 - waveNum * 0.4);
+    state.readyTimer = 3.0;
+    state.mode = 'READY';
+    modalBackdrop.classList.add('hidden');
+    audio.tick(0);
+  }
+
+  function startNewRun() {
+    state.roundScore = 0;
+    state.combo = 0;
+    state.maxRunCombo = 0;
+    state.bestRunMulti = 0;
+    state.shield = 3;
+    state.overdrive = 0;
+    startWave(1);
+  }
+
+  function updateGameplay(dt) {
+    if (state.mode === 'READY') {
+      const prev = Math.ceil(state.readyTimer);
+      state.readyTimer -= dt;
+      const cur = Math.ceil(state.readyTimer);
+      if (cur !== prev && cur > 0) audio.tick(3 - cur);
+      if (state.readyTimer <= 0) {
+        state.mode = 'PLAYING';
+        audio.ok();
+      }
+      return;
+    }
+    if (state.mode !== 'PLAYING') return;
+
+    if (state.hitStop > 0) {
+      state.hitStop = Math.max(0, state.hitStop - dt);
+      return;
+    }
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt);
+    if (state.novaFlash > 0) state.novaFlash = Math.max(0, state.novaFlash - dt);
+
+    state.timeLeft -= dt;
+    if (state.timeLeft <= 0) {
+      state.timeLeft = 0;
+      finishWave();
+      return;
+    }
+
+    // Overhead double-hand clap / blade-cross triggers Blade Nova at 100%
+    if (state.overdrive >= 100) {
+      const lb = state.player.lBlade, rb = state.player.rBlade;
+      if (lb.y < 0.34 && rb.y < 0.34 && Math.hypot(lb.x - rb.x, lb.y - rb.y) < 0.13) {
+        triggerBladeNova();
+      }
+    }
+
+    // Spawn target formations
+    state.targetSpawnT -= dt;
+    if (state.targetSpawnT <= 0) {
+      state.targetSpawnT = Math.max(0.85, 1.85 - state.wave * 0.14);
+      spawnTargetFormation();
+    }
+
+    // Spawn vault lasers (High, Low, Vertical) with overlap protection
+    state.laserSpawnT -= dt;
+    if (state.laserSpawnT <= 0) {
+      state.laserSpawnT = Math.max(3.4, 6.2 - state.wave * 0.45);
+      const types = ['high', 'low', 'vertical'];
+      const pick = types[Math.floor(Math.random() * types.length)];
+      if (canSpawnLaser(state.lasers, pick)) {
+        const lanes = [0.22, 0.50, 0.78];
+        state.lasers.push({
+          type: pick,
+          laneX: lanes[Math.floor(Math.random() * lanes.length)],
+          halfWidth: 0.11,
+          phase: 'WARN',
+          timer: Math.max(0.80, 1.15 - state.wave * 0.04),
+          hitChecked: false
+        });
+        audio.warn();
+      }
+    }
+
+    // Move targets & decay deflect cooldowns/flashes
+    for (let i = state.targets.length - 1; i >= 0; i--) {
+      const t = state.targets[i];
+      if (t.deflectCooldown > 0) t.deflectCooldown = Math.max(0, t.deflectCooldown - dt);
+      if (t.flashTimer > 0) t.flashTimer = Math.max(0, t.flashTimer - dt);
+      t.jitterX *= 0.82;
+      t.jitterY *= 0.82;
+      t.x = clamp(t.x + t.vx * dt, 0.06, 0.94);
+      t.y += t.vy * dt;
+      if (t.y > 0.94) {
+        state.targets.splice(i, 1);
+        if (t.priority) {
+          spawnParticles(t.x, 0.92, '#FF5C77', 12);
+          hurtPlayer('PRIORITY CORE BREACHED!');
+          if (state.mode !== 'PLAYING') return;
+        } else {
+          state.combo = 0;
+        }
+      }
+    }
+
+    // Blade collisions
+    checkBladeCollisions(state.player.lBlade);
+    checkBladeCollisions(state.player.rBlade);
+    if (state.pointerBlade.active) checkBladeCollisions(state.pointerBlade);
+
+    // Update lasers
+    for (let i = state.lasers.length - 1; i >= 0; i--) {
+      const l = state.lasers[i];
+      l.timer -= dt;
+      if (l.phase === 'WARN' && l.timer <= 0) {
+        l.phase = 'FIRE';
+        l.timer = 0.42;
+      } else if (l.phase === 'FIRE') {
+        if (!l.hitChecked) {
+          l.hitChecked = true;
+          if (doesLaserHitPlayer(l, state.player)) {
+            const msg = l.type === 'high' ? 'HIT! SQUAT UNDER HIGH LASER!'
+              : l.type === 'low' ? 'HIT! STAND OVER FLOOR LASER!'
+              : 'HIT! SIDESTEP VERTICAL BEAM!';
+            hurtPlayer(msg);
+            if (state.mode !== 'PLAYING') return;
+          } else {
+            const evadePts = Math.round(60 * state.waveMult);
+            state.roundScore += evadePts;
+            addPopup(0.5, l.type === 'low' ? 0.72 : 0.30, `CLEAN DODGE +${evadePts}`, '#38F28B', false);
+          }
+        }
+        if (l.timer <= 0) state.lasers.splice(i, 1);
+      }
+    }
+
+    // Update sliced halves, slash lines, particles, popups
+    for (let i = state.halves.length - 1; i >= 0; i--) {
+      const h = state.halves[i];
+      h.x += h.vx * dt;
+      h.y += h.vy * dt;
+      h.vy += 0.45 * dt;
+      h.angle += h.vAng * dt;
+      h.life -= dt;
+      if (h.life <= 0) state.halves.splice(i, 1);
+    }
+    for (let i = state.slashLines.length - 1; i >= 0; i--) {
+      state.slashLines[i].life -= dt;
+      if (state.slashLines[i].life <= 0) state.slashLines.splice(i, 1);
+    }
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+    for (let i = state.popups.length - 1; i >= 0; i--) {
+      const pop = state.popups[i];
+      pop.y -= 0.08 * dt;
+      pop.life -= dt;
+      if (pop.life <= 0) state.popups.splice(i, 1);
+    }
+  }
+
+  // =========================================================================
+  // 11. MODALS & REWARD LOOP
+  // =========================================================================
+  function syncMeta() {
+    metaBanked.textContent = String(saveData.banked);
+    metaWave.textContent = `W${saveData.bestWave}`;
+    metaMulti.textContent = `${saveData.bestMulti}x`;
+    metaStreak.textContent = `${saveData.streak}d`;
+  }
+
+  function openModal(title, desc, buttons) {
+    modalTitle.textContent = title;
+    modalDesc.textContent = desc;
+    syncMeta();
+    modalActions.innerHTML = '';
+    for (const b of buttons) {
+      const el = document.createElement('button');
+      el.textContent = b.label;
+      if (b.cls) el.className = b.cls;
+      if (b.id) el.id = b.id;
+      el.addEventListener('click', b.onClick);
+      modalActions.appendChild(el);
+    }
+    modalBackdrop.classList.remove('hidden');
+  }
+
+  function finishWave() {
+    state.mode = 'WAVE_CLEAR';
+    audio.ok();
+    saveData.bestWave = Math.max(saveData.bestWave, state.wave);
+    saveData.bestCombo = Math.max(saveData.bestCombo, state.maxRunCombo);
+    saveData.bestMulti = Math.max(saveData.bestMulti, state.bestRunMulti);
+    writeSave(saveData);
+
+    const nextMult = Number((1 + state.wave * 0.5).toFixed(2));
+    openModal(
+      `Wave ${state.wave} Cleared!`,
+      `Unbanked Score: ${state.roundScore} · Max Combo: ${state.maxRunCombo}x · Best Multi-Slice: ${state.bestRunMulti}x. Bank safely now, or risk it for Wave ${state.wave + 1} at ${nextMult}x multiplier?`,
+      [
+        { label: `Risk Wave ${state.wave + 1} (${nextMult}x)`, cls: 'primary', onClick: () => startWave(state.wave + 1) },
+        { label: `Bank ${state.roundScore} Safe`, cls: 'cyan-btn', onClick: () => bankSafe() }
+      ]
+    );
+  }
+
+  function bankSafe() {
+    saveData.banked += state.roundScore;
+    saveData.bestWave = Math.max(saveData.bestWave, state.wave);
+    saveData.bestCombo = Math.max(saveData.bestCombo, state.maxRunCombo);
+    saveData.bestMulti = Math.max(saveData.bestMulti, state.bestRunMulti);
+    writeSave(saveData);
+    audio.multiChime(3);
+    state.mode = 'MENU';
+    openModal(
+      'Score Banked!',
+      `Locked +${state.roundScore} points into your permanent vault across ${state.wave} wave(s). Ready for another run?`,
+      [
+        { label: 'Start New Run', cls: 'primary', onClick: () => startNewRun() },
+        { label: state.webcamActive ? 'Disable Webcam' : 'Enable Webcam', cls: 'cyan-btn', id: 'btnModalCam', onClick: toggleWebcam }
+      ]
+    );
+  }
+
+  function endRun() {
+    state.mode = 'GAMEOVER';
+    saveData.bestCombo = Math.max(saveData.bestCombo, state.maxRunCombo);
+    saveData.bestMulti = Math.max(saveData.bestMulti, state.bestRunMulti);
+    writeSave(saveData);
+    openModal(
+      'Shields Depleted',
+      `Reached Wave ${state.wave} · Max Combo ${state.maxRunCombo}x · Best Multi-Slice ${state.bestRunMulti}x. Your permanent Banked Score (${saveData.banked}) and Daily Streak are safe.`,
+      [
+        { label: 'Retry Wave 1', cls: 'primary', onClick: () => startNewRun() },
+        { label: state.webcamActive ? 'Disable Webcam' : 'Enable Webcam', cls: 'cyan-btn', id: 'btnModalCam', onClick: toggleWebcam }
+      ]
+    );
+  }
+
+  // =========================================================================
+  // 12. CANVAS RENDERER
+  // =========================================================================
+  function drawBladeTrail(blade, w, h, s) {
+    if (blade.trail.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 1; i < blade.trail.length; i++) {
+      const a = blade.trail[i - 1], b = blade.trail[i];
+      const frac = i / blade.trail.length;
+      ctx.beginPath();
+      ctx.moveTo(a.x * w, a.y * h);
+      ctx.lineTo(b.x * w, b.y * h);
+      ctx.strokeStyle = blade.color;
+      ctx.globalAlpha = frac * 0.85;
+      ctx.lineWidth = (3 + frac * 11) * s;
+      ctx.shadowColor = blade.color;
+      ctx.shadowBlur = 14 * s;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function renderStage() {
+    ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+    const w = cssW, h = cssH, s = drawScale;
+
+    ctx.save();
+    if (state.shake > 0) {
+      const mag = state.shake * 14 * s;
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    // Arena Background
+    ctx.fillStyle = '#090B0E';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle cyber grid
+    ctx.strokeStyle = 'rgba(42, 49, 60, 0.32)';
+    ctx.lineWidth = 1 * s;
+    const step = 64 * s;
+    for (let gx = 0; gx < w; gx += step) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for (let gy = 0; gy < h; gy += step) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+
+    const floorY = h * 0.92;
+    ctx.strokeStyle = '#2A313C';
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath(); ctx.moveTo(w * 0.04, floorY); ctx.lineTo(w * 0.96, floorY); ctx.stroke();
+
+    if (state.novaFlash > 0) {
+      ctx.fillStyle = `rgba(56, 242, 139, ${state.novaFlash * 0.35})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // Faint dashed cyan guide lines linking multi-slice formations
+    const groups = new Map();
+    for (const t of state.targets) {
+      if (t.formationId > 0) {
+        if (!groups.has(t.formationId)) groups.set(t.formationId, []);
+        groups.get(t.formationId).push(t);
+      }
+    }
+    ctx.save();
+    ctx.setLineDash([8 * s, 8 * s]);
+    ctx.strokeStyle = 'rgba(77, 226, 255, 0.35)';
+    ctx.lineWidth = 2.5 * s;
+    for (const arr of groups.values()) {
+      if (arr.length >= 2) {
+        ctx.beginPath();
+        ctx.moveTo(arr[0].x * w, arr[0].y * h);
+        for (let i = 1; i < arr.length; i++) ctx.lineTo(arr[i].x * w, arr[i].y * h);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Vault Lasers (High Coral, Low Amber, Vertical Pillar)
+    for (const l of state.lasers) {
+      ctx.save();
+      if (l.type === 'high' || l.type === 'low') {
+        const isHigh = l.type === 'high';
+        const ly = isHigh ? h * 0.36 : h * 0.78;
+        const lh = isHigh ? 28 * s : 24 * s;
+        const col = isHigh ? '#FF5C77' : '#FFB84D';
+        if (l.phase === 'WARN') {
+          ctx.setLineDash([12 * s, 8 * s]);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 3 * s;
+          ctx.strokeRect(w * 0.03, ly - lh / 2, w * 0.94, lh);
+          ctx.setLineDash([]);
+          ctx.fillStyle = col;
+          ctx.font = `800 ${Math.round(20 * s)}px "Syne", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(isHigh ? 'HIGH LASER: SQUAT!' : 'FLOOR LASER: STAND UP!', w * 0.5, ly - lh);
+        } else {
+          ctx.fillStyle = col;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 20 * s;
+          ctx.fillRect(w * 0.02, ly - lh / 2, w * 0.96, lh);
+        }
+      } else if (l.type === 'vertical') {
+        const lx = l.laneX * w;
+        const lw = l.halfWidth * 2 * w;
+        const col = '#FF5C77';
+        if (l.phase === 'WARN') {
+          ctx.setLineDash([12 * s, 8 * s]);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 3 * s;
+          ctx.strokeRect(lx - lw / 2, h * 0.04, lw, h * 0.88);
+          ctx.setLineDash([]);
+          ctx.fillStyle = col;
+          ctx.font = `800 ${Math.round(18 * s)}px "Syne", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText('SIDESTEP!', lx, h * 0.14);
+        } else {
+          ctx.fillStyle = 'rgba(255, 92, 119, 0.78)';
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 22 * s;
+          ctx.fillRect(lx - lw / 2, h * 0.02, lw, h * 0.90);
+        }
+      }
+      ctx.restore();
+    }
+
+    // Active Targets (TV-Readable Directional Arrows + Glowing Entry-Edge Arcs + Wild Orbs)
+    for (const t of state.targets) {
+      const tx = (t.x + t.jitterX) * w;
+      const ty = (t.y + t.jitterY) * h;
+      const tr = t.r * Math.min(w, h);
+      const isFlash = t.flashTimer > 0;
+      const strokeCol = isFlash ? '#FFFFFF' : t.color;
+
+      ctx.save();
+      if (t.dir === 'ANY') {
+        // Wild Orb: glowing hollow emerald/gold ring with bright center dot
+        ctx.beginPath();
+        ctx.arc(tx, ty, tr, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(14, 16, 19, 0.72)';
+        ctx.fill();
+        ctx.lineWidth = 4.5 * s;
+        ctx.strokeStyle = '#FFB84D';
+        ctx.shadowColor = '#38F28B';
+        ctx.shadowBlur = 16 * s;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(tx, ty, tr * 0.68, 0, Math.PI * 2);
+        ctx.lineWidth = 2.5 * s;
+        ctx.strokeStyle = '#38F28B';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(tx, ty, tr * 0.24, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+      } else {
+        // Directional Cyber-Core
+        ctx.beginPath();
+        ctx.arc(tx, ty, tr, 0, Math.PI * 2);
+        ctx.fillStyle = isFlash ? 'rgba(255, 184, 77, 0.38)' : 'rgba(14, 16, 19, 0.90)';
+        ctx.fill();
+        ctx.lineWidth = 4 * s;
+        ctx.strokeStyle = strokeCol;
+        ctx.shadowColor = strokeCol;
+        ctx.shadowBlur = 14 * s;
+        ctx.stroke();
+
+        // Bright glowing entry-edge arc on the side the blade should enter from
+        const ang = Math.atan2(t.dir.dy, t.dir.dx);
+        const entryAng = ang + Math.PI;
+        ctx.beginPath();
+        ctx.arc(tx, ty, tr + 3 * s, entryAng - 0.85, entryAng + 0.85);
+        ctx.lineWidth = 5.5 * s;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.shadowColor = strokeCol;
+        ctx.shadowBlur = 18 * s;
+        ctx.stroke();
+
+        // Bold, crisp white directional arrow filling the core
+        ctx.translate(tx, ty);
+        ctx.rotate(ang);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.moveTo(tr * 0.62, 0);
+        ctx.lineTo(-tr * 0.05, -tr * 0.52);
+        ctx.lineTo(-tr * 0.05, -tr * 0.20);
+        ctx.lineTo(-tr * 0.56, -tr * 0.20);
+        ctx.lineTo(-tr * 0.56, tr * 0.20);
+        ctx.lineTo(-tr * 0.05, tr * 0.20);
+        ctx.lineTo(-tr * 0.05, tr * 0.52);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (t.priority) {
+        ctx.restore();
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(tx, ty, tr + 8 * s, 0, Math.PI * 2);
+        ctx.lineWidth = 2.5 * s;
+        ctx.strokeStyle = '#FF5C77';
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Sliced Target Halves
+    for (const hf of state.halves) {
+      const hx = hf.x * w, hy = hf.y * h, hr = hf.r * Math.min(w, h);
+      ctx.save();
+      ctx.globalAlpha = clamp(hf.life / hf.maxLife, 0, 1);
+      ctx.translate(hx, hy);
+      ctx.rotate(hf.angle);
+      ctx.beginPath();
+      ctx.arc(0, 0, hr, hf.side > 0 ? 0 : Math.PI, hf.side > 0 ? Math.PI : Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = hf.color;
+      ctx.shadowColor = hf.color;
+      ctx.shadowBlur = 12 * s;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Multi-Slice Combo Connecting Slash Lines
+    for (const sl of state.slashLines) {
+      if (sl.pts.length < 2) continue;
+      ctx.save();
+      ctx.globalAlpha = clamp(sl.life / sl.maxLife, 0, 1);
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 6 * s;
+      ctx.shadowColor = sl.color;
+      ctx.shadowBlur = 22 * s;
+      ctx.beginPath();
+      ctx.moveTo(sl.pts[0].x * w, sl.pts[0].y * h);
+      for (let i = 1; i < sl.pts.length; i++) ctx.lineTo(sl.pts[i].x * w, sl.pts[i].y * h);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Player Avatar & Dual Energy Blades
+    const p = state.player;
+    const px = p.x * w;
+    const torsoTop = (p.squat ? 0.56 : 0.38) * h;
+    const torsoBot = (p.squat ? 0.80 : 0.72) * h;
+    const headR = 17 * s;
+
+    drawBladeTrail(p.lBlade, w, h, s);
+    drawBladeTrail(p.rBlade, w, h, s);
+    if (state.pointerBlade.trail.length > 1) drawBladeTrail(state.pointerBlade, w, h, s);
+
+    ctx.save();
+    ctx.strokeStyle = '#C7D0DC';
+    ctx.lineWidth = 5.5 * s;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(px, torsoTop - headR - 4 * s, headR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(px, torsoTop);
+    ctx.lineTo(px, torsoBot);
+    ctx.moveTo(px, torsoBot);
+    ctx.lineTo(px - 22 * s, floorY);
+    ctx.moveTo(px, torsoBot);
+    ctx.lineTo(px + 22 * s, floorY);
+    ctx.moveTo(px, torsoTop + 12 * s);
+    ctx.lineTo(p.lBlade.x * w, p.lBlade.y * h);
+    ctx.moveTo(px, torsoTop + 12 * s);
+    ctx.lineTo(p.rBlade.x * w, p.rBlade.y * h);
+    ctx.stroke();
+
+    // Dual Blade Hilts / Nodes
+    for (const b of [p.lBlade, p.rBlade]) {
+      ctx.beginPath();
+      ctx.arc(b.x * w, b.y * h, 12 * s, 0, Math.PI * 2);
+      ctx.fillStyle = b.color;
+      ctx.shadowColor = b.color;
+      ctx.shadowBlur = 14 * s;
+      ctx.fill();
+    }
+
+    ctx.font = `700 ${Math.round(12 * s)}px "JetBrains Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = p.squat ? '#FFB84D' : '#38F28B';
+    ctx.fillText(p.squat ? 'SQUAT' : 'STAND', px, floorY + 18 * s);
+    ctx.restore();
+
+    // Overdrive Ready Prompt
+    if (state.mode === 'PLAYING' && state.overdrive >= 100) {
+      ctx.save();
+      ctx.font = `800 ${Math.round(21 * s)}px "Syne", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#38F28B';
+      ctx.fillText('OVERDRIVE READY: CLAP OVERHEAD OR PRESS SPACE!', w * 0.5, 38 * s);
+      ctx.restore();
+    }
+
+    // Particles
+    for (const pt of state.particles) {
+      ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x * w, pt.y * h, pt.r * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Popups
+    for (const pop of state.popups) {
+      ctx.save();
+      ctx.globalAlpha = clamp(pop.life / pop.maxLife, 0, 1);
+      ctx.font = `${pop.big ? 800 : 700} ${Math.round((pop.big ? 24 : 16) * s)}px "${pop.big ? 'Syne' : 'JetBrains Mono'}", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x * w, pop.y * h);
+      ctx.restore();
+    }
+
+    // 3-Second GET READY Overlay
+    if (state.mode === 'READY') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(9, 11, 14, 0.48)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#38F28B';
+      ctx.font = `800 ${Math.round(30 * s)}px "Syne", sans-serif`;
+      ctx.fillText(`WAVE ${state.wave}  GET READY`, w * 0.5, h * 0.38);
+      ctx.font = `800 ${Math.round(96 * s)}px "Syne", sans-serif`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(String(Math.max(1, Math.ceil(state.readyTimer))), w * 0.5, h * 0.56);
+      ctx.restore();
+    }
+
+    // 5-Second Calibrate Pose Overlay
+    if (state.calibActive) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(9, 11, 14, 0.68)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFB84D';
+      ctx.font = `800 ${Math.round(28 * s)}px "Syne", sans-serif`;
+      ctx.fillText('STEP BACK AND STAND TALL', w * 0.5, h * 0.36);
+      ctx.font = `800 ${Math.round(112 * s)}px "Syne", sans-serif`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(String(Math.max(1, state.calibRemaining)), w * 0.5, h * 0.58);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function syncHud() {
+    hudWave.textContent = String(state.wave);
+    hudTime.textContent = state.timeLeft.toFixed(1);
+    hudRound.textContent = String(state.roundScore);
+    hudCombo.textContent = `${state.combo}x`;
+    hudMulti.textContent = `${state.bestRunMulti}x`;
+    hudShield.textContent = String(state.shield);
+    hudOverdrive.textContent = `${Math.round(state.overdrive)}%`;
+  }
+
+  // =========================================================================
+  // 13. MAIN LOOP & EVENT WIRING
+  // =========================================================================
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    updatePoseFromWebcam(dt);
+    updateFallbackControls(dt);
+    updateGameplay(dt);
+    renderStage();
+    syncHud();
+    updateAndDrawHandOverlay(dt);
+
+    requestAnimationFrame(frame);
+  }
+  window.onload = () => {
+    syncMeta();
+    requestAnimationFrame(frame);
+  };
+
+  document.getElementById('btnStart').addEventListener('click', startNewRun);
+  document.getElementById('btnModalCam').addEventListener('click', toggleWebcam);
+  btnWebcam.addEventListener('click', toggleWebcam);
+  btnCalibrate.addEventListener('click', toggleCalibration);
+
+  btnSound.addEventListener('click', () => {
+    audio.enabled = !audio.enabled;
+    btnSound.textContent = audio.enabled ? 'Sound: On' : 'Sound: Off';
+    btnSound.classList.toggle('active-toggle', audio.enabled);
+    if (audio.enabled) audio.ok();
+  });
+
+  btnFullscreen.addEventListener('click', () => {
+    try {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    } catch (_) {
+      showBanner('Fullscreen blocked by browser sandbox.', 2200);
+    }
+  });
+
+  window.addEventListener('keydown', e => {
+    state.keys[e.code] = true;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      triggerBladeNova();
+    }
+  });
+  window.addEventListener('keyup', e => { state.keys[e.code] = false; });
+
+  // Direct Mouse / Touch Drag Slicing on Canvas
+  function getCanvasNorm(e) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: clamp((e.clientX - r.left) / r.width, 0.02, 0.98),
+      y: clamp((e.clientY - r.top) / r.height, 0.02, 0.98)
+    };
+  }
+  canvas.addEventListener('pointerdown', e => {
+    audio.ensure();
+    const pt = getCanvasNorm(e);
+    const pb = state.pointerBlade;
+    pb.active = true;
+    pb.lastMoveTs = performance.now();
+    pb.x = pb.prevX = pt.x;
+    pb.y = pb.prevY = pt.y;
+    pb.vx = pb.vy = pb.speed = 0;
+    pb.trail = [{ x: pt.x, y: pt.y }];
+    pb.strokePoints = [];
+    pb.strokeTimer = STROKE_WINDOW_SEC;
+  });
+  canvas.addEventListener('pointermove', e => {
+    const pb = state.pointerBlade;
+    if (!pb.active) return;
+    const now = performance.now();
+    const dt = clamp((now - (pb.lastMoveTs || now - 16)) / 1000, 0.008, 0.05);
+    pb.lastMoveTs = now;
+    const pt = getCanvasNorm(e);
+    advanceBlade(pb, pt.x, pt.y, dt);
+  });
+  const endPointer = () => { state.pointerBlade.active = false; };
+  window.addEventListener('pointerup', endPointer);
+  window.addEventListener('pointercancel', endPointer);
+
+  // Bottom touch controls
+  const bindHold = (id, keyCode) => {
+    const el = document.getElementById(id);
+    el.addEventListener('pointerdown', () => { audio.ensure(); state.keys[keyCode] = true; });
+    const off = () => { state.keys[keyCode] = false; };
+    el.addEventListener('pointerup', off);
+    el.addEventListener('pointerleave', off);
+    el.addEventListener('pointercancel', off);
+  };
+  bindHold('tcLeft', 'KeyA');
+  bindHold('tcRight', 'KeyD');
+  bindHold('tcSquat', 'KeyS');
+  document.getElementById('tcSlash').addEventListener('click', () => { audio.ensure(); triggerWideSlash(); });
+  document.getElementById('tcOverdrive').addEventListener('click', () => { audio.ensure(); triggerBladeNova(); });
+})();
+</script>
+</body>
+</html>
