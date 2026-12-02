@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>KINETIC PONG v0.2</title>
+<title>KINETIC PONG v0.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
@@ -362,6 +362,13 @@ button.cyan-toggle {
   background: rgba(77, 226, 255, 0.09);
 }
 
+.mode-btn.compact {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(10px, 1.3vmin, 14px) clamp(12px, 1.5vmin, 18px);
+}
+
 .mode-btn-title {
   font-family: 'Syne', sans-serif;
   font-weight: 700;
@@ -390,102 +397,6 @@ button.cyan-toggle {
   white-space: normal;
   padding: clamp(11px, 1.35vmin, 16px) clamp(14px, 1.7vmin, 20px);
   font-size: clamp(14px, 1.65vmin, 19px);
-}
-.modal-backdrop.hidden { display: none; }
-
-.modal {
-  width: 100%;
-  max-width: clamp(440px, 50vw, 840px);
-  max-height: 92%;
-  overflow-y: auto;
-  background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px rgba(0, 0, 0, 0.55);
-  border-radius: clamp(14px, 1.8vmin, 24px);
-  padding: clamp(18px, 2.6vmin, 34px);
-  display: flex;
-  flex-direction: column;
-  gap: clamp(14px, 1.8vmin, 22px);
-}
-
-.modal h2 {
-  font-family: 'Syne', sans-serif;
-  font-weight: 800;
-  font-size: clamp(24px, 3.5vmin, 46px);
-  line-height: 1.06;
-  letter-spacing: -0.025em;
-}
-
-.modal p {
-  font-size: clamp(13px, 1.5vmin, 19px);
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-
-.meta-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(10px, 1.4vmin, 16px);
-  border-top: 1px solid var(--hair);
-  border-bottom: 1px solid var(--hair);
-  padding: clamp(12px, 1.5vmin, 18px) 0;
-}
-
-.meta-cell .k {
-  font-family: 'Google Sans Code', monospace;
-  font-size: clamp(10px, 1.1vmin, 13px);
-  color: var(--mute);
-  text-transform: uppercase;
-}
-.meta-cell .v {
-  font-family: 'Google Sans Code', monospace;
-  font-weight: 600;
-  font-size: clamp(17px, 2.3vmin, 30px);
-  font-variant-numeric: tabular-nums;
-  margin-top: 2px;
-}
-
-.mode-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(10px, 1.3vmin, 16px);
-}
-
-.mode-card {
-  padding: clamp(10px, 1.4vmin, 16px);
-  border-radius: 12px;
-  border: 1px solid var(--hair);
-  background: var(--surface-2);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  text-align: left;
-}
-.mode-card.selected {
-  border-color: var(--emerald);
-  background: rgba(56, 242, 139, 0.08);
-}
-.mode-card-title {
-  font-family: 'Syne', sans-serif;
-  font-weight: 700;
-  font-size: clamp(14px, 1.65vmin, 21px);
-  color: var(--ink);
-}
-.mode-card-desc {
-  font-size: clamp(11px, 1.25vmin, 15px);
-  color: var(--ink-2);
-  line-height: 1.4;
-}
-
-.modal-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: clamp(8px, 1.2vmin, 14px);
-}
-.modal-actions button {
-  flex: 1 1 160px;
-  padding: clamp(11px, 1.35vmin, 17px) clamp(14px, 1.7vmin, 22px);
-  font-size: clamp(14px, 1.7vmin, 21px);
 }
 
 /* Bottom Fallback Controls Bar */
@@ -537,7 +448,7 @@ body.tv-webcam-mode .controls-bar { display: none; }
   <header class="topbar">
     <div class="brand">
       <div class="brand-title">KINETIC PONG</div>
-      <span class="version-pill" id="appVersion">v0.2</span>
+      <span class="version-pill" id="appVersion">v0.4</span>
       <span class="mode-pill" id="modePill">2P | HAND-HEIGHT</span>
     </div>
 
@@ -597,13 +508,11 @@ body.tv-webcam-mode .controls-bar { display: none; }
         <div>
           <div class="section-label">Match Type</div>
           <div class="mode-grid">
-            <button type="button" class="mode-btn selected" id="card2P">
+            <button type="button" class="mode-btn compact selected" id="card2P">
               <span class="mode-btn-title">2P Local</span>
-              <span class="mode-btn-desc">Two players share one camera frame. Left player controls Left Paddle, right player controls Right Paddle.</span>
             </button>
-            <button type="button" class="mode-btn" id="card1P">
+            <button type="button" class="mode-btn compact" id="card1P">
               <span class="mode-btn-title">1P vs AI</span>
-              <span class="mode-btn-desc">Solo practice or workout against a mode-tuned AI opponent on the right side.</span>
             </button>
           </div>
         </div>
@@ -654,7 +563,7 @@ body.tv-webcam-mode .controls-bar { display: none; }
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v0.2';
+  const APP_VERSION = 'v0.4';
   document.getElementById('appVersion').textContent = APP_VERSION;
   document.title = `KINETIC PONG ${APP_VERSION}`;
 
@@ -669,14 +578,29 @@ body.tv-webcam-mode .controls-bar { display: none; }
     return Math.max(lo, Math.min(hi, v));
   }
 
-  function mapHandYToCourt(handY, camMin = 0.18, camMax = 0.78, courtMin = 0.10, courtMax = 0.90) {
+  function mapHandYToPaddle(handY, camMin = 0.18, camMax = 0.78, courtMin = 0.10, courtMax = 0.90) {
     const t = clamp((handY - camMin) / (camMax - camMin), 0, 1);
     return Number((courtMin + t * (courtMax - courtMin)).toFixed(4));
   }
 
-  function mapSquatYToCourt(smoothY, baselineY, squatRange = 0.22, courtMin = 0.12, courtMax = 0.88) {
+  function mapSquatYToPaddle(smoothY, baselineY, squatRange = 0.22, courtMin = 0.12, courtMax = 0.88) {
     const t = clamp((smoothY - baselineY) / squatRange, 0, 1);
     return Number((courtMin + t * (courtMax - courtMin)).toFixed(4));
+  }
+
+  function selectClaimedHand(leftHand, rightHand) {
+    if (leftHand && rightHand) {
+      return leftHand.y <= rightHand.y ? 'left' : 'right';
+    }
+    if (leftHand) return 'left';
+    if (rightHand) return 'right';
+    return null;
+  }
+
+  function getLockedHand(claimedHand, leftHand, rightHand) {
+    if (claimedHand === 'left') return leftHand || null;
+    if (claimedHand === 'right') return rightHand || null;
+    return null;
   }
 
   function getModeTuning(controlMode) {
@@ -752,18 +676,29 @@ body.tv-webcam-mode .controls-bar { display: none; }
   function runSelfCheck() {
     const assert = (cond, msg) => { if (!cond) throw new Error('SelfCheck failed: ' + msg); };
 
-    // 1. Hand-Height remapping
-    assert(mapHandYToCourt(0.18) === 0.10, 'hand min');
-    assert(mapHandYToCourt(0.48) === 0.50, 'hand mid');
-    assert(mapHandYToCourt(0.78) === 0.90, 'hand max');
-    assert(mapHandYToCourt(0.02) === 0.10, 'hand clamp low');
-    assert(mapHandYToCourt(0.99) === 0.90, 'hand clamp high');
+    // 1. Hand-Height & Squat remapping
+    assert(mapHandYToPaddle(0.18) === 0.10, 'hand min');
+    assert(mapHandYToPaddle(0.48) === 0.50, 'hand mid');
+    assert(mapHandYToPaddle(0.78) === 0.90, 'hand max');
+    assert(mapHandYToPaddle(0.02) === 0.10, 'hand clamp low');
+    assert(mapHandYToPaddle(0.99) === 0.90, 'hand clamp high');
 
-    // 2. Squat remapping
-    assert(mapSquatYToCourt(0.40, 0.40) === 0.12, 'squat stand');
-    assert(mapSquatYToCourt(0.62, 0.40) === 0.88, 'squat deep');
-    assert(mapSquatYToCourt(0.20, 0.40) === 0.12, 'squat clamp top');
-    assert(mapSquatYToCourt(0.90, 0.40) === 0.88, 'squat clamp bottom');
+    assert(mapSquatYToPaddle(0.40, 0.40) === 0.12, 'squat stand');
+    assert(mapSquatYToPaddle(0.62, 0.40) === 0.88, 'squat deep');
+    assert(mapSquatYToPaddle(0.20, 0.40) === 0.12, 'squat clamp top');
+    assert(mapSquatYToPaddle(0.90, 0.40) === 0.88, 'squat clamp bottom');
+
+    // 2. Option 1: Raise-to-Claim selectClaimedHand & getLockedHand truth table
+    assert(selectClaimedHand({ x: 0.3, y: 0.25 }, { x: 0.7, y: 0.60 }) === 'left', 'claim left when left higher');
+    assert(selectClaimedHand({ x: 0.3, y: 0.60 }, { x: 0.7, y: 0.25 }) === 'right', 'claim right when right higher');
+    assert(selectClaimedHand({ x: 0.3, y: 0.50 }, null) === 'left', 'claim single visible left');
+    assert(selectClaimedHand(null, { x: 0.7, y: 0.50 }) === 'right', 'claim single visible right');
+    assert(selectClaimedHand(null, null) === null, 'claim none when neither visible');
+
+    const lockedL = getLockedHand('left', { x: 0.3, y: 0.70 }, { x: 0.7, y: 0.15 });
+    assert(lockedL && lockedL.y === 0.70, 'getLockedHand ignores higher off-hand');
+    const lockedMissing = getLockedHand('left', null, { x: 0.7, y: 0.15 });
+    assert(lockedMissing === null, 'getLockedHand returns null when locked hand missing');
 
     // 3. Mode tuning differences
     const handT = getModeTuning('hand');
@@ -931,7 +866,10 @@ body.tv-webcam-mode .controls-bar { display: none; }
       baselineY: 0.42,
       inSquat: false,
       matchSquats: 0,
-      skeleton: null
+      skeleton: null,
+      claimedHand: null,
+      lHand: { x: 0.35, y: 0.48, visible: false },
+      rHand: { x: 0.65, y: 0.48, visible: false }
     };
   }
 
@@ -1138,6 +1076,7 @@ body.tv-webcam-mode .controls-bar { display: none; }
         for (const p of activePlayers) {
           if (p.skeleton) {
             p.baselineY = p.smoothShoulderY;
+            p.claimedHand = null;
             locked++;
           }
         }
@@ -1182,12 +1121,15 @@ body.tv-webcam-mode .controls-bar { display: none; }
 
     const targets = state.vsAI ? [state.p1] : [state.p1, state.p2];
     const nextMenuHands = [];
+    const isLockedPhase = state.phase === 'PLAYING' || state.phase === 'SERVE';
 
     for (let i = 0; i < targets.length; i++) {
       const p = targets[i];
       const entry = sorted[i];
       if (!entry) {
         p.skeleton = null;
+        p.lHand.visible = false;
+        p.rHand.visible = false;
         continue;
       }
       const lm = entry.lm;
@@ -1197,15 +1139,43 @@ body.tv-webcam-mode .controls-bar { display: none; }
       const rawShoulderY = (lm[11].y + lm[12].y) * 0.5;
       p.smoothShoulderY = p.smoothShoulderY + (rawShoulderY - p.smoothShoulderY) * 0.32;
 
-      // Active / highest visible hand for Hand-Height mode and dwell menu
+      // Independent EMA smoothing (alpha = 0.40) for left (19/15) & right (20/16) hands
       const lh = pickVisibleHand(lm, 19, 15);
       const rh = pickVisibleHand(lm, 20, 16);
-      let activeHand = null;
-      if (lh && rh) activeHand = lh.y < rh.y ? lh : rh;
-      else activeHand = lh || rh;
+
+      if (lh) {
+        p.lHand.x = p.lHand.visible ? p.lHand.x + (lh.x - p.lHand.x) * 0.40 : lh.x;
+        p.lHand.y = p.lHand.visible ? p.lHand.y + (lh.y - p.lHand.y) * 0.40 : lh.y;
+        p.lHand.visible = true;
+      } else {
+        p.lHand.visible = false;
+      }
+
+      if (rh) {
+        p.rHand.x = p.rHand.visible ? p.rHand.x + (rh.x - p.rHand.x) * 0.40 : rh.x;
+        p.rHand.y = p.rHand.visible ? p.rHand.y + (rh.y - p.rHand.y) * 0.40 : rh.y;
+        p.rHand.visible = true;
+      } else {
+        p.rHand.visible = false;
+      }
+
+      const lObj = p.lHand.visible ? p.lHand : null;
+      const rObj = p.rHand.visible ? p.rHand : null;
+
+      // Option 1: Raise-to-Claim during READY/MENU; strictly locked during PLAYING/SERVE
+      if (!isLockedPhase) {
+        p.claimedHand = selectClaimedHand(lObj, rObj);
+      } else if (!p.claimedHand) {
+        // Fallback if still null when READY ended: lock whichever hand appears first
+        p.claimedHand = selectClaimedHand(lObj, rObj);
+      }
+
+      const activeHand = isLockedPhase
+        ? getLockedHand(p.claimedHand, lObj, rObj)
+        : (p.claimedHand === 'left' ? lObj : (p.claimedHand === 'right' ? rObj : null));
 
       if (activeHand) {
-        p.smoothHandY = p.smoothHandY + (activeHand.y - p.smoothHandY) * 0.40;
+        p.smoothHandY = activeHand.y;
       }
 
       // Collect menu hands (EMA smoothed in viewport space)
@@ -1221,7 +1191,7 @@ body.tv-webcam-mode .controls-bar { display: none; }
       // Drive paddle according to shared controlMode
       p.prevY = p.y;
       if (state.controlMode === 'squat') {
-        const targetY = mapSquatYToCourt(p.smoothShoulderY, p.baselineY);
+        const targetY = mapSquatYToPaddle(p.smoothShoulderY, p.baselineY);
         p.y = targetY;
         const deepSquat = (p.smoothShoulderY - p.baselineY) > 0.11;
         if (!p.inSquat && deepSquat && state.phase === 'PLAYING') {
@@ -1231,7 +1201,7 @@ body.tv-webcam-mode .controls-bar { display: none; }
         }
         p.inSquat = deepSquat;
       } else {
-        p.y = mapHandYToCourt(p.smoothHandY);
+        p.y = mapHandYToPaddle(p.smoothHandY);
       }
       p.vy = (p.y - p.prevY) / Math.max(0.008, dt);
     }
@@ -1417,6 +1387,8 @@ body.tv-webcam-mode .controls-bar { display: none; }
     state.p2.score = 0;
     state.p1.matchSquats = 0;
     state.p2.matchSquats = 0;
+    state.p1.claimedHand = null;
+    state.p2.claimedHand = null;
     state.rally = 0;
     state.particles = [];
     state.serveDir = Math.random() < 0.5 ? 1 : -1;
@@ -1504,6 +1476,7 @@ body.tv-webcam-mode .controls-bar { display: none; }
       const curSec = Math.ceil(state.readyTimer);
       if (curSec !== prevSec && curSec > 0) audio.tick(3 - curSec);
       if (state.readyTimer <= 0) {
+        // claimedHand is now locked for the match (if null, first visible hand locks it)
         state.phase = 'PLAYING';
         audio.confirm();
       }
@@ -1616,6 +1589,78 @@ body.tv-webcam-mode .controls-bar { display: none; }
     ctx.restore();
   }
 
+  function drawActiveHandGuide(p, isLeft, w, h, s) {
+    if (!state.webcamActive || state.controlMode !== 'hand' || !p.skeleton) return;
+    const halfOffsetX = isLeft ? w * 0.06 : w * 0.54;
+    const boxW = w * 0.40;
+    const boxH = h * 0.84;
+    const topY = h * 0.08;
+    const paddleEdgeX = isLeft ? (p.x * w + 0.009 * w) : (p.x * w - 0.009 * w);
+    const paddleCenterY = p.y * h;
+
+    const lObj = p.lHand.visible ? p.lHand : null;
+    const rObj = p.rHand.visible ? p.rHand : null;
+    const activeHand = getLockedHand(p.claimedHand, lObj, rObj);
+    const inactiveHand = p.claimedHand === 'left' ? rObj : (p.claimedHand === 'right' ? lObj : null);
+
+    // During READY, show non-winning off-hand faintly so players can see both hands while choosing
+    if (state.phase === 'READY' && inactiveHand) {
+      const ix = halfOffsetX + (1 - inactiveHand.x) * boxW;
+      const iy = topY + inactiveHand.y * boxH;
+      ctx.save();
+      ctx.setLineDash([4 * s, 4 * s]);
+      ctx.strokeStyle = 'rgba(199, 208, 220, 0.25)';
+      ctx.lineWidth = 2 * s;
+      ctx.beginPath();
+      ctx.arc(ix, iy, 13 * s, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (!activeHand) return;
+
+    const hx = halfOffsetX + (1 - activeHand.x) * boxW;
+    const hy = topY + activeHand.y * boxH;
+    const sideLabel = p.claimedHand === 'left' ? 'L' : 'R';
+
+    ctx.save();
+    // Dashed horizontal guide line connecting active hand directly to paddle center
+    ctx.setLineDash([7 * s, 6 * s]);
+    ctx.strokeStyle = isLeft ? 'rgba(56, 242, 139, 0.55)' : 'rgba(77, 226, 255, 0.55)';
+    ctx.lineWidth = 2.2 * s;
+    ctx.beginPath();
+    ctx.moveTo(hx, hy);
+    ctx.lineTo(paddleEdgeX, paddleCenterY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Anchor dot on paddle edge
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(paddleEdgeX, paddleCenterY, 4 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Glowing ring around active/claimed hand
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 14 * s;
+    ctx.fillStyle = isLeft ? 'rgba(56, 242, 139, 0.22)' : 'rgba(77, 226, 255, 0.22)';
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 3 * s;
+    ctx.beginPath();
+    ctx.arc(hx, hy, 16 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Crisp L / R label inside ring
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `700 ${Math.round(13 * s)}px "JetBrains Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(sideLabel, hx, hy);
+    ctx.restore();
+  }
+
   function renderStage() {
     ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
     const w = cssW, h = cssH, s = drawScale;
@@ -1647,6 +1692,10 @@ body.tv-webcam-mode .controls-bar { display: none; }
     // Subtle live silhouettes in each court half
     drawSilhouette(state.p1, true, w, h, s);
     if (!state.vsAI) drawSilhouette(state.p2, false, w, h, s);
+
+    // Active-hand ring + dashed paddle guide line (Hand-Height mode + webcam)
+    drawActiveHandGuide(state.p1, true, w, h, s);
+    if (!state.vsAI) drawActiveHandGuide(state.p2, false, w, h, s);
 
     // Watermark scores on court
     ctx.save();
@@ -1731,10 +1780,25 @@ body.tv-webcam-mode .controls-bar { display: none; }
       ctx.textAlign = 'center';
       ctx.fillStyle = '#38F28B';
       ctx.font = `800 ${Math.round(28 * s)}px "Syne", sans-serif`;
-      ctx.fillText(state.controlMode === 'squat' ? 'SQUAT PONG - GET READY' : 'HAND-HEIGHT PONG - GET READY', w * 0.5, h * 0.36);
+      const readyTitle = (state.controlMode === 'hand' && state.webcamActive)
+        ? 'RAISE ONE HAND TO CLAIM PADDLE'
+        : (state.controlMode === 'squat' ? 'SQUAT PONG - GET READY' : 'HAND-HEIGHT PONG - GET READY');
+      ctx.fillText(readyTitle, w * 0.5, h * 0.34);
       ctx.font = `800 ${Math.round(92 * s)}px "Syne", sans-serif`;
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(String(Math.max(1, Math.ceil(state.readyTimer))), w * 0.5, h * 0.56);
+      ctx.fillText(String(Math.max(1, Math.ceil(state.readyTimer))), w * 0.5, h * 0.54);
+
+      if (state.controlMode === 'hand' && state.webcamActive) {
+        ctx.font = `600 ${Math.round(16 * s)}px "JetBrains Mono", monospace`;
+        const p1Badge = state.p1.claimedHand ? `P1: ${state.p1.claimedHand.toUpperCase()} HAND` : 'P1: RAISE HAND';
+        ctx.fillStyle = '#38F28B';
+        ctx.fillText(p1Badge, w * 0.27, h * 0.72);
+        if (!state.vsAI) {
+          const p2Badge = state.p2.claimedHand ? `P2: ${state.p2.claimedHand.toUpperCase()} HAND` : 'P2: RAISE HAND';
+          ctx.fillStyle = '#4DE2FF';
+          ctx.fillText(p2Badge, w * 0.73, h * 0.72);
+        }
+      }
       ctx.restore();
     }
 
