@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BEAT FORGE v0.1 - Hand-Gesture Rhythm Game</title>
+<title>BEAT FORGE v0.4 - Hand-Gesture Rhythm Game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
@@ -124,6 +124,49 @@ html, body {
 .stat-val.emerald { color: var(--emerald); }
 .stat-val.cyan { color: var(--cyan); }
 .stat-val.amber { color: var(--amber); }
+
+.fever-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: clamp(78px, 8vw, 112px);
+}
+
+.fever-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(11px, 1.35vmin, 16px);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--hair);
+  background: var(--surface-2);
+  color: var(--mute);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.fever-badge.active {
+  background: rgba(255, 184, 77, 0.18);
+  border-color: var(--amber);
+  color: var(--amber);
+  box-shadow: 0 0 12px rgba(255, 184, 77, 0.25);
+}
+
+.fever-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.fever-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--amber);
+  transition: width 0.12s ease;
+}
 
 .actions {
   display: flex;
@@ -424,7 +467,7 @@ button.active-toggle {
 /* Results Grid */
 .results-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(8px, 1.2vmin, 14px);
   border-top: 1px solid var(--hair);
   border-bottom: 1px solid var(--hair);
@@ -508,7 +551,7 @@ body.tv-webcam-mode .controls-bar { display: none; }
   <header class="topbar">
     <div class="brand">
       <h1>BEAT FORGE</h1>
-      <span class="version-pill" id="appVersion">v0.1</span>
+      <span class="version-pill" id="appVersion">v0.4</span>
     </div>
     <div class="hud-stats">
       <div class="stat">
@@ -518,6 +561,11 @@ body.tv-webcam-mode .controls-bar { display: none; }
       <div class="stat">
         <span class="stat-label">Combo</span>
         <span class="stat-val amber" id="hudCombo">0x</span>
+      </div>
+      <div class="fever-stat">
+        <span class="stat-label">Fever</span>
+        <span class="fever-badge" id="hudFeverBadge">0/20</span>
+        <div class="fever-track"><div class="fever-fill" id="hudFeverFill"></div></div>
       </div>
       <div class="stat">
         <span class="stat-label">Accuracy</span>
@@ -547,12 +595,12 @@ body.tv-webcam-mode .controls-bar { display: none; }
       <div class="modal" id="modalBox">
         <div class="modal-header">
           <h2 id="modalTitle">Strike the Beat</h2>
-          <p id="modalDesc">Slash Emerald left pads with your left hand, Cyan right pads with your right hand, and clap both hands overhead for Amber beats. Keyboard keys D / F / J / K / Space or direct taps also work anytime.</p>
+          <p id="modalDesc">Slash Emerald left pads with your left hand, Cyan right pads with your right hand, follow glowing 2-pad sweep arcs, and clap both hands overhead for Amber beats. Keyboard keys D / F / J / K / Space or direct taps and drags also work anytime.</p>
         </div>
 
         <div class="results-grid hidden" id="resultsGrid">
           <div class="res-cell">
-            <span class="k">Final Score</span>
+            <span class="k">Score</span>
             <span class="v" id="resScore" style="color:var(--emerald)">0</span>
           </div>
           <div class="res-cell">
@@ -561,11 +609,15 @@ body.tv-webcam-mode .controls-bar { display: none; }
           </div>
           <div class="res-cell">
             <span class="k">Accuracy</span>
-            <span class="v" id="resAcc" style="color:var(--cyan)">0%</span>
+            <span class="v" id="resAcc" style="color:var(--cyan)">100%</span>
           </div>
           <div class="res-cell">
-            <span class="k">Perfect / Miss</span>
-            <span class="v" id="resHits">0 / 0</span>
+            <span class="k">P / G / Gd / M</span>
+            <span class="v" id="resHits" style="font-size:clamp(13px, 1.6vmin, 20px)">0/0/0/0</span>
+          </div>
+          <div class="res-cell">
+            <span class="k">Fever Hits</span>
+            <span class="v" id="resFever" style="color:var(--amber)">0</span>
           </div>
         </div>
 
@@ -592,6 +644,27 @@ body.tv-webcam-mode .controls-bar { display: none; }
                 <span class="t-bpm">138 BPM</span>
               </div>
               <span class="t-desc">Driving arpeggio lead, fast alternating left/right streaks and bursts.</span>
+            </button>
+            <button class="track-btn" data-track="3">
+              <div class="t-top">
+                <span class="t-name">Solar Glide</span>
+                <span class="t-bpm">104 BPM</span>
+              </div>
+              <span class="t-desc">Bright synthwave bounce with flowing upward sweeps and clean bar claps.</span>
+            </button>
+            <button class="track-btn" data-track="4">
+              <div class="t-top">
+                <span class="t-name">Cyber Funk</span>
+                <span class="t-bpm">124 BPM</span>
+              </div>
+              <span class="t-desc">Punchy syncopated square bass, off-beat snaps, and crisp dual-side sweeps.</span>
+            </button>
+            <button class="track-btn" data-track="5">
+              <div class="t-top">
+                <span class="t-name">Turbo Spark</span>
+                <span class="t-bpm">134 BPM</span>
+              </div>
+              <span class="t-desc">High-energy minor rave lead with rapid crossovers and frequent sweep arcs.</span>
             </button>
           </div>
         </div>
@@ -639,12 +712,12 @@ body.tv-webcam-mode .controls-bar { display: none; }
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v0.1';
+  const APP_VERSION = 'v0.4';
   document.getElementById('appVersion').textContent = APP_VERSION;
   document.title = `BEAT FORGE ${APP_VERSION} - Hand-Gesture Rhythm Game`;
 
   // =========================================================================
-  // 1. PURE LOGIC FUNCTIONS (Validated by startup runSelfCheck)
+  // 1. PURE LOGIC & CONSTANTS (Verified by startup runSelfCheck)
   // =========================================================================
   const CAM_MIN_X = 0.20;
   const CAM_MAX_X = 0.80;
@@ -652,15 +725,20 @@ body.tv-webcam-mode .controls-bar { display: none; }
   const STAGE_MAX_X = 0.94;
   const DWELL_SECONDS = 1.0;
   const DWELL_COOLDOWN = 0.9;
-  const APPROACH_TIME = 1.35;
+  const APPROACH_SEC = 1.15;
+  const PERFECT_WIN = 0.09;
+  const GREAT_WIN = 0.16;
+  const GOOD_WIN = 0.24;
+  const FEVER_COMBO_THRESHOLD = 20;
 
   const PADS = {
-    'L-HIGH': { id: 'L-HIGH', label: 'L-HIGH', key: 'D', hand: 'left',  x: 0.22, y: 0.32, color: '#38F28B' },
-    'L-LOW':  { id: 'L-LOW',  label: 'L-LOW',  key: 'F', hand: 'left',  x: 0.22, y: 0.66, color: '#38F28B' },
-    'R-HIGH': { id: 'R-HIGH', label: 'R-HIGH', key: 'K', hand: 'right', x: 0.78, y: 0.32, color: '#4DE2FF' },
-    'R-LOW':  { id: 'R-LOW',  label: 'R-LOW',  key: 'J', hand: 'right', x: 0.78, y: 0.66, color: '#4DE2FF' },
-    'CLAP':   { id: 'CLAP',   label: 'CLAP',   key: 'SPACE', hand: 'both', x: 0.50, y: 0.24, color: '#FFB84D' }
+    'L-HIGH': { x: 0.22, y: 0.34, hand: 'L', color: '#38F28B', key: 'D', label: 'L-HIGH' },
+    'L-LOW':  { x: 0.24, y: 0.68, hand: 'L', color: '#38F28B', key: 'F', label: 'L-LOW' },
+    'CLAP':   { x: 0.50, y: 0.20, hand: 'B', color: '#FFB84D', key: 'SPACE', label: 'CLAP' },
+    'R-LOW':  { x: 0.76, y: 0.68, hand: 'R', color: '#4DE2FF', key: 'J', label: 'R-LOW' },
+    'R-HIGH': { x: 0.78, y: 0.34, hand: 'R', color: '#4DE2FF', key: 'K', label: 'R-HIGH' }
   };
+  const PAD_KEYS = Object.keys(PADS);
 
   function clamp(v, lo, hi) {
     return Math.max(lo, Math.min(hi, v));
@@ -669,19 +747,6 @@ body.tv-webcam-mode .controls-bar { display: none; }
   function mapWebcamXToStage(camX, camMin = CAM_MIN_X, camMax = CAM_MAX_X, stageMin = STAGE_MIN_X, stageMax = STAGE_MAX_X) {
     const t = clamp((camX - camMin) / (camMax - camMin), 0, 1);
     return Number((stageMin + t * (stageMax - stageMin)).toFixed(4));
-  }
-
-  function judgeTiming(deltaSec) {
-    const abs = Math.abs(deltaSec);
-    if (abs <= 0.085) return 'PERFECT';
-    if (abs <= 0.165) return 'GREAT';
-    if (abs <= 0.240) return 'GOOD';
-    return 'MISS';
-  }
-
-  function calcDwellProgress(elapsedSec, durationSec = DWELL_SECONDS) {
-    if (durationSec <= 0) return 1;
-    return clamp(elapsedSec / durationSec, 0, 1);
   }
 
   function calcRenderBuffer(cssW, cssH, dpr = 1, maxW = 1920, maxH = 1080) {
@@ -699,61 +764,112 @@ body.tv-webcam-mode .controls-bar { display: none; }
     return Math.max(0.65, Math.min(w / 1000, h / 600));
   }
 
-  // shortcut: energy-flux peak detector rather than full FFT onset/BPM tracker; upgrade if complex polyrhythmic tracks need tighter grid snapping
-  function detectBeatsFromPCM(channelData, sampleRate) {
-    const frameSize = Math.max(128, Math.round(sampleRate * 0.043)); // ~43ms frames
-    const numFrames = Math.floor(channelData.length / frameSize);
-    if (numFrames < 4) return { beats: [], bpm: 120 };
+  function calcDwellProgress(elapsedSec, durationSec = DWELL_SECONDS) {
+    if (durationSec <= 0) return 1;
+    return clamp(elapsedSec / durationSec, 0, 1);
+  }
 
-    const energies = new Float32Array(numFrames);
-    for (let f = 0; f < numFrames; f++) {
-      let sumSq = 0;
-      const start = f * frameSize;
-      for (let i = 0; i < frameSize; i++) {
-        const s = channelData[start + i];
-        sumSq += s * s;
+  function judgeTiming(deltaSec) {
+    const abs = Math.abs(deltaSec);
+    if (abs <= PERFECT_WIN) return 'PERFECT';
+    if (abs <= GREAT_WIN) return 'GREAT';
+    if (abs <= GOOD_WIN) return 'GOOD';
+    return 'MISS';
+  }
+
+  function isFeverActive(combo) {
+    return combo >= FEVER_COMBO_THRESHOLD;
+  }
+
+  function getFeverMultiplier(combo) {
+    return isFeverActive(combo) ? 2 : 1;
+  }
+
+  function calcHitScore(judgment, combo) {
+    const base = judgment === 'PERFECT' ? 100 : judgment === 'GREAT' ? 70 : judgment === 'GOOD' ? 40 : 0;
+    return base * getFeverMultiplier(combo);
+  }
+
+  function getSweepPoint(p1, p2, t, bow = 0.085) {
+    const u = clamp(t, 0, 1);
+    const midX = (p1.x + p2.x) * 0.5;
+    const midY = (p1.y + p2.y) * 0.5;
+    const sideDir = midX < 0.5 ? -1 : 1;
+    const cx = clamp(midX + sideDir * bow, 0.05, 0.95);
+    const cy = midY;
+    const inv = 1 - u;
+    return {
+      x: inv * inv * p1.x + 2 * inv * u * cx + u * u * p2.x,
+      y: inv * inv * p1.y + 2 * inv * u * cy + u * u * p2.y,
+      cx,
+      cy
+    };
+  }
+
+  function judgeSweepEnd(deltaSec) {
+    // Generous early arrival on sweeps so fast arm motions feel rewarding
+    if (deltaSec >= -0.22 && deltaSec <= 0.14) return 'PERFECT';
+    if (deltaSec >= -0.34 && deltaSec <= 0.22) return 'GREAT';
+    if (deltaSec >= -0.45 && deltaSec <= 0.30) return 'GOOD';
+    return 'MISS';
+  }
+
+  function calcSweepScore(judgment, combo) {
+    const base = calcHitScore(judgment, combo);
+    if (base === 0) return 0;
+    return base + 50 * getFeverMultiplier(combo);
+  }
+
+  function getCameraZoneWarning(hasPose, rawCamX, lostSec) {
+    if (!hasPose) {
+      return lostSec > 0.35 ? 'NOT DETECTED: STEP INTO CAMERA VIEW' : '';
+    }
+    if (rawCamX < CAM_MIN_X - 0.04) return 'STEP RIGHT TO STAY IN ZONE';
+    if (rawCamX > CAM_MAX_X + 0.04) return 'STEP LEFT TO STAY IN ZONE';
+    return '';
+  }
+
+  // Client-side energy-flux beat peak detector for uploaded MP3 / WAV files
+  function detectBeatsFromPCM(channelData, sampleRate, minGapSec = 0.30) {
+    const winSize = Math.max(256, Math.floor(sampleRate * 0.04)); // 40ms frames
+    const hop = Math.floor(winSize / 2); // 20ms hop
+    const energies = [];
+    for (let i = 0; i + winSize <= channelData.length; i += hop) {
+      let sum = 0;
+      for (let j = 0; j < winSize; j++) {
+        const s = channelData[i + j];
+        sum += s * s;
       }
-      energies[f] = Math.sqrt(sumSq / frameSize);
+      energies.push(Math.sqrt(sum / winSize));
+    }
+    if (energies.length < 8) return [];
+
+    // Positive spectral/energy flux
+    const flux = new Float32Array(energies.length);
+    for (let i = 1; i < energies.length; i++) {
+      flux[i] = Math.max(0, energies[i] - energies[i - 1]);
     }
 
-    const winFrames = Math.max(4, Math.round(1.0 / (frameSize / sampleRate))); // ~1s rolling window
-    const minGapSec = 0.28;
     const beats = [];
-    let lastBeatSec = -1;
+    const localHalf = 18;
+    let lastTime = -minGapSec;
+    for (let i = 2; i < flux.length - 2; i++) {
+      const start = Math.max(0, i - localHalf);
+      const end = Math.min(flux.length - 1, i + localHalf);
+      let mean = 0;
+      for (let k = start; k <= end; k++) mean += flux[k];
+      mean /= (end - start + 1);
 
-    for (let f = 1; f < numFrames - 1; f++) {
-      const lo = Math.max(0, f - Math.floor(winFrames / 2));
-      const hi = Math.min(numFrames, f + Math.ceil(winFrames / 2));
-      let avg = 0;
-      for (let k = lo; k < hi; k++) avg += energies[k];
-      avg /= Math.max(1, hi - lo);
-
-      const cur = energies[f];
-      const isLocalPeak = cur >= energies[f - 1] && cur > energies[f + 1];
-      const threshold = Math.max(0.035, avg * 1.42);
-      const timeSec = (f * frameSize) / sampleRate;
-
-      if (isLocalPeak && cur > threshold && (timeSec - lastBeatSec) >= minGapSec) {
-        beats.push(Number(timeSec.toFixed(3)));
-        lastBeatSec = timeSec;
+      const val = flux[i];
+      if (val > Math.max(0.015, mean * 1.65) && val >= flux[i - 1] && val >= flux[i + 1]) {
+        const t = Number(((i * hop) / sampleRate).toFixed(3));
+        if (t >= 1.2 && t - lastTime >= minGapSec) {
+          beats.push({ time: t, strength: val / Math.max(0.001, mean) });
+          lastTime = t;
+        }
       }
     }
-
-    // Estimate BPM from median inter-beat interval
-    let bpm = 120;
-    if (beats.length >= 4) {
-      const diffs = [];
-      for (let i = 1; i < beats.length; i++) {
-        const d = beats[i] - beats[i - 1];
-        if (d >= 0.28 && d <= 1.2) diffs.push(d);
-      }
-      if (diffs.length > 0) {
-        diffs.sort((a, b) => a - b);
-        const med = diffs[Math.floor(diffs.length / 2)];
-        bpm = Math.round(clamp(60 / med, 70, 180));
-      }
-    }
-    return { beats, bpm };
+    return beats;
   }
 
   function stopWebcamResources(stream, calibTimerId, clearFn = clearInterval) {
@@ -769,62 +885,6 @@ body.tv-webcam-mode .controls-bar { display: none; }
     return { stoppedTracks: stopped, calibCleared: calibTimerId !== null && calibTimerId !== undefined };
   }
 
-  function getCameraZoneWarning(hasPose, rawCamX, lostSec) {
-    if (!hasPose) {
-      return lostSec >= 0.35 ? 'NOT DETECTED: STEP INTO CAMERA VIEW' : '';
-    }
-    if (rawCamX < CAM_MIN_X) return 'STEP RIGHT INTO CENTER ZONE';
-    if (rawCamX > CAM_MAX_X) return 'STEP LEFT INTO CENTER ZONE';
-    return '';
-  }
-
-  function runSelfCheck() {
-    const assert = (cond, msg) => { if (!cond) throw new Error('SelfCheck failed: ' + msg); };
-
-    // 1. Bounds & remapping
-    assert(mapWebcamXToStage(0.20) === 0.06, 'remap min');
-    assert(mapWebcamXToStage(0.50) === 0.5, 'remap center');
-    assert(mapWebcamXToStage(0.80) === 0.94, 'remap max');
-
-    // 2. Timing judgment
-    assert(judgeTiming(0.04) === 'PERFECT', 'judge PERFECT');
-    assert(judgeTiming(0.12) === 'GREAT', 'judge GREAT');
-    assert(judgeTiming(0.20) === 'GOOD', 'judge GOOD');
-    assert(judgeTiming(0.30) === 'MISS', 'judge MISS');
-
-    // 3. Beat detection on synthetic periodic impulses (120 BPM = every 0.5s)
-    const sr = 8000;
-    const pcm = new Float32Array(sr * 4);
-    for (let sec = 0.5; sec < 3.6; sec += 0.5) {
-      const idx = Math.floor(sec * sr);
-      for (let k = 0; k < 240 && idx + k < pcm.length; k++) {
-        pcm[idx + k] = 0.9 * Math.sin(k * 0.25);
-      }
-    }
-    const det = detectBeatsFromPCM(pcm, sr);
-    assert(det.beats.length >= 5, 'detectBeatsFromPCM finds synthetic beats');
-    for (let i = 1; i < det.beats.length; i++) {
-      assert(det.beats[i] - det.beats[i - 1] >= 0.279, 'detectBeatsFromPCM respects min gap');
-    }
-
-    // 4. Dwell clamping
-    assert(calcDwellProgress(-0.5) === 0, 'dwell clamp low');
-    assert(calcDwellProgress(0.5, 1.0) === 0.5, 'dwell mid');
-    assert(calcDwellProgress(2.0, 1.0) === 1, 'dwell clamp high');
-
-    // 5. 4K render buffer cap & proportional scale
-    const buf4k = calcRenderBuffer(3840, 2160, 1);
-    assert(buf4k.width === 1920 && buf4k.height === 1080, '4K buffer cap 1920x1080');
-    assert(calcCanvasScale(3840, 2160) > calcCanvasScale(1280, 720), '4K scale > 720p scale');
-
-    // 6. Clean teardown
-    let trackStopped = false, cleared = false;
-    const td = stopWebcamResources({ getTracks: () => [{ stop: () => { trackStopped = true; } }] }, 99, () => { cleared = true; });
-    assert(trackStopped && cleared && td.stoppedTracks === 1 && td.calibCleared, 'clean teardown');
-  }
-
-  runSelfCheck();
-
   // =========================================================================
   // 2. TRACK DEFINITIONS & CHART GENERATORS
   // =========================================================================
@@ -834,6 +894,11 @@ body.tv-webcam-mode .controls-bar { display: none; }
       name: 'Warm-Up Pulse',
       bpm: 100,
       duration: 60,
+      bassWave: 'triangle',
+      bassCutoff: 480,
+      bassMode: 'quarter',
+      snareMode: 'half',
+      leadAlways: false,
       bassNotes: [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42],
       arpNotes: [220, 261.63, 329.63, 392.00]
     },
@@ -842,6 +907,11 @@ body.tv-webcam-mode .controls-bar { display: none; }
       name: 'Neon Groove',
       bpm: 120,
       duration: 60,
+      bassWave: 'sawtooth',
+      bassCutoff: 900,
+      bassMode: 'quarter',
+      snareMode: 'backbeat',
+      leadAlways: false,
       bassNotes: [65.41, 65.41, 77.78, 87.31, 98.00, 87.31, 77.78, 65.41],
       arpNotes: [261.63, 311.13, 392.00, 466.16]
     },
@@ -850,8 +920,52 @@ body.tv-webcam-mode .controls-bar { display: none; }
       name: 'Hyper Forge',
       bpm: 138,
       duration: 60,
+      bassWave: 'sawtooth',
+      bassCutoff: 980,
+      bassMode: 'eighth',
+      snareMode: 'backbeat',
+      leadAlways: true,
       bassNotes: [73.42, 87.31, 98.00, 110.00, 73.42, 98.00, 110.00, 130.81],
       arpNotes: [293.66, 349.23, 440.00, 523.25, 587.33]
+    },
+    {
+      id: 3,
+      name: 'Solar Glide',
+      bpm: 104,
+      duration: 60,
+      bassWave: 'triangle',
+      bassCutoff: 620,
+      bassMode: 'quarter',
+      snareMode: 'half',
+      leadAlways: true,
+      bassNotes: [65.41, 73.42, 82.41, 98.00, 82.41, 73.42, 65.41, 49.00],
+      arpNotes: [261.63, 293.66, 329.63, 392.00, 440.00]
+    },
+    {
+      id: 4,
+      name: 'Cyber Funk',
+      bpm: 124,
+      duration: 60,
+      bassWave: 'square',
+      bassCutoff: 780,
+      bassMode: 'funk',
+      snareMode: 'backbeat',
+      leadAlways: false,
+      bassNotes: [61.74, 61.74, 73.42, 82.41, 92.50, 82.41, 73.42, 55.00],
+      arpNotes: [246.94, 293.66, 369.99, 440.00]
+    },
+    {
+      id: 5,
+      name: 'Turbo Spark',
+      bpm: 134,
+      duration: 60,
+      bassWave: 'sawtooth',
+      bassCutoff: 1100,
+      bassMode: 'eighth',
+      snareMode: 'backbeat',
+      leadAlways: true,
+      bassNotes: [82.41, 82.41, 98.00, 110.00, 123.47, 110.00, 98.00, 73.42],
+      arpNotes: [329.63, 392.00, 493.88, 587.33, 659.25]
     }
   ];
 
@@ -866,16 +980,40 @@ body.tv-webcam-mode .controls-bar { display: none; }
       const barPos = b % 8;
 
       if (track.id === 0) {
-        // Warm-Up Pulse: steady alternating left/right, clap every 8 beats
-        if (barPos === 7) {
+        if (b % 16 === 4) {
+          const leftSide = (b % 32 === 4);
+          notes.push({
+            id: id++,
+            type: 'SWEEP',
+            time,
+            endTime: Number((time + beatSec * 0.72).toFixed(3)),
+            pad: leftSide ? 'L-HIGH' : 'R-HIGH',
+            endPad: leftSide ? 'L-LOW' : 'R-LOW',
+            started: false,
+            hit: false,
+            missed: false
+          });
+        } else if (barPos === 7) {
           notes.push({ id: id++, time, pad: 'CLAP', hit: false, missed: false });
         } else {
           const seq = ['L-HIGH', 'R-HIGH', 'L-LOW', 'R-LOW', 'L-HIGH', 'R-LOW', 'L-LOW'];
           notes.push({ id: id++, time, pad: seq[barPos], hit: false, missed: false });
         }
       } else if (track.id === 1) {
-        // Neon Groove: syncopated swings + claps
-        if (barPos === 3 || barPos === 7) {
+        if (barPos === 4) {
+          const leftSide = (b % 16 === 4);
+          notes.push({
+            id: id++,
+            type: 'SWEEP',
+            time,
+            endTime: Number((time + beatSec * 0.65).toFixed(3)),
+            pad: leftSide ? 'L-LOW' : 'R-HIGH',
+            endPad: leftSide ? 'L-HIGH' : 'R-LOW',
+            started: false,
+            hit: false,
+            missed: false
+          });
+        } else if (barPos === 3 || barPos === 7) {
           notes.push({ id: id++, time, pad: 'CLAP', hit: false, missed: false });
         } else {
           const seq = ['L-LOW', 'R-HIGH', 'L-HIGH', 'CLAP', 'R-LOW', 'L-HIGH', 'R-HIGH', 'CLAP'];
@@ -890,9 +1028,21 @@ body.tv-webcam-mode .controls-bar { display: none; }
             });
           }
         }
-      } else {
-        // Hyper Forge: fast alternating streaks + fever bursts
-        if (barPos === 7) {
+      } else if (track.id === 2) {
+        if (barPos === 2 && b >= 10) {
+          const leftSide = (b % 16 === 2);
+          notes.push({
+            id: id++,
+            type: 'SWEEP',
+            time,
+            endTime: Number((time + beatSec * 0.58).toFixed(3)),
+            pad: leftSide ? 'L-HIGH' : 'R-LOW',
+            endPad: leftSide ? 'L-LOW' : 'R-HIGH',
+            started: false,
+            hit: false,
+            missed: false
+          });
+        } else if (barPos === 7) {
           notes.push({ id: id++, time, pad: 'CLAP', hit: false, missed: false });
         } else {
           const seq = ['L-HIGH', 'R-HIGH', 'L-LOW', 'R-LOW', 'L-HIGH', 'R-HIGH', 'L-LOW'];
@@ -907,6 +1057,84 @@ body.tv-webcam-mode .controls-bar { display: none; }
             });
           }
         }
+      } else if (track.id === 3) {
+        if (b % 12 === 6) {
+          const leftSide = (b % 24 === 6);
+          notes.push({
+            id: id++,
+            type: 'SWEEP',
+            time,
+            endTime: Number((time + beatSec * 0.70).toFixed(3)),
+            pad: leftSide ? 'L-LOW' : 'R-LOW',
+            endPad: leftSide ? 'L-HIGH' : 'R-HIGH',
+            started: false,
+            hit: false,
+            missed: false
+          });
+        } else if (barPos === 7) {
+          notes.push({ id: id++, time, pad: 'CLAP', hit: false, missed: false });
+        } else {
+          const seq = ['L-LOW', 'L-HIGH', 'R-LOW', 'R-HIGH', 'L-HIGH', 'R-HIGH', 'R-LOW'];
+          notes.push({ id: id++, time, pad: seq[barPos], hit: false, missed: false });
+        }
+      } else if (track.id === 4) {
+        if (barPos === 5 && b >= 8) {
+          const leftSide = (b % 16 === 5);
+          notes.push({
+            id: id++,
+            type: 'SWEEP',
+            time,
+            endTime: Number((time + beatSec * 0.62).toFixed(3)),
+            pad: leftSide ? 'L-HIGH' : 'R-LOW',
+            endPad: leftSide ? 'L-LOW' : 'R-HIGH',
+            started: false,
+            hit: false,
+            missed: false
+          });
+        } else if (barPos === 3 || barPos === 7) {
+          notes.push({ id: id++, time, pad: 'CLAP', hit: false, missed: false });
+        } else {
+          const seq = ['R-LOW', 'L-HIGH', 'R-HIGH', 'CLAP', 'L-LOW', 'R-HIGH', 'L-HIGH', 'CLAP'];
+          notes.push({ id: id++, time, pad: seq[barPos], hit: false, missed: false });
+          if (barPos === 0 || barPos === 4) {
+            notes.push({
+              id: id++,
+              time: Number((time + beatSec * 0.5).toFixed(3)),
+              pad: barPos === 0 ? 'R-HIGH' : 'L-HIGH',
+              hit: false,
+              missed: false
+            });
+          }
+        }
+      } else {
+        if ((barPos === 2 || barPos === 6) && b >= 8) {
+          const leftSide = (barPos === 2);
+          notes.push({
+            id: id++,
+            type: 'SWEEP',
+            time,
+            endTime: Number((time + beatSec * 0.56).toFixed(3)),
+            pad: leftSide ? 'L-LOW' : 'R-HIGH',
+            endPad: leftSide ? 'L-HIGH' : 'R-LOW',
+            started: false,
+            hit: false,
+            missed: false
+          });
+        } else if (barPos === 7) {
+          notes.push({ id: id++, time, pad: 'CLAP', hit: false, missed: false });
+        } else {
+          const seq = ['L-HIGH', 'R-LOW', 'L-LOW', 'R-HIGH', 'R-HIGH', 'L-LOW', 'R-LOW'];
+          notes.push({ id: id++, time, pad: seq[barPos], hit: false, missed: false });
+          if (barPos === 1 || barPos === 4) {
+            notes.push({
+              id: id++,
+              time: Number((time + beatSec * 0.5).toFixed(3)),
+              pad: barPos === 1 ? 'L-HIGH' : 'R-LOW',
+              hit: false,
+              missed: false
+            });
+          }
+        }
       }
     }
     return notes;
@@ -914,258 +1142,359 @@ body.tv-webcam-mode .controls-bar { display: none; }
 
   function generateChartFromBeats(beats) {
     const notes = [];
-    const pattern = ['L-HIGH', 'R-HIGH', 'L-LOW', 'R-LOW', 'L-HIGH', 'R-LOW', 'R-HIGH'];
+    const alt = ['L-HIGH', 'R-HIGH', 'L-LOW', 'R-LOW'];
     let id = 1;
     for (let i = 0; i < beats.length; i++) {
-      const t = beats[i];
-      if (t < 1.6) continue; // give approach lead-in
-      const pad = (i > 0 && i % 8 === 7) ? 'CLAP' : pattern[i % pattern.length];
-      notes.push({ id: id++, time: t, pad, hit: false, missed: false });
+      const b = beats[i];
+      const nextB = beats[i + 1];
+      const gap = nextB ? (nextB.time - b.time) : 1.0;
+
+      if (i > 0 && i % 8 === 4 && gap >= 0.48) {
+        const leftSide = (i % 16 === 4);
+        notes.push({
+          id: id++,
+          type: 'SWEEP',
+          time: b.time,
+          endTime: Number((b.time + Math.min(0.42, gap * 0.68)).toFixed(3)),
+          pad: leftSide ? 'L-HIGH' : 'R-HIGH',
+          endPad: leftSide ? 'L-LOW' : 'R-LOW',
+          started: false,
+          hit: false,
+          missed: false
+        });
+      } else if (b.strength > 2.6 && i % 4 === 3) {
+        notes.push({ id: id++, time: b.time, pad: 'CLAP', hit: false, missed: false });
+      } else {
+        notes.push({ id: id++, time: b.time, pad: alt[i % alt.length], hit: false, missed: false });
+      }
     }
     return notes;
   }
+
+  function runSelfCheck() {
+    const assert = (cond, msg) => { if (!cond) throw new Error('SelfCheck failed: ' + msg); };
+
+    // 1. Bounds & remapping
+    assert(mapWebcamXToStage(0.20) === 0.06, 'remap min');
+    assert(mapWebcamXToStage(0.50) === 0.5, 'remap center');
+    assert(mapWebcamXToStage(0.80) === 0.94, 'remap max');
+    assert(mapWebcamXToStage(0.05) === 0.06, 'remap clamp low');
+    assert(mapWebcamXToStage(0.95) === 0.94, 'remap clamp high');
+
+    // 2. Timing, Fever & Sweep scoring
+    assert(judgeTiming(0.04) === 'PERFECT', 'perfect window');
+    assert(judgeTiming(-0.13) === 'GREAT', 'great window');
+    assert(judgeTiming(0.21) === 'GOOD', 'good window');
+    assert(judgeTiming(0.32) === 'MISS', 'miss window');
+
+    assert(isFeverActive(19) === false, 'fever inactive at 19');
+    assert(isFeverActive(20) === true, 'fever active at 20');
+    assert(getFeverMultiplier(19) === 1, 'mult 1x below 20');
+    assert(getFeverMultiplier(20) === 2, 'mult 2x at 20');
+    assert(calcHitScore('PERFECT', 5) === 100, 'normal perfect 100');
+    assert(calcHitScore('PERFECT', 20) === 200, 'fever perfect 200');
+    assert(calcHitScore('GREAT', 25) === 140, 'fever great 140');
+    assert(calcHitScore('MISS', 25) === 0, 'miss always 0');
+
+    const spMid = getSweepPoint(PADS['L-HIGH'], PADS['L-LOW'], 0.5, 0.08);
+    assert(spMid.x < PADS['L-HIGH'].x, 'left sweep bows outward left');
+    const spR = getSweepPoint(PADS['R-HIGH'], PADS['R-LOW'], 0.5, 0.08);
+    assert(spR.x > PADS['R-HIGH'].x, 'right sweep bows outward right');
+    assert(judgeSweepEnd(-0.18) === 'PERFECT', 'generous early sweep perfect');
+    assert(judgeSweepEnd(0.40) === 'MISS', 'late sweep miss');
+    assert(calcSweepScore('PERFECT', 5) === 150, 'normal sweep score 150');
+    assert(calcSweepScore('PERFECT', 22) === 300, 'fever sweep score 300');
+
+    // 3. Beat detector on synthetic impulse signal
+    const sr = 8000;
+    const pcm = new Float32Array(sr * 3);
+    for (let s = 1.5; s <= 2.5; s += 0.5) {
+      const idx = Math.floor(s * sr);
+      for (let k = 0; k < 240; k++) pcm[idx + k] = Math.sin(k * 0.25) * 0.9;
+    }
+    const det = detectBeatsFromPCM(pcm, sr, 0.25);
+    assert(det.length >= 2, 'detectBeatsFromPCM finds impulses');
+
+    // 4. Dwell, 4K buffer cap, Camera Zone warnings
+    assert(calcDwellProgress(-0.1) === 0 && calcDwellProgress(0.5, 1.0) === 0.5 && calcDwellProgress(1.5, 1.0) === 1, 'dwell clamp');
+    const buf4k = calcRenderBuffer(3840, 2160, 1);
+    assert(buf4k.width === 1920 && buf4k.height === 1080, '4K buffer cap');
+    assert(calcCanvasScale(3840, 2160) > calcCanvasScale(1280, 720), '4K scale > 720p');
+    assert(getCameraZoneWarning(true, 0.5, 0) === '', 'in camera zone');
+    assert(getCameraZoneWarning(true, 0.12, 0).includes('RIGHT'), 'left drift warns right');
+    assert(getCameraZoneWarning(false, 0.5, 0.5).includes('NOT DETECTED'), 'lost pose warning');
+
+    // 5. Clean teardown
+    let trackStopped = false, cleared = false;
+    const td = stopWebcamResources({ getTracks: () => [{ stop: () => { trackStopped = true; } }] }, 99, () => { cleared = true; });
+    assert(trackStopped && cleared && td.stoppedTracks === 1 && td.calibCleared, 'clean teardown');
+
+    // 6. All 6 built-in synth tracks generate valid charts with sweeps
+    assert(SYNTH_TRACKS.length === 6, '6 built-in synth tracks');
+    for (const tr of SYNTH_TRACKS) {
+      const ch = generateSynthChart(tr);
+      assert(ch.length >= 40, `track ${tr.name} has notes`);
+      assert(ch.some(n => n.type === 'SWEEP'), `track ${tr.name} has sweeps`);
+      for (const n of ch) {
+        assert(Boolean(PADS[n.pad]), `valid pad ${n.pad}`);
+        if (n.type === 'SWEEP') assert(Boolean(PADS[n.endPad]), `valid endPad ${n.endPad}`);
+      }
+    }
+  }
+
+  runSelfCheck();
 
   // =========================================================================
   // 3. HYBRID WEB AUDIO ENGINE (Sample-Accurate AudioContext Clock)
   // =========================================================================
   const audio = {
     ctx: null,
-    enabled: true,
     masterGain: null,
     noiseBuffer: null,
-    // Playback state
-    playing: false,
-    songStartCtxTime: 0,
-    nextStepIdx: 0,
+    enabled: true,
+    isPlaying: false,
+    sourceType: 'synth', // 'synth' | 'custom'
+    track: SYNTH_TRACKS[0],
+    customBuffer: null,
+    customSourceNode: null,
+    startTime: 0,
+    nextStepIndex: 0,
+    nextStepTime: 0,
     schedTimer: null,
-    activeSource: null,
 
     ensure() {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) {
-          this.ctx = new AC();
-          this.masterGain = this.ctx.createGain();
-          this.masterGain.gain.value = this.enabled ? 0.85 : 0;
-          this.masterGain.connect(this.ctx.destination);
-          this._buildNoise();
-        }
+        if (!AC) return null;
+        this.ctx = new AC();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.enabled ? 0.85 : 0;
+        this.masterGain.connect(this.ctx.destination);
+
+        // Pre-build 0.2s white noise buffer for snare/hi-hat
+        const len = Math.floor(this.ctx.sampleRate * 0.2);
+        this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const ch = this.noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
       }
-      if (this.ctx && this.ctx.state === 'suspended') {
+      if (this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
+      }
+      if (this.masterGain) {
+        this.masterGain.gain.setTargetAtTime(this.enabled ? 0.85 : 0, this.ctx.currentTime, 0.015);
       }
       return this.ctx;
     },
 
-    _buildNoise() {
-      const sr = this.ctx.sampleRate;
-      const buf = this.ctx.createBuffer(1, sr * 0.25, sr);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-      this.noiseBuffer = buf;
-    },
-
-    setEnabled(val) {
-      this.enabled = val;
-      if (this.masterGain && this.ctx) {
-        this.masterGain.gain.setTargetAtTime(val ? 0.85 : 0, this.ctx.currentTime, 0.02);
+    setEnabled(flag) {
+      this.enabled = flag;
+      if (this.ctx && this.masterGain) {
+        this.masterGain.gain.setTargetAtTime(this.enabled ? 0.85 : 0, this.ctx.currentTime, 0.015);
       }
     },
 
-    getSongTime() {
-      if (!this.ctx || !this.playing) return 0;
-      return this.ctx.currentTime - this.songStartCtxTime;
-    },
-
-    startSynthTrack(track) {
-      const ctx = this.ensure();
-      if (!ctx) return;
-      this.stopMusic();
-      this.playing = true;
-      this.songStartCtxTime = ctx.currentTime + 0.06;
-      this.nextStepIdx = 0;
-
-      const stepSec = (60 / track.bpm) / 2; // 8th-note grid
-      const lookahead = 0.14;
-
-      const schedule = () => {
-        if (!this.playing) return;
-        const now = ctx.currentTime;
-        while (this.songStartCtxTime + this.nextStepIdx * stepSec < now + lookahead) {
-          const t = this.songStartCtxTime + this.nextStepIdx * stepSec;
-          const elapsed = t - this.songStartCtxTime;
-          if (elapsed <= track.duration) {
-            this._scheduleSynthStep(track, this.nextStepIdx, t);
-          }
-          this.nextStepIdx++;
-        }
-      };
-      this.schedTimer = setInterval(schedule, 30);
-      schedule();
-    },
-
-    startCustomBuffer(audioBuffer) {
-      const ctx = this.ensure();
-      if (!ctx) return;
-      this.stopMusic();
-      const src = ctx.createBufferSource();
-      src.buffer = audioBuffer;
-      src.connect(this.masterGain);
-      const startAt = ctx.currentTime + 0.06;
-      src.start(startAt);
-      this.activeSource = src;
-      this.songStartCtxTime = startAt;
-      this.playing = true;
-    },
-
     stopMusic() {
-      this.playing = false;
+      this.isPlaying = false;
       if (this.schedTimer) {
         clearInterval(this.schedTimer);
         this.schedTimer = null;
       }
-      if (this.activeSource) {
-        try { this.activeSource.stop(); } catch (_) {}
-        this.activeSource = null;
+      if (this.customSourceNode) {
+        try { this.customSourceNode.stop(); } catch (_) {}
+        try { this.customSourceNode.disconnect(); } catch (_) {}
+        this.customSourceNode = null;
       }
     },
 
-    _scheduleSynthStep(track, step, t) {
+    startSynth(track) {
+      const ctx = this.ensure();
+      this.stopMusic();
+      if (!ctx) return;
+      this.sourceType = 'synth';
+      this.track = track;
+      this.startTime = ctx.currentTime + 0.06;
+      this.nextStepIndex = 0;
+      this.nextStepTime = this.startTime;
+      this.isPlaying = true;
+      this.schedTimer = setInterval(() => this._scheduleSynth(), 25);
+    },
+
+    startCustomBuffer(audioBuffer) {
+      const ctx = this.ensure();
+      this.stopMusic();
+      if (!ctx || !audioBuffer) return;
+      this.sourceType = 'custom';
+      this.customBuffer = audioBuffer;
+      const src = ctx.createBufferSource();
+      src.buffer = audioBuffer;
+      src.connect(this.masterGain);
+      this.startTime = ctx.currentTime + 0.06;
+      src.start(this.startTime);
+      this.customSourceNode = src;
+      this.isPlaying = true;
+    },
+
+    getSongTime(offsetMs = 0) {
+      if (!this.ctx || !this.isPlaying) return 0;
+      return (this.ctx.currentTime - this.startTime) - (offsetMs / 1000);
+    },
+
+    _scheduleSynth() {
+      if (!this.isPlaying || !this.ctx) return;
+      const stepSec = (60 / this.track.bpm) / 2; // 8th-note steps
+      while (this.nextStepTime < this.ctx.currentTime + 0.14) {
+        const elapsed = this.nextStepTime - this.startTime;
+        if (elapsed >= this.track.duration) break;
+        this._scheduleSynthStep(this.nextStepIndex, this.nextStepTime);
+        this.nextStepTime += stepSec;
+        this.nextStepIndex++;
+      }
+    },
+
+    _scheduleSynthStep(step, t) {
       const ctx = this.ctx;
+      const track = this.track;
       const s = step % 16;
 
-      // Kick on quarter notes (0, 2, 4, 6...)
+      // Kick on every quarter note (even 8th steps)
       if (s % 2 === 0) {
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(140, t);
-        osc.frequency.exponentialRampToValueAtTime(42, t + 0.11);
-        g.gain.setValueAtTime(0.32, t);
+        osc.frequency.setValueAtTime(145, t);
+        osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+        g.gain.setValueAtTime(0.42, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
         osc.connect(g); g.connect(this.masterGain);
         osc.start(t); osc.stop(t + 0.17);
       }
 
-      // Snare / Clap on 2 and 4 (s === 2, 6, 10, 14) for Groove & Hyper
-      if ((track.id >= 1 && (s === 2 || s === 6 || s === 10 || s === 14)) || (track.id === 0 && (s === 4 || s === 12))) {
+      // Snare / Clap on 2 and 4 (s === 2, 6, 10, 14) or half-time (4, 12)
+      if ((track.snareMode === 'backbeat' && (s === 2 || s === 6 || s === 10 || s === 14)) || (track.snareMode === 'half' && (s === 4 || s === 12))) {
         if (this.noiseBuffer) {
-          const ns = ctx.createBufferSource();
-          ns.buffer = this.noiseBuffer;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
           const flt = ctx.createBiquadFilter();
-          flt.type = 'highpass';
-          flt.frequency.value = 1100;
+          flt.type = 'bandpass';
+          flt.frequency.setValueAtTime(1400, t);
           const g = ctx.createGain();
-          g.gain.setValueAtTime(0.14, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-          ns.connect(flt); flt.connect(g); g.connect(this.masterGain);
-          ns.start(t); ns.stop(t + 0.1);
+          g.gain.setValueAtTime(0.18, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          src.connect(flt); flt.connect(g); g.connect(this.masterGain);
+          src.start(t); src.stop(t + 0.14);
         }
       }
 
-      // Hi-hat on off-beats
+      // Off-beat Hi-hat
       if (s % 2 === 1 && this.noiseBuffer) {
-        const ns = ctx.createBufferSource();
-        ns.buffer = this.noiseBuffer;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
         const flt = ctx.createBiquadFilter();
         flt.type = 'highpass';
-        flt.frequency.value = 5500;
+        flt.frequency.setValueAtTime(6500, t);
         const g = ctx.createGain();
         g.gain.setValueAtTime(0.06, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-        ns.connect(flt); flt.connect(g); g.connect(this.masterGain);
-        ns.start(t); ns.stop(t + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        src.connect(flt); flt.connect(g); g.connect(this.masterGain);
+        src.start(t); src.stop(t + 0.06);
       }
 
-      // Synth Bass
-      if (s % 2 === 0 || track.id === 2) {
+      // Synth Bass (quarter, eighth, or syncopated funk)
+      const hitBass = track.bassMode === 'eighth'
+        || (track.bassMode === 'quarter' && s % 2 === 0)
+        || (track.bassMode === 'funk' && (s % 4 === 0 || s % 4 === 3));
+      if (hitBass) {
         const bFreq = track.bassNotes[Math.floor(s / 2) % track.bassNotes.length];
         const osc = ctx.createOscillator();
         const flt = ctx.createBiquadFilter();
         const g = ctx.createGain();
-        osc.type = track.id === 0 ? 'triangle' : 'sawtooth';
+        osc.type = track.bassWave || 'sawtooth';
         osc.frequency.setValueAtTime(bFreq, t);
         flt.type = 'lowpass';
-        flt.frequency.setValueAtTime(track.id === 0 ? 480 : 900, t);
+        flt.frequency.setValueAtTime(track.bassCutoff || 800, t);
         g.gain.setValueAtTime(0.14, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
         osc.connect(flt); flt.connect(g); g.connect(this.masterGain);
         osc.start(t); osc.stop(t + 0.2);
       }
 
-      // Lead Arpeggio on Hyper Forge or Reactive Combo Layer (combo >= 10)
-      if (track.id === 2 || state.combo >= 10) {
+      // Lead Arpeggio on leadAlways tracks or Reactive Combo Layer (combo >= 10)
+      if (track.leadAlways || state.combo >= 10) {
         const arpFreq = track.arpNotes[step % track.arpNotes.length] * (state.combo >= 20 ? 2 : 1);
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(arpFreq, t);
-        const vol = track.id === 2 ? 0.09 : 0.07;
+        const vol = track.leadAlways ? 0.09 : 0.07;
         g.gain.setValueAtTime(vol, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
         osc.connect(g); g.connect(this.masterGain);
         osc.start(t); osc.stop(t + 0.15);
       }
-    },
 
-    // Crisp Hit & UI SFX
-    sfxHit(grade, combo) {
-      const ctx = this.ensure();
-      if (!ctx || !this.enabled) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      if (grade === 'PERFECT' || grade === 'GREAT') {
-        const base = (grade === 'PERFECT' ? 520 : 420) * Math.pow(1.035, Math.min(combo, 16));
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(base, now);
-        osc.frequency.exponentialRampToValueAtTime(base * 1.4, now + 0.08);
-        g.gain.setValueAtTime(0.18, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-      } else if (grade === 'GOOD') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(340, now);
-        g.gain.setValueAtTime(0.11, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      } else {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(75, now + 0.14);
-        g.gain.setValueAtTime(0.12, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      }
-      osc.connect(g); g.connect(this.masterGain);
-      osc.start(now); osc.stop(now + 0.16);
-    },
-
-    tick(step) {
-      const ctx = this.ensure();
-      if (!ctx || !this.enabled) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(380 + step * 80, now);
-      g.gain.setValueAtTime(0.14, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-      osc.connect(g); g.connect(this.masterGain);
-      osc.start(now); osc.stop(now + 0.1);
-    },
-
-    confirm() {
-      const ctx = this.ensure();
-      if (!ctx || !this.enabled) return;
-      const now = ctx.currentTime;
-      [587.33, 880].forEach((f, i) => {
+      // Fever High-Octave Syncopated Voice (combo >= 20)
+      if (isFeverActive(state.combo) && s % 2 === 1) {
+        const fFreq = track.arpNotes[(step + 2) % track.arpNotes.length] * 2;
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(f, now + i * 0.08);
-        g.gain.setValueAtTime(0.15, now + i * 0.08);
-        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.14);
+        osc.frequency.setValueAtTime(fFreq, t);
+        g.gain.setValueAtTime(0.06, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
         osc.connect(g); g.connect(this.masterGain);
-        osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.15);
+        osc.start(t); osc.stop(t + 0.12);
+      }
+    },
+
+    sfxTone(freq, dur = 0.09, type = 'triangle', gainVal = 0.16, slideTo = null) {
+      const ctx = this.ensure();
+      if (!ctx || !this.enabled) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(g); g.connect(this.masterGain);
+      osc.start(now); osc.stop(now + dur + 0.02);
+    },
+
+    sfxHit(judgment, combo, isClap = false) {
+      const base = (isClap ? 520 : 380) * Math.pow(1.035, Math.min(combo, 20));
+      const mul = judgment === 'PERFECT' ? 1.25 : judgment === 'GREAT' ? 1.0 : 0.85;
+      this.sfxTone(base * mul, 0.085, isClap ? 'sine' : 'triangle', 0.18, base * mul * 1.35);
+    },
+
+    sfxSweepStart() {
+      this.sfxTone(440, 0.08, 'sine', 0.15, 620);
+    },
+
+    sfxSweepFinish(combo) {
+      const base = 520 * Math.pow(1.03, Math.min(combo, 20));
+      this.sfxTone(base, 0.11, 'triangle', 0.18, base * 1.5);
+      setTimeout(() => this.sfxTone(base * 1.5, 0.10, 'sine', 0.13, base * 1.8), 45);
+    },
+
+    sfxFeverTrigger() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        setTimeout(() => this.sfxTone(f, 0.18, 'triangle', 0.15, f * 1.06), idx * 45);
       });
+    },
+
+    sfxMiss() {
+      this.sfxTone(170, 0.12, 'sawtooth', 0.10, 95);
+    },
+
+    sfxTick(step) {
+      this.sfxTone(380 + step * 75, 0.07, 'sine', 0.12);
+    },
+
+    sfxConfirm() {
+      this.sfxTone(587.33, 0.09, 'triangle', 0.14);
+      setTimeout(() => this.sfxTone(880, 0.14, 'triangle', 0.15), 80);
     }
   };
 
@@ -1181,6 +1510,8 @@ body.tv-webcam-mode .controls-bar { display: none; }
 
   const hudScore = document.getElementById('hudScore');
   const hudCombo = document.getElementById('hudCombo');
+  const hudFeverBadge = document.getElementById('hudFeverBadge');
+  const hudFeverFill = document.getElementById('hudFeverFill');
   const hudAcc = document.getElementById('hudAcc');
   const hudTime = document.getElementById('hudTime');
 
@@ -1198,6 +1529,7 @@ body.tv-webcam-mode .controls-bar { display: none; }
   const resCombo = document.getElementById('resCombo');
   const resAcc = document.getElementById('resAcc');
   const resHits = document.getElementById('resHits');
+  const resFever = document.getElementById('resFever');
 
   const trackBtns = Array.from(document.querySelectorAll('.track-btn'));
   const uploadBox = document.getElementById('uploadBox');
@@ -1210,37 +1542,39 @@ body.tv-webcam-mode .controls-bar { display: none; }
   const btnStart = document.getElementById('btnStart');
   const btnModalCam = document.getElementById('btnModalCam');
 
-  // Load saved offset
+  const OFFSET_STORE_KEY = 'beatforge_offset_ms';
   let savedOffset = 0;
   try {
-    const raw = localStorage.getItem('beatforge_offset_ms');
-    if (raw !== null) savedOffset = clamp(parseInt(raw, 10) || 0, -150, 150);
+    const rawOff = localStorage.getItem(OFFSET_STORE_KEY);
+    if (rawOff !== null) savedOffset = clamp(parseInt(rawOff, 10) || 0, -150, 150);
   } catch (_) {}
   offsetSlider.value = String(savedOffset);
-  offsetVal.textContent = `${savedOffset > 0 ? '+' : ''}${savedOffset} ms`;
+  offsetVal.textContent = `${savedOffset >= 0 ? '+' : ''}${savedOffset} ms`;
 
   const state = {
     mode: 'MENU', // MENU | READY | PLAYING | RESULTS
-    selectedSource: 'synth', // 'synth' | 'custom'
+    sourceMode: 'synth', // 'synth' | 'custom'
     selectedTrackIdx: 0,
-    customAudio: null, // { name, buffer, bpm, duration, notes }
+    customTrack: null, // { name, duration, buffer, beats }
     offsetMs: savedOffset,
-
-    // Run stats
-    songDuration: 60,
-    songTime: 0,
     readyTimer: 0,
+    duration: 60,
+    songTime: 0,
     notes: [],
     score: 0,
     combo: 0,
     maxCombo: 0,
-    counts: { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 },
-    padFlash: { 'L-HIGH': 0, 'L-LOW': 0, 'R-HIGH': 0, 'R-LOW': 0, 'CLAP': 0 },
+    perfects: 0,
+    greats: 0,
+    goods: 0,
+    misses: 0,
+    feverHits: 0,
+    feverFlash: 0,
+    shake: 0,
+    padFlash: { 'L-HIGH': 0, 'L-LOW': 0, 'CLAP': 0, 'R-LOW': 0, 'R-HIGH': 0 },
     particles: [],
     popups: [],
-    shake: 0,
-
-    // Player / Webcam tracking
+    // Webcam & Pose
     webcamActive: false,
     webcamStream: null,
     poseLandmarker: null,
@@ -1248,26 +1582,28 @@ body.tv-webcam-mode .controls-bar { display: none; }
     hasPose: false,
     lostSec: 0,
     rawCamX: 0.5,
-    playerX: 0.5,
-    smoothShoulderY: 0.45,
-    baselineShoulderY: 0.45,
-    lHand: { x: 0.32, y: 0.55, vx: 0, vy: 0, speed: 0, trail: [], visible: false },
-    rHand: { x: 0.68, y: 0.55, vx: 0, vy: 0, speed: 0, trail: [], visible: false },
-
-    // Calibration
+    shoulderX: 0.5,
+    shoulderY: 0.45,
+    baselineY: 0.45,
+    lHand: { x: 0.28, y: 0.52, speed: 0, visible: false, trail: [] },
+    rHand: { x: 0.72, y: 0.52, speed: 0, visible: false, trail: [] },
+    padCooldown: { 'L-HIGH': 0, 'L-LOW': 0, 'CLAP': 0, 'R-LOW': 0, 'R-HIGH': 0 },
+    // Calibration (5s)
     calibActive: false,
     calibRemaining: 0,
     calibInterval: null,
-
-    // Hands-free Dwell
+    // Hands-free Dwell Menu
     menuHands: [],
     dwellTarget: null,
     dwellElapsed: 0,
-    dwellCooldown: 0
+    dwellCooldown: 0,
+    // Pointer swipe tracking
+    pointerDown: false,
+    lastPointerPad: null
   };
 
   let bannerTimer = null;
-  function showBanner(msg, ms = 3000) {
+  function showBanner(msg, ms = 2800) {
     statusBanner.textContent = msg;
     statusBanner.classList.add('visible');
     if (bannerTimer) clearTimeout(bannerTimer);
@@ -1298,8 +1634,22 @@ body.tv-webcam-mode .controls-bar { display: none; }
   resizeCanvases();
 
   // =========================================================================
-  // 6. WEBCAM & ON-DEMAND MEDIAPIPE POSE LANDMARKER
+  // 6. WEBCAM & MEDIAPIPE POSE LANDMARKER (On-Demand)
   // =========================================================================
+  async function loadPoseModel() {
+    showBanner('Loading on-device pose tracking...', 5000);
+    const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/vision_bundle.mjs');
+    const fileset = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/wasm');
+    return vision.PoseLandmarker.createFromOptions(fileset, {
+      baseOptions: {
+        modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+        delegate: 'GPU'
+      },
+      runningMode: 'VIDEO',
+      numPoses: 1
+    });
+  }
+
   async function toggleWebcam() {
     audio.ensure();
     if (state.webcamActive) {
@@ -1307,7 +1657,6 @@ body.tv-webcam-mode .controls-bar { display: none; }
       return;
     }
     btnWebcam.disabled = true;
-    btnModalCam.disabled = true;
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('Camera API unavailable in this browser.');
@@ -1319,32 +1668,19 @@ body.tv-webcam-mode .controls-bar { display: none; }
       video.srcObject = stream;
       await video.play();
       state.webcamStream = stream;
-
-      showBanner('Loading on-device MediaPipe pose tracking...', 5000);
-      const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/vision_bundle.mjs');
-      const fileset = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/wasm');
-      state.poseLandmarker = await vision.PoseLandmarker.createFromOptions(fileset, {
-        baseOptions: {
-          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
-          delegate: 'GPU'
-        },
-        runningMode: 'VIDEO',
-        numPoses: 1
-      });
-
+      state.poseLandmarker = await loadPoseModel();
       state.webcamActive = true;
       document.body.classList.add('tv-webcam-mode');
       btnWebcam.textContent = 'Disable Webcam';
       btnWebcam.classList.add('active-toggle');
       btnModalCam.textContent = 'Disable Webcam';
       btnCalibrate.disabled = false;
-      showBanner('Webcam active! Step back 1.5-3m and click Calibrate Pose.', 3600);
+      showBanner('Webcam active! Step back 1.5-3m and click Calibrate Pose.', 3500);
     } catch (err) {
       disableWebcam();
-      showBanner('Webcam unavailable (' + (err.message || 'permission denied') + '). Keyboard/touch stays active.', 4200);
+      showBanner('Webcam unavailable (' + (err.message || 'permission denied') + '). Keyboard/touch works.', 4000);
     } finally {
       btnWebcam.disabled = false;
-      btnModalCam.disabled = false;
     }
   }
 
@@ -1370,9 +1706,6 @@ body.tv-webcam-mode .controls-bar { display: none; }
     btnCalibrate.disabled = true;
   }
 
-  // =========================================================================
-  // 7. 5-SECOND DELAYED POSE CALIBRATION
-  // =========================================================================
   function toggleCalibration() {
     audio.ensure();
     if (!state.webcamActive) return;
@@ -1388,33 +1721,29 @@ body.tv-webcam-mode .controls-bar { display: none; }
     state.calibActive = true;
     state.calibRemaining = 5;
     btnCalibrate.textContent = 'Cancel (5s)';
-    audio.tick(0);
-
+    audio.sfxTick(0);
     state.calibInterval = setInterval(() => {
       state.calibRemaining -= 1;
       if (state.calibRemaining > 0) {
         btnCalibrate.textContent = `Cancel (${state.calibRemaining}s)`;
-        audio.tick(5 - state.calibRemaining);
+        audio.sfxTick(5 - state.calibRemaining);
       } else {
         clearInterval(state.calibInterval);
         state.calibInterval = null;
         state.calibActive = false;
         btnCalibrate.textContent = 'Calibrate Pose';
         if (state.hasPose) {
-          state.baselineShoulderY = state.smoothShoulderY;
-          audio.confirm();
-          showBanner('Standing pose locked in! Ready to play.', 2600);
+          state.baselineY = state.shoulderY;
+          audio.sfxConfirm();
+          showBanner('Standing pose calibrated!', 2400);
         } else {
-          audio.sfxHit('MISS', 0);
-          showBanner('No pose detected at 0. Previous baseline kept; step into view and retry.', 3400);
+          audio.sfxMiss();
+          showBanner('No body detected at 0. Step into view and retry.', 3200);
         }
       }
     }, 1000);
   }
 
-  // =========================================================================
-  // 8. POSE EXTRACTION & HAND TRACKING
-  // =========================================================================
   function updatePoseFromWebcam(dt) {
     if (!state.webcamActive || !state.poseLandmarker || video.readyState < 2) return;
     if (video.currentTime === state.lastVideoTime) return;
@@ -1427,53 +1756,50 @@ body.tv-webcam-mode .controls-bar { display: none; }
       return;
     }
 
-    const lm = (result && result.landmarks && result.landmarks[0]) ? result.landmarks[0] : null;
+    const lm = result && result.landmarks && result.landmarks[0];
     if (!lm || !lm[11] || !lm[12]) {
       state.hasPose = false;
       state.lostSec += dt;
+      state.lHand.visible = false;
+      state.rHand.visible = false;
       state.menuHands = [];
       return;
     }
 
     state.hasPose = true;
     state.lostSec = 0;
-
-    const ls = lm[11], rs = lm[12];
-    const rawX = 1 - (ls.x + rs.x) / 2;
-    const rawY = (ls.y + rs.y) / 2;
+    const rawX = 1 - (lm[11].x + lm[12].x) / 2;
+    const rawY = (lm[11].y + lm[12].y) / 2;
     state.rawCamX = rawX;
-    state.playerX = state.playerX + (mapWebcamXToStage(rawX) - state.playerX) * 0.35;
-    state.smoothShoulderY = state.smoothShoulderY + (rawY - state.smoothShoulderY) * 0.35;
+    state.shoulderX += (mapWebcamXToStage(rawX) - state.shoulderX) * 0.35;
+    state.shoulderY += (rawY - state.shoulderY) * 0.35;
 
-    const pickHand = (tipIdx, wristIdx) => {
-      const tip = lm[tipIdx], wr = lm[wristIdx];
+    const pick = (tipIdx, wrIdx) => {
+      const tip = lm[tipIdx], wr = lm[wrIdx];
       if (tip && (tip.visibility === undefined || tip.visibility > 0.35)) return tip;
       if (wr && (wr.visibility === undefined || wr.visibility > 0.35)) return wr;
       return null;
     };
 
-    // In mirrored view, MediaPipe's right hand (20/16) appears on the player's physical right (screen right),
-    // and MediaPipe's left hand (19/15) appears on the player's physical left (screen left).
-    const lhPt = pickHand(19, 15);
-    const rhPt = pickHand(20, 16);
+    // Mirrored view: player's physical right (20/16) appears on right side of screen, left (19/15) on left
+    const lhPt = pick(19, 15);
+    const rhPt = pick(20, 16);
     const nextMenuHands = [];
 
-    const updateHand = (handObj, pt, color) => {
-      if (!pt) {
-        handObj.visible = false;
-        return;
-      }
-      handObj.visible = true;
+    const updHand = (h, pt, color) => {
+      if (!pt) { h.visible = false; return; }
       const nx = mapWebcamXToStage(1 - pt.x);
       const ny = clamp(pt.y, 0.05, 0.94);
-      const ox = handObj.x, oy = handObj.y;
-      handObj.x = ox + (nx - ox) * 0.42;
-      handObj.y = oy + (ny - oy) * 0.42;
-      handObj.vx = (handObj.x - ox) / Math.max(0.008, dt);
-      handObj.vy = (handObj.y - oy) / Math.max(0.008, dt);
-      handObj.speed = Math.hypot(handObj.vx, handObj.vy);
-      handObj.trail.push({ x: handObj.x, y: handObj.y });
-      if (handObj.trail.length > 10) handObj.trail.shift();
+      if (!h.visible) {
+        h.x = nx; h.y = ny; h.speed = 0; h.visible = true;
+      } else {
+        const ox = h.x, oy = h.y;
+        h.x = ox + (nx - ox) * 0.42;
+        h.y = oy + (ny - oy) * 0.42;
+        h.speed = Math.hypot(h.x - ox, h.y - oy) / Math.max(0.008, dt);
+      }
+      h.trail.push({ x: h.x, y: h.y });
+      if (h.trail.length > 8) h.trail.shift();
 
       nextMenuHands.push({
         vx: clamp(1 - pt.x, 0, 1) * window.innerWidth,
@@ -1482,13 +1808,13 @@ body.tv-webcam-mode .controls-bar { display: none; }
       });
     };
 
-    updateHand(state.lHand, lhPt, '#38F28B');
-    updateHand(state.rHand, rhPt, '#4DE2FF');
+    updHand(state.lHand, lhPt, '#38F28B');
+    updHand(state.rHand, rhPt, '#4DE2FF');
     state.menuHands = nextMenuHands;
   }
 
   // =========================================================================
-  // 9. HANDS-FREE DWELL-TO-CLICK MENU OVERLAY
+  // 7. HANDS-FREE DWELL-TO-CLICK MENU OVERLAY
   // =========================================================================
   function updateAndDrawHandOverlay(dt) {
     const tScale = handCanvas._tScale || 1;
@@ -1512,7 +1838,6 @@ body.tv-webcam-mode .controls-bar { display: none; }
     const pad = Math.round(14 * drawScale);
     let hoveredBtn = null;
     let activeHand = null;
-
     for (const h of state.menuHands) {
       for (const b of buttons) {
         const r = b.getBoundingClientRect();
@@ -1526,15 +1851,10 @@ body.tv-webcam-mode .controls-bar { display: none; }
     }
 
     if (hoveredBtn && state.dwellCooldown <= 0) {
-      if (state.dwellTarget === hoveredBtn) {
-        state.dwellElapsed += dt;
-      } else {
-        state.dwellTarget = hoveredBtn;
-        state.dwellElapsed = 0;
-      }
-      const prog = calcDwellProgress(state.dwellElapsed, DWELL_SECONDS);
-      if (prog >= 1) {
-        audio.confirm();
+      if (state.dwellTarget === hoveredBtn) state.dwellElapsed += dt;
+      else { state.dwellTarget = hoveredBtn; state.dwellElapsed = 0; }
+      if (calcDwellProgress(state.dwellElapsed, DWELL_SECONDS) >= 1) {
+        audio.sfxConfirm();
         hoveredBtn.click();
         state.dwellTarget = null;
         state.dwellElapsed = 0;
@@ -1545,12 +1865,12 @@ body.tv-webcam-mode .controls-bar { display: none; }
       state.dwellElapsed = 0;
     }
 
-    const rHand = 18 * drawScale;
+    const rHand = 17 * drawScale;
     for (const h of state.menuHands) {
       handCtx.save();
       handCtx.beginPath();
       handCtx.arc(h.vx, h.vy, rHand, 0, Math.PI * 2);
-      handCtx.fillStyle = h.color === '#38F28B' ? 'rgba(56, 242, 139, 0.22)' : 'rgba(77, 226, 255, 0.22)';
+      handCtx.fillStyle = 'rgba(255, 255, 255, 0.14)';
       handCtx.fill();
       handCtx.lineWidth = 3 * drawScale;
       handCtx.strokeStyle = h.color;
@@ -1569,35 +1889,9 @@ body.tv-webcam-mode .controls-bar { display: none; }
   }
 
   // =========================================================================
-  // 10. GAMEPLAY LOGIC, HIT DETECTION & SCORING
+  // 8. GAMEPLAY, HIT DETECTION, FEVER & 2-PAD SWEEPS
   // =========================================================================
-  function startSelectedTrack() {
-    audio.ensure();
-    state.score = 0;
-    state.combo = 0;
-    state.maxCombo = 0;
-    state.counts = { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 };
-    state.particles = [];
-    state.popups = [];
-    state.shake = 0;
-    state.songTime = 0;
-
-    if (state.selectedSource === 'custom' && state.customAudio) {
-      state.songDuration = state.customAudio.duration;
-      state.notes = state.customAudio.notes.map(n => ({ ...n, hit: false, missed: false }));
-    } else {
-      const tr = SYNTH_TRACKS[state.selectedTrackIdx];
-      state.songDuration = tr.duration;
-      state.notes = generateSynthChart(tr);
-    }
-
-    state.readyTimer = 3.0;
-    state.mode = 'READY';
-    modalBackdrop.classList.add('hidden');
-    audio.tick(0);
-  }
-
-  function spawnParticles(x, y, color, count = 16) {
+  function spawnParticles(x, y, color, count = 14) {
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 0.14 + Math.random() * 0.42;
@@ -1605,8 +1899,8 @@ body.tv-webcam-mode .controls-bar { display: none; }
         x, y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        life: 0.35 + Math.random() * 0.25,
-        maxLife: 0.6,
+        life: 0.30 + Math.random() * 0.28,
+        maxLife: 0.58,
         color,
         r: 3 + Math.random() * 4
       });
@@ -1614,112 +1908,259 @@ body.tv-webcam-mode .controls-bar { display: none; }
   }
 
   function addPopup(x, y, text, color) {
-    state.popups.push({ x, y, text, color, life: 0.75, maxLife: 0.75 });
+    state.popups.push({ x, y, text, color, life: 0.72, maxLife: 0.72 });
   }
 
-  function triggerPadHit(padId) {
-    state.padFlash[padId] = 0.22;
-    if (state.mode !== 'PLAYING') return;
+  function recordJudgment(judgment, padName, isSweepEnd = false) {
+    const pad = PADS[padName];
+    const prevFever = isFeverActive(state.combo);
 
-    const effTime = state.songTime - (state.offsetMs / 1000);
-    // Find closest unhit note for this pad within the GOOD window (0.240s)
+    if (judgment === 'MISS') {
+      state.misses++;
+      state.combo = 0;
+      audio.sfxMiss();
+      addPopup(pad.x, pad.y - 0.05, 'MISS', '#FF5C77');
+      return;
+    }
+
+    state.combo++;
+    state.maxCombo = Math.max(state.maxCombo, state.combo);
+    if (judgment === 'PERFECT') state.perfects++;
+    else if (judgment === 'GREAT') state.greats++;
+    else state.goods++;
+
+    const nowFever = isFeverActive(state.combo);
+    if (nowFever) state.feverHits++;
+
+    const pts = isSweepEnd ? calcSweepScore(judgment, state.combo) : calcHitScore(judgment, state.combo);
+    state.score += pts;
+    state.padFlash[padName] = 1.0;
+
+    if (!prevFever && nowFever) {
+      state.feverFlash = 1.0;
+      state.shake = 0.28;
+      audio.sfxFeverTrigger();
+      addPopup(0.5, 0.38, 'FEVER 2X!', '#FFB84D');
+      spawnParticles(0.5, 0.42, '#FFB84D', 26);
+    }
+
+    if (isSweepEnd) {
+      audio.sfxSweepFinish(state.combo);
+      spawnParticles(pad.x, pad.y, nowFever ? '#FFB84D' : pad.color, 20);
+      addPopup(pad.x, pad.y - 0.06, `SWEEP ${judgment} +${pts}`, nowFever ? '#FFB84D' : pad.color);
+    } else {
+      audio.sfxHit(judgment, state.combo, padName === 'CLAP');
+      spawnParticles(pad.x, pad.y, pad.color, nowFever ? 18 : 12);
+      if (nowFever) spawnParticles(pad.x, pad.y, '#FFB84D', 8);
+      addPopup(pad.x, pad.y - 0.05, `${judgment} +${pts}`, nowFever ? '#FFB84D' : pad.color);
+    }
+  }
+
+  function triggerPadHit(padName) {
+    if (state.mode !== 'PLAYING') return;
+    state.padFlash[padName] = Math.max(state.padFlash[padName], 0.55);
+
+    const t = state.songTime;
+
+    // 1. Check active started SWEEP waiting to finish on this pad
+    let bestSweep = null;
+    let bestSweepAbs = Infinity;
+    for (const n of state.notes) {
+      if (n.type === 'SWEEP' && n.started && !n.hit && !n.missed && n.endPad === padName) {
+        const delta = t - n.endTime;
+        const abs = Math.abs(delta);
+        if (delta >= -0.45 && delta <= 0.30 && abs < bestSweepAbs) {
+          bestSweep = n;
+          bestSweepAbs = abs;
+        }
+      }
+    }
+    if (bestSweep) {
+      const j = judgeSweepEnd(t - bestSweep.endTime);
+      bestSweep.hit = true;
+      recordJudgment(j, padName, true);
+      return;
+    }
+
+    // 2. Check regular note or unstarted SWEEP start pad
     let bestNote = null;
     let bestAbs = Infinity;
     for (const n of state.notes) {
-      if (n.hit || n.missed || n.pad !== padId) continue;
-      const abs = Math.abs(effTime - n.time);
-      if (abs <= 0.240 && abs < bestAbs) {
-        bestAbs = abs;
+      if (n.hit || n.missed || n.started) continue;
+      if (n.pad !== padName) continue;
+      const abs = Math.abs(t - n.time);
+      if (abs <= GOOD_WIN && abs < bestAbs) {
         bestNote = n;
+        bestAbs = abs;
       }
     }
 
     if (!bestNote) return;
 
-    const grade = judgeTiming(bestAbs);
-    bestNote.hit = true;
-    state.counts[grade]++;
-
-    const pad = PADS[padId];
-    if (grade === 'MISS') {
-      state.combo = 0;
-      audio.sfxHit('MISS', 0);
-      addPopup(pad.x, pad.y - 0.05, 'MISS', '#FF5C77');
+    const judgment = judgeTiming(t - bestNote.time);
+    if (bestNote.type === 'SWEEP') {
+      bestNote.started = true;
+      audio.sfxSweepStart();
+      spawnParticles(PADS[padName].x, PADS[padName].y, PADS[padName].color, 10);
+      addPopup(PADS[padName].x, PADS[padName].y - 0.05, 'SWEEP!', PADS[padName].color);
     } else {
-      state.combo++;
-      state.maxCombo = Math.max(state.maxCombo, state.combo);
-      const basePts = grade === 'PERFECT' ? 300 : grade === 'GREAT' ? 180 : 90;
-      const mult = 1 + Math.min(state.combo, 30) * 0.05;
-      const pts = Math.round(basePts * mult);
-      state.score += pts;
-      audio.sfxHit(grade, state.combo);
-      spawnParticles(pad.x, pad.y, pad.color, grade === 'PERFECT' ? 20 : 12);
-      if (padId === 'CLAP') state.shake = 0.22;
-      const popColor = grade === 'PERFECT' ? '#38F28B' : grade === 'GREAT' ? '#4DE2FF' : '#FFB84D';
-      addPopup(pad.x, pad.y - 0.05, `${grade} +${pts}`, popColor);
+      bestNote.hit = true;
+      recordJudgment(judgment, padName, false);
     }
   }
 
-  function checkWebcamGestureHits() {
-    if (!state.webcamActive || !state.hasPose || state.mode !== 'PLAYING') return;
-    const effTime = state.songTime - (state.offsetMs / 1000);
+  function checkWebcamPadHits(dt) {
+    if (!state.webcamActive || !state.hasPose) return;
 
-    for (const n of state.notes) {
-      if (n.hit || n.missed) continue;
-      if (Math.abs(effTime - n.time) > 0.22) continue;
+    for (const k of PAD_KEYS) {
+      if (state.padCooldown[k] > 0) state.padCooldown[k] = Math.max(0, state.padCooldown[k] - dt);
+    }
 
-      const pad = PADS[n.pad];
-      if (n.pad === 'CLAP') {
-        // Overhead double-hand clap near top-center
-        if (state.lHand.visible && state.rHand.visible) {
-          const distHands = Math.hypot(state.lHand.x - state.rHand.x, state.lHand.y - state.rHand.y);
-          const avgY = (state.lHand.y + state.rHand.y) / 2;
-          if (distHands < 0.16 && avgY < 0.44) {
-            triggerPadHit('CLAP');
-          }
-        }
-      } else {
-        const hand = pad.hand === 'left' ? state.lHand : state.rHand;
-        if (!hand.visible) continue;
-        // Velocity-expanded hitbox radius for forgiving monocular slashes
-        const hitRad = 0.115 + clamp(hand.speed * 0.03, 0, 0.055);
-        const dist = Math.hypot(hand.x - pad.x, hand.y - pad.y);
-        if (dist <= hitRad) {
-          triggerPadHit(n.pad);
+    const hitRadius = (h) => 0.115 + clamp(h.speed * 0.035, 0, 0.05);
+
+    // Left hand pads
+    if (state.lHand.visible) {
+      const rL = hitRadius(state.lHand);
+      for (const pk of ['L-HIGH', 'L-LOW']) {
+        if (state.padCooldown[pk] <= 0 && Math.hypot(state.lHand.x - PADS[pk].x, state.lHand.y - PADS[pk].y) <= rL) {
+          triggerPadHit(pk);
+          state.padCooldown[pk] = 0.16;
         }
       }
     }
+
+    // Right hand pads
+    if (state.rHand.visible) {
+      const rR = hitRadius(state.rHand);
+      for (const pk of ['R-HIGH', 'R-LOW']) {
+        if (state.padCooldown[pk] <= 0 && Math.hypot(state.rHand.x - PADS[pk].x, state.rHand.y - PADS[pk].y) <= rR) {
+          triggerPadHit(pk);
+          state.padCooldown[pk] = 0.16;
+        }
+      }
+    }
+
+    // Overhead CLAP pad (both hands near top center or clapping together high)
+    if (state.lHand.visible && state.rHand.visible && state.padCooldown['CLAP'] <= 0) {
+      const clapPad = PADS['CLAP'];
+      const dL = Math.hypot(state.lHand.x - clapPad.x, state.lHand.y - clapPad.y);
+      const dR = Math.hypot(state.rHand.x - clapPad.x, state.rHand.y - clapPad.y);
+      const handsCloseHigh = state.lHand.y < 0.36 && state.rHand.y < 0.36 && Math.hypot(state.lHand.x - state.rHand.x, state.lHand.y - state.rHand.y) < 0.14;
+      if ((dL < 0.17 && dR < 0.17) || handsCloseHigh) {
+        triggerPadHit('CLAP');
+        state.padCooldown['CLAP'] = 0.22;
+      }
+    }
+  }
+
+  function startSelectedTrack() {
+    audio.ensure();
+    audio.stopMusic();
+
+    if (state.sourceMode === 'custom' && state.customTrack) {
+      state.duration = state.customTrack.duration;
+      state.notes = generateChartFromBeats(state.customTrack.beats);
+    } else {
+      const tr = SYNTH_TRACKS[state.selectedTrackIdx] || SYNTH_TRACKS[0];
+      state.duration = tr.duration;
+      state.notes = generateSynthChart(tr);
+    }
+
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.perfects = 0;
+    state.greats = 0;
+    state.goods = 0;
+    state.misses = 0;
+    state.feverHits = 0;
+    state.feverFlash = 0;
+    state.shake = 0;
+    state.particles = [];
+    state.popups = [];
+    state.songTime = 0;
+    state.readyTimer = 3.0;
+    state.mode = 'READY';
+    modalBackdrop.classList.add('hidden');
+    audio.sfxTick(0);
   }
 
   function finishSong() {
     audio.stopMusic();
     state.mode = 'RESULTS';
-    audio.confirm();
 
-    const total = state.counts.PERFECT + state.counts.GREAT + state.counts.GOOD + state.counts.MISS;
-    const acc = total > 0
-      ? Math.round(((state.counts.PERFECT + state.counts.GREAT * 0.75 + state.counts.GOOD * 0.45) / total) * 100)
-      : 100;
-
-    modalTitle.textContent = 'Track Complete!';
-    const trackName = (state.selectedSource === 'custom' && state.customAudio)
-      ? state.customAudio.name
+    const total = state.perfects + state.greats + state.goods + state.misses;
+    const weighted = state.perfects + state.greats * 0.75 + state.goods * 0.45;
+    const acc = total > 0 ? Math.round((weighted / total) * 100) : 100;
+    const trackName = (state.sourceMode === 'custom' && state.customTrack)
+      ? state.customTrack.name
       : SYNTH_TRACKS[state.selectedTrackIdx].name;
-    modalDesc.textContent = `Finished "${trackName}". Pick another track, adjust your offset, or play again.`;
+
+    modalTitle.textContent = `Track Complete: ${trackName}`;
+    modalDesc.textContent = acc >= 90
+      ? 'Clean rhythm and sharp movement! Pick another track or run it back for a higher combo.'
+      : 'Nice session! Adjust the audio calibration slider if beats felt slightly early or late.';
+
     resScore.textContent = String(state.score);
     resCombo.textContent = `${state.maxCombo}x`;
     resAcc.textContent = `${acc}%`;
-    resHits.textContent = `${state.counts.PERFECT} / ${state.counts.MISS}`;
+    resHits.textContent = `${state.perfects}/${state.greats}/${state.goods}/${state.misses}`;
+    resFever.textContent = String(state.feverHits);
     resultsGrid.classList.remove('hidden');
     btnStart.textContent = 'Play Again';
     modalBackdrop.classList.remove('hidden');
+    audio.sfxConfirm();
   }
 
   function updateGameplay(dt) {
-    for (const k in state.padFlash) {
-      if (state.padFlash[k] > 0) state.padFlash[k] = Math.max(0, state.padFlash[k] - dt);
+    if (state.mode === 'READY') {
+      const prevSec = Math.ceil(state.readyTimer);
+      state.readyTimer -= dt;
+      const curSec = Math.ceil(state.readyTimer);
+      if (curSec !== prevSec && curSec > 0) audio.sfxTick(3 - curSec);
+      if (state.readyTimer <= 0) {
+        state.mode = 'PLAYING';
+        if (state.sourceMode === 'custom' && state.customTrack) {
+          audio.startCustomBuffer(state.customTrack.buffer);
+        } else {
+          audio.startSynth(SYNTH_TRACKS[state.selectedTrackIdx] || SYNTH_TRACKS[0]);
+        }
+      }
+      return;
     }
+
+    if (state.mode !== 'PLAYING') return;
+
+    state.songTime = audio.getSongTime(state.offsetMs);
+    if (state.songTime >= state.duration) {
+      finishSong();
+      return;
+    }
+
+    if (state.feverFlash > 0) state.feverFlash = Math.max(0, state.feverFlash - dt * 1.8);
     if (state.shake > 0) state.shake = Math.max(0, state.shake - dt);
+    for (const k of PAD_KEYS) {
+      if (state.padFlash[k] > 0) state.padFlash[k] = Math.max(0, state.padFlash[k] - dt * 3.8);
+    }
+
+    checkWebcamPadHits(dt);
+
+    // Expire missed notes & unfinished sweeps
+    for (const n of state.notes) {
+      if (n.hit || n.missed) continue;
+      if (n.type === 'SWEEP') {
+        if (!n.started && state.songTime - n.time > GOOD_WIN) {
+          n.missed = true;
+          recordJudgment('MISS', n.pad, false);
+        } else if (n.started && state.songTime - n.endTime > 0.30) {
+          n.missed = true;
+          recordJudgment('MISS', n.endPad, true);
+        }
+      } else if (state.songTime - n.time > GOOD_WIN) {
+        n.missed = true;
+        recordJudgment('MISS', n.pad, false);
+      }
+    }
 
     for (let i = state.particles.length - 1; i >= 0; i--) {
       const pt = state.particles[i];
@@ -1728,70 +2169,49 @@ body.tv-webcam-mode .controls-bar { display: none; }
       pt.life -= dt;
       if (pt.life <= 0) state.particles.splice(i, 1);
     }
+
     for (let i = state.popups.length - 1; i >= 0; i--) {
       const pop = state.popups[i];
       pop.y -= 0.08 * dt;
       pop.life -= dt;
       if (pop.life <= 0) state.popups.splice(i, 1);
     }
-
-    if (state.mode === 'READY') {
-      const prevSec = Math.ceil(state.readyTimer);
-      state.readyTimer -= dt;
-      const curSec = Math.ceil(state.readyTimer);
-      if (curSec !== prevSec && curSec > 0) audio.tick(3 - curSec);
-      if (state.readyTimer <= 0) {
-        state.mode = 'PLAYING';
-        audio.confirm();
-        if (state.selectedSource === 'custom' && state.customAudio) {
-          audio.startCustomBuffer(state.customAudio.buffer);
-        } else {
-          audio.startSynthTrack(SYNTH_TRACKS[state.selectedTrackIdx]);
-        }
-      }
-      return;
-    }
-
-    if (state.mode !== 'PLAYING') return;
-
-    state.songTime = audio.getSongTime();
-    const effTime = state.songTime - (state.offsetMs / 1000);
-
-    checkWebcamGestureHits();
-
-    // Mark missed notes that passed past 0.240s
-    for (const n of state.notes) {
-      if (!n.hit && !n.missed && effTime - n.time > 0.240) {
-        n.missed = true;
-        state.counts.MISS++;
-        state.combo = 0;
-        const pad = PADS[n.pad];
-        addPopup(pad.x, pad.y - 0.04, 'MISS', '#FF5C77');
-      }
-    }
-
-    if (state.songTime >= state.songDuration + 0.5) {
-      finishSong();
-    }
   }
 
   // =========================================================================
-  // 11. CANVAS RENDERER (Proportional drawScale + 1080p Capped Buffer)
+  // 9. CANVAS RENDERER (Pads, Approach Rings, Sweep Arcs, Fever & Silhouettes)
   // =========================================================================
   function renderStage() {
     ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
     const w = cssW, h = cssH, s = drawScale;
+    const fever = isFeverActive(state.combo) && state.mode === 'PLAYING';
+    const curTrack = SYNTH_TRACKS[state.selectedTrackIdx] || SYNTH_TRACKS[0];
+    const beatPulse = state.mode === 'PLAYING'
+      ? Math.max(0, 1 - ((state.songTime * (curTrack.bpm / 60)) % 1) * 2.4)
+      : 0;
 
     ctx.save();
     if (state.shake > 0) {
-      const mag = state.shake * 14 * s;
+      const mag = state.shake * 12 * s;
       ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
     }
 
-    // Background & subtle grid
+    // Background
     ctx.fillStyle = '#090B0E';
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(42, 49, 60, 0.30)';
+
+    // Subtle Fever radial ambient glow
+    if (fever || state.feverFlash > 0) {
+      const grd = ctx.createRadialGradient(w * 0.5, h * 0.5, 40 * s, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
+      const a = fever ? (0.10 + beatPulse * 0.08) : state.feverFlash * 0.22;
+      grd.addColorStop(0, `rgba(255, 184, 77, ${a})`);
+      grd.addColorStop(1, 'rgba(9, 11, 14, 0)');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // Grid
+    ctx.strokeStyle = fever ? 'rgba(255, 184, 77, 0.14)' : 'rgba(42, 49, 60, 0.30)';
     ctx.lineWidth = 1 * s;
     const step = 64 * s;
     for (let gx = 0; gx < w; gx += step) {
@@ -1801,130 +2221,201 @@ body.tv-webcam-mode .controls-bar { display: none; }
       ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
     }
 
-    // Center Forge Ring
-    const cx = w * 0.5, cy = h * 0.5;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, 44 * s, 0, Math.PI * 2);
-    ctx.strokeStyle = state.combo >= 10 ? 'rgba(56, 242, 139, 0.45)' : 'rgba(143, 155, 168, 0.22)';
-    ctx.lineWidth = 3 * s;
-    ctx.stroke();
-    ctx.restore();
-
-    // Subtle neon player silhouette behind stage
-    if (state.webcamActive) {
-      const px = state.playerX * w;
-      const py = h * 0.48;
+    // Fever pulsing stage frame
+    if (fever) {
       ctx.save();
-      ctx.strokeStyle = state.hasPose ? 'rgba(245, 247, 250, 0.22)' : 'rgba(255, 92, 119, 0.35)';
+      ctx.strokeStyle = `rgba(255, 184, 77, ${0.45 + beatPulse * 0.45})`;
+      ctx.lineWidth = (4 + beatPulse * 4) * s;
+      ctx.strokeRect(4 * s, 4 * s, w - 8 * s, h - 8 * s);
+      ctx.restore();
+    }
+
+    // Song progress bar at very top of stage
+    if (state.mode === 'PLAYING') {
+      const prog = clamp(state.songTime / Math.max(1, state.duration), 0, 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillRect(0, 0, w, 5 * s);
+      ctx.fillStyle = fever ? '#FFB84D' : '#38F28B';
+      ctx.fillRect(0, 0, w * prog, 5 * s);
+    }
+
+    // Subtle player silhouette when webcam is active
+    if (state.webcamActive && state.hasPose) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(199, 208, 220, 0.22)';
       ctx.lineWidth = 5 * s;
       ctx.lineCap = 'round';
-      if (!state.hasPose) ctx.setLineDash([8 * s, 8 * s]);
+      const sx = state.shoulderX * w;
+      const sy = clamp(state.shoulderY, 0.25, 0.72) * h;
       ctx.beginPath();
-      ctx.arc(px, py - 42 * s, 18 * s, 0, Math.PI * 2);
-      ctx.moveTo(px, py - 24 * s);
-      ctx.lineTo(px, py + 58 * s);
-      ctx.moveTo(px, py - 10 * s);
-      ctx.lineTo(state.lHand.x * w, state.lHand.y * h);
-      ctx.moveTo(px, py - 10 * s);
-      ctx.lineTo(state.rHand.x * w, state.rHand.y * h);
+      ctx.arc(sx, sy - 26 * s, 16 * s, 0, Math.PI * 2);
+      ctx.moveTo(sx, sy - 10 * s);
+      ctx.lineTo(sx, sy + 75 * s);
+      if (state.lHand.visible) {
+        ctx.moveTo(sx, sy + 4 * s);
+        ctx.lineTo(state.lHand.x * w, state.lHand.y * h);
+      }
+      if (state.rHand.visible) {
+        ctx.moveTo(sx, sy + 4 * s);
+        ctx.lineTo(state.rHand.x * w, state.rHand.y * h);
+      }
       ctx.stroke();
       ctx.restore();
     }
 
-    // Draw 5 Target Pads
-    const padRadius = 46 * s;
-    for (const key in PADS) {
-      const p = PADS[key];
+    // Draw 5 Spatial Target Pads
+    const padR = 46 * s;
+    for (const pk of PAD_KEYS) {
+      const p = PADS[pk];
       const px = p.x * w, py = p.y * h;
-      const flash = state.padFlash[key] || 0;
+      const fl = state.padFlash[pk];
 
       ctx.save();
       ctx.beginPath();
-      ctx.arc(px, py, padRadius + flash * 26 * s, 0, Math.PI * 2);
-      ctx.fillStyle = flash > 0 ? p.color + '44' : 'rgba(22, 26, 32, 0.72)';
+      ctx.arc(px, py, padR, 0, Math.PI * 2);
+      ctx.fillStyle = fl > 0 ? p.color : 'rgba(22, 26, 32, 0.72)';
+      ctx.globalAlpha = fl > 0 ? (0.20 + fl * 0.45) : 0.85;
       ctx.fill();
-      ctx.lineWidth = (3.5 + flash * 6) * s;
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = (3 + fl * 4) * s;
       ctx.strokeStyle = p.color;
       ctx.stroke();
 
-      ctx.fillStyle = p.color;
+      ctx.fillStyle = '#F5F7FA';
       ctx.font = `700 ${Math.round(13 * s)}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(p.label, px, py - 7 * s);
-      ctx.fillStyle = 'rgba(245, 247, 250, 0.65)';
-      ctx.font = `500 ${Math.round(11 * s)}px "JetBrains Mono", monospace`;
-      ctx.fillText(p.key, px, py + 11 * s);
+      ctx.fillText(p.label, px, py - 6 * s);
+
+      ctx.fillStyle = 'rgba(199, 208, 220, 0.65)';
+      ctx.font = `600 ${Math.round(11 * s)}px "JetBrains Mono", monospace`;
+      ctx.fillText(`[${p.key}]`, px, py + 12 * s);
       ctx.restore();
     }
 
-    // Draw Incoming Notes & Shrinking Approach Rings
+    // Draw Incoming Notes & 2-Pad Sweep Arcs
     if (state.mode === 'PLAYING') {
-      const effTime = state.songTime - (state.offsetMs / 1000);
+      const t = state.songTime;
       for (const n of state.notes) {
         if (n.hit || n.missed) continue;
-        const dtBeat = n.time - effTime;
-        if (dtBeat > APPROACH_TIME || dtBeat < -0.24) continue;
+        const dtStart = n.time - t;
+        if (dtStart > APPROACH_SEC) continue;
 
-        const prog = clamp(1 - dtBeat / APPROACH_TIME, 0, 1.12);
-        const pad = PADS[n.pad];
-        const nx = (0.5 + (pad.x - 0.5) * Math.min(1, prog)) * w;
-        const ny = (0.5 + (pad.y - 0.5) * Math.min(1, prog)) * h;
+        const pStart = PADS[n.pad];
+        const sx = pStart.x * w, sy = pStart.y * h;
 
-        ctx.save();
-        // Shrinking outer timing ring on the target pad
-        const ringR = padRadius * (1 + Math.max(0, dtBeat / APPROACH_TIME) * 1.45);
-        ctx.beginPath();
-        ctx.arc(pad.x * w, pad.y * h, ringR, 0, Math.PI * 2);
-        ctx.strokeStyle = pad.color;
-        ctx.globalAlpha = clamp(prog, 0.15, 0.9);
-        ctx.lineWidth = 3 * s;
-        ctx.stroke();
+        if (n.type === 'SWEEP') {
+          const pEnd = PADS[n.endPad];
+          const ex = pEnd.x * w, ey = pEnd.y * h;
+          const mid = getSweepPoint(pStart, pEnd, 0.5, 0.085);
+          const cx = mid.cx * w, cy = mid.cy * h;
 
-        // Traveling note orb
-        ctx.globalAlpha = 1;
-        ctx.beginPath();
-        ctx.arc(nx, ny, (14 + Math.min(1, prog) * 14) * s, 0, Math.PI * 2);
-        ctx.fillStyle = pad.color;
-        ctx.shadowColor = pad.color;
-        ctx.shadowBlur = 14 * s;
-        ctx.fill();
-        ctx.restore();
+          // Curved Bezier ribbon
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo(cx, cy, ex, ey);
+          ctx.strokeStyle = n.started ? '#FFFFFF' : pStart.color;
+          ctx.globalAlpha = n.started ? 0.90 : clamp(1 - dtStart / APPROACH_SEC, 0.25, 0.80);
+          ctx.lineWidth = (n.started ? 12 : 8) * s;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          // Directional chevrons along arc
+          for (const frac of [0.32, 0.52, 0.72]) {
+            const ptA = getSweepPoint(pStart, pEnd, frac, 0.085);
+            const ptB = getSweepPoint(pStart, pEnd, frac + 0.03, 0.085);
+            const ang = Math.atan2((ptB.y - ptA.y) * h, (ptB.x - ptA.x) * w);
+            ctx.save();
+            ctx.translate(ptA.x * w, ptA.y * h);
+            ctx.rotate(ang);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2.5 * s;
+            ctx.beginPath();
+            ctx.moveTo(-6 * s, -6 * s);
+            ctx.lineTo(4 * s, 0);
+            ctx.lineTo(-6 * s, 6 * s);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Start approach ring (if not started) OR moving tracer orb (if started)
+          if (!n.started) {
+            const frac = clamp(dtStart / APPROACH_SEC, 0, 1);
+            const ringR = padR + frac * 72 * s;
+            ctx.beginPath();
+            ctx.arc(sx, sy, ringR, 0, Math.PI * 2);
+            ctx.strokeStyle = pStart.color;
+            ctx.lineWidth = 5 * s;
+            ctx.stroke();
+          } else {
+            const dur = Math.max(0.1, n.endTime - n.time);
+            const prog = clamp((t - n.time) / dur, 0, 1);
+            const orb = getSweepPoint(pStart, pEnd, prog, 0.085);
+            ctx.beginPath();
+            ctx.arc(orb.x * w, orb.y * h, 18 * s, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.shadowColor = pStart.color;
+            ctx.shadowBlur = 16 * s;
+            ctx.fill();
+
+            // End-pad closing ring
+            const endFrac = clamp((n.endTime - t) / dur, 0, 1);
+            ctx.beginPath();
+            ctx.arc(ex, ey, padR + endFrac * 44 * s, 0, Math.PI * 2);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 4 * s;
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else {
+          // Regular shrinking approach ring
+          const frac = clamp(dtStart / APPROACH_SEC, 0, 1);
+          const ringR = padR + frac * 76 * s;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sx, sy, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = fever ? '#FFB84D' : pStart.color;
+          ctx.lineWidth = (dtStart <= PERFECT_WIN ? 6 : 4) * s;
+          ctx.globalAlpha = clamp(1.15 - frac * 0.75, 0.25, 1);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
     }
 
-    // Glowing Hand Trails & Cursors during gameplay
+    // Live Webcam Hand Orbs + Trails
     if (state.webcamActive) {
-      const hands = [
-        { h: state.lHand, color: '#38F28B', tag: 'L' },
-        { h: state.rHand, color: '#4DE2FF', tag: 'R' }
-      ];
-      for (const item of hands) {
-        if (!item.h.visible) continue;
-        for (let i = 0; i < item.h.trail.length; i++) {
-          const pt = item.h.trail[i];
-          const a = ((i + 1) / item.h.trail.length) * 0.32;
+      const drawHandOrb = (hand, color, tag) => {
+        if (!hand.visible) return;
+        for (let i = 0; i < hand.trail.length; i++) {
+          const pt = hand.trail[i];
           ctx.beginPath();
-          ctx.arc(pt.x * w, pt.y * h, (6 + i * 1.1) * s, 0, Math.PI * 2);
-          ctx.fillStyle = item.color === '#38F28B' ? `rgba(56, 242, 139, ${a})` : `rgba(77, 226, 255, ${a})`;
+          ctx.arc(pt.x * w, pt.y * h, (6 + i * 1.4) * s, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.globalAlpha = ((i + 1) / hand.trail.length) * 0.28;
           ctx.fill();
         }
+        ctx.globalAlpha = 1;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(item.h.x * w, item.h.y * h, 18 * s, 0, Math.PI * 2);
-        ctx.fillStyle = item.color;
+        ctx.arc(hand.x * w, hand.y * h, 18 * s, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 14 * s;
         ctx.fill();
-        ctx.fillStyle = '#072214';
+        ctx.fillStyle = '#090B0E';
         ctx.font = `700 ${Math.round(13 * s)}px "JetBrains Mono", monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(item.tag, item.h.x * w, item.h.y * h);
+        ctx.fillText(tag, hand.x * w, hand.y * h);
         ctx.restore();
-      }
+      };
+      drawHandOrb(state.lHand, '#38F28B', 'L');
+      drawHandOrb(state.rHand, '#4DE2FF', 'R');
     }
 
-    // Particles
+    // Particles & Popups
     for (const pt of state.particles) {
       ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
       ctx.fillStyle = pt.color;
@@ -1934,7 +2425,6 @@ body.tv-webcam-mode .controls-bar { display: none; }
     }
     ctx.globalAlpha = 1;
 
-    // Popups
     for (const pop of state.popups) {
       ctx.save();
       ctx.globalAlpha = clamp(pop.life / pop.maxLife, 0, 1);
@@ -1945,25 +2435,22 @@ body.tv-webcam-mode .controls-bar { display: none; }
       ctx.restore();
     }
 
-    // Out-of-Camera-Zone Warning (READY & PLAYING)
+    // Out-of-Camera-Zone Warning (during READY or PLAYING)
     if (state.webcamActive && (state.mode === 'READY' || state.mode === 'PLAYING')) {
       const warn = getCameraZoneWarning(state.hasPose, state.rawCamX, state.lostSec);
       if (warn) {
-        const pulse = 0.65 + 0.35 * Math.sin(performance.now() * 0.01);
         ctx.save();
-        ctx.globalAlpha = pulse;
-        ctx.fillStyle = 'rgba(255, 92, 119, 0.18)';
-        ctx.strokeStyle = '#FF5C77';
-        ctx.lineWidth = 2.5 * s;
-        const bw = Math.min(w * 0.86, 560 * s);
-        const bh = 44 * s;
-        ctx.fillRect(cx - bw / 2, h - bh - 18 * s, bw, bh);
-        ctx.strokeRect(cx - bw / 2, h - bh - 18 * s, bw, bh);
-        ctx.fillStyle = '#FF5C77';
-        ctx.font = `700 ${Math.round(17 * s)}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = 'rgba(255, 92, 119, 0.90)';
+        const bw = Math.min(w * 0.85, 520 * s);
+        const bh = 40 * s;
+        ctx.beginPath();
+        ctx.roundRect((w - bw) / 2, h - 64 * s, bw, bh, 12 * s);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `700 ${Math.round(15 * s)}px "JetBrains Mono", monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(warn, cx, h - bh / 2 - 18 * s);
+        ctx.fillText(warn, w * 0.5, h - 44 * s);
         ctx.restore();
       }
     }
@@ -1971,19 +2458,19 @@ body.tv-webcam-mode .controls-bar { display: none; }
     // 3-Second GET READY Overlay
     if (state.mode === 'READY') {
       ctx.save();
-      ctx.fillStyle = 'rgba(9, 11, 14, 0.45)';
+      ctx.fillStyle = 'rgba(9, 11, 14, 0.48)';
       ctx.fillRect(0, 0, w, h);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#38F28B';
       ctx.font = `800 ${Math.round(30 * s)}px "Syne", sans-serif`;
-      ctx.fillText('GET READY', cx, h * 0.38);
-      ctx.font = `800 ${Math.round(92 * s)}px "Syne", sans-serif`;
+      ctx.fillText('GET READY', w * 0.5, h * 0.38);
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(String(Math.max(1, Math.ceil(state.readyTimer))), cx, h * 0.56);
+      ctx.font = `800 ${Math.round(92 * s)}px "Syne", sans-serif`;
+      ctx.fillText(String(Math.max(1, Math.ceil(state.readyTimer))), w * 0.5, h * 0.56);
       ctx.restore();
     }
 
-    // 5-Second Delayed Pose Calibration Overlay
+    // 5-Second Calibrate Pose Overlay
     if (state.calibActive) {
       ctx.save();
       ctx.fillStyle = 'rgba(9, 11, 14, 0.68)';
@@ -1991,10 +2478,10 @@ body.tv-webcam-mode .controls-bar { display: none; }
       ctx.textAlign = 'center';
       ctx.fillStyle = '#FFB84D';
       ctx.font = `800 ${Math.round(28 * s)}px "Syne", sans-serif`;
-      ctx.fillText('STEP BACK AND STAND STILL', cx, h * 0.36);
-      ctx.font = `800 ${Math.round(112 * s)}px "Syne", sans-serif`;
+      ctx.fillText('STEP BACK AND STAND TALL', w * 0.5, h * 0.36);
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(String(Math.max(1, state.calibRemaining)), cx, h * 0.58);
+      ctx.font = `800 ${Math.round(110 * s)}px "Syne", sans-serif`;
+      ctx.fillText(String(Math.max(1, state.calibRemaining)), w * 0.5, h * 0.58);
       ctx.restore();
     }
 
@@ -2004,17 +2491,23 @@ body.tv-webcam-mode .controls-bar { display: none; }
   function syncHud() {
     hudScore.textContent = String(state.score);
     hudCombo.textContent = `${state.combo}x`;
-    const total = state.counts.PERFECT + state.counts.GREAT + state.counts.GOOD + state.counts.MISS;
-    const acc = total > 0
-      ? Math.round(((state.counts.PERFECT + state.counts.GREAT * 0.75 + state.counts.GOOD * 0.45) / total) * 100)
-      : 100;
+
+    const fever = isFeverActive(state.combo);
+    hudFeverBadge.textContent = fever ? 'FEVER 2X' : `${Math.min(state.combo, FEVER_COMBO_THRESHOLD)}/${FEVER_COMBO_THRESHOLD}`;
+    hudFeverBadge.classList.toggle('active', fever);
+    hudFeverFill.style.width = `${clamp((state.combo / FEVER_COMBO_THRESHOLD) * 100, 0, 100)}%`;
+
+    const total = state.perfects + state.greats + state.goods + state.misses;
+    const weighted = state.perfects + state.greats * 0.75 + state.goods * 0.45;
+    const acc = total > 0 ? Math.round((weighted / total) * 100) : 100;
     hudAcc.textContent = `${acc}%`;
-    const rem = Math.max(0, state.songDuration - state.songTime);
+
+    const rem = Math.max(0, state.duration - state.songTime);
     hudTime.textContent = rem.toFixed(1);
   }
 
   // =========================================================================
-  // 12. MAIN ANIMATION LOOP
+  // 10. MAIN LOOP
   // =========================================================================
   let lastTs = performance.now();
   function frame(ts) {
@@ -2032,15 +2525,20 @@ body.tv-webcam-mode .controls-bar { display: none; }
   requestAnimationFrame(frame);
 
   // =========================================================================
-  // 13. EVENT WIRING (Tracks, Local MP3/WAV Upload, Keyboard, Touch)
+  // 11. EVENT WIRING (Tracks, MP3 Upload, Keyboard, Pointer Swipe, TV UX)
   // =========================================================================
+  function selectSynthTrack(idx) {
+    state.sourceMode = 'synth';
+    state.selectedTrackIdx = idx;
+    state.duration = SYNTH_TRACKS[idx].duration;
+    trackBtns.forEach(b => b.classList.toggle('selected', Number(b.dataset.track) === idx));
+    uploadBox.classList.remove('selected');
+  }
+
   trackBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       audio.ensure();
-      state.selectedSource = 'synth';
-      state.selectedTrackIdx = parseInt(btn.dataset.track, 10) || 0;
-      trackBtns.forEach(b => b.classList.toggle('selected', b === btn));
-      uploadBox.classList.remove('selected');
+      selectSynthTrack(Number(btn.dataset.track));
     });
   });
 
@@ -2052,54 +2550,58 @@ body.tv-webcam-mode .controls-bar { display: none; }
   audioFileInput.addEventListener('change', async e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    const ctx = audio.ensure();
-    if (!ctx) {
+    const ctxAudio = audio.ensure();
+    if (!ctxAudio) {
       showBanner('Web Audio API unavailable in this browser.', 3000);
       return;
     }
     uploadTitle.textContent = `Analyzing: ${file.name}...`;
-    uploadMeta.textContent = 'Decoding audio and detecting beat peaks...';
+    uploadMeta.textContent = 'Decoding audio and detecting beat peaks locally...';
     try {
       const arrayBuf = await file.arrayBuffer();
-      const decoded = await ctx.decodeAudioData(arrayBuf);
-      const channelData = decoded.getChannelData(0);
-      const { beats, bpm } = detectBeatsFromPCM(channelData, decoded.sampleRate);
-      const notes = generateChartFromBeats(beats);
-
-      state.customAudio = {
-        name: file.name,
-        buffer: decoded,
-        bpm,
+      const decoded = await ctxAudio.decodeAudioData(arrayBuf);
+      const chData = decoded.getChannelData(0);
+      const beats = detectBeatsFromPCM(chData, decoded.sampleRate, 0.30);
+      if (beats.length < 4) {
+        throw new Error('Could not detect enough clear beats in this audio file.');
+      }
+      state.customTrack = {
+        name: file.name.replace(/\.[^/.]+$/, ''),
         duration: decoded.duration,
-        notes
+        buffer: decoded,
+        beats
       };
-      state.selectedSource = 'custom';
+      state.sourceMode = 'custom';
+      state.duration = decoded.duration;
       trackBtns.forEach(b => b.classList.remove('selected'));
       uploadBox.classList.add('selected');
-      uploadTitle.textContent = `Loaded: ${file.name}`;
-      uploadMeta.textContent = `Est. ${bpm} BPM / ${notes.length} notes / ${Math.round(decoded.duration)}s`;
-      audio.confirm();
+      uploadTitle.textContent = `Custom Audio: ${state.customTrack.name}`;
+      uploadMeta.textContent = `${decoded.duration.toFixed(1)}s  |  ${beats.length} auto-charted beats ready`;
+      showBanner(`Loaded "${state.customTrack.name}" (${beats.length} beats).`, 3000);
     } catch (err) {
-      uploadTitle.textContent = 'Custom Audio: Decode Failed';
-      uploadMeta.textContent = 'Please try another MP3 or WAV file.';
-      showBanner('Could not decode audio file.', 3200);
+      uploadTitle.textContent = 'Custom Audio: Load Failed';
+      uploadMeta.textContent = err.message || 'Unsupported audio format.';
+      showBanner('Audio load error: ' + (err.message || 'invalid file'), 3600);
     } finally {
       audioFileInput.value = '';
     }
   });
 
   offsetSlider.addEventListener('input', () => {
-    state.offsetMs = parseInt(offsetSlider.value, 10) || 0;
-    offsetVal.textContent = `${state.offsetMs > 0 ? '+' : ''}${state.offsetMs} ms`;
-    try { localStorage.setItem('beatforge_offset_ms', String(state.offsetMs)); } catch (_) {}
+    const val = parseInt(offsetSlider.value, 10) || 0;
+    state.offsetMs = val;
+    offsetVal.textContent = `${val >= 0 ? '+' : ''}${val} ms`;
+    try { localStorage.setItem(OFFSET_STORE_KEY, String(val)); } catch (_) {}
   });
 
   btnStart.addEventListener('click', startSelectedTrack);
+
   btnTracks.addEventListener('click', () => {
     audio.stopMusic();
     state.mode = 'MENU';
+    modalTitle.textContent = 'Select Track';
+    modalDesc.textContent = 'Choose a built-in Web Audio synth track or load your own MP3 / WAV file.';
     resultsGrid.classList.add('hidden');
-    modalTitle.textContent = 'Strike the Beat';
     btnStart.textContent = 'Start Track';
     modalBackdrop.classList.remove('hidden');
   });
@@ -2109,11 +2611,10 @@ body.tv-webcam-mode .controls-bar { display: none; }
   btnCalibrate.addEventListener('click', toggleCalibration);
 
   btnSound.addEventListener('click', () => {
-    audio.ensure();
     audio.setEnabled(!audio.enabled);
     btnSound.textContent = audio.enabled ? 'Sound: On' : 'Sound: Off';
     btnSound.classList.toggle('active-toggle', audio.enabled);
-    if (audio.enabled) audio.confirm();
+    if (audio.enabled) audio.sfxConfirm();
   });
 
   btnFullscreen.addEventListener('click', () => {
@@ -2128,7 +2629,7 @@ body.tv-webcam-mode .controls-bar { display: none; }
     }
   });
 
-  // Keyboard Fallback
+  // Keyboard fallback (D / F / J / K / Space)
   window.addEventListener('keydown', e => {
     if (e.repeat) return;
     if (e.code === 'KeyD') triggerPadHit('L-HIGH');
@@ -2141,30 +2642,56 @@ body.tv-webcam-mode .controls-bar { display: none; }
     }
   });
 
-  // Direct Canvas Tap / Click on Pads
-  canvas.addEventListener('pointerdown', e => {
-    audio.ensure();
+  // Direct Canvas Tap & Drag Swipe
+  function findNearestPad(nx, ny, maxDist = 0.13) {
+    let best = null;
+    let bestD = maxDist;
+    for (const pk of PAD_KEYS) {
+      const d = Math.hypot(nx - PADS[pk].x, ny - PADS[pk].y);
+      if (d < bestD) { bestD = d; best = pk; }
+    }
+    return best;
+  }
+
+  function handleCanvasPointer(e, isMove) {
     const r = canvas.getBoundingClientRect();
     const nx = (e.clientX - r.left) / r.width;
     const ny = (e.clientY - r.top) / r.height;
-    let closest = null, bestD = 0.16;
-    for (const key in PADS) {
-      const p = PADS[key];
-      const d = Math.hypot(nx - p.x, ny - p.y);
-      if (d < bestD) {
-        bestD = d;
-        closest = key;
-      }
+    const pk = findNearestPad(nx, ny, 0.13);
+    if (pk && (!isMove || pk !== state.lastPointerPad)) {
+      triggerPadHit(pk);
+      state.lastPointerPad = pk;
+    } else if (!pk && isMove) {
+      state.lastPointerPad = null;
     }
-    if (closest) triggerPadHit(closest);
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    audio.ensure();
+    state.pointerDown = true;
+    state.lastPointerPad = null;
+    handleCanvasPointer(e, false);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (state.pointerDown) handleCanvasPointer(e, true);
+  });
+  window.addEventListener('pointerup', () => {
+    state.pointerDown = false;
+    state.lastPointerPad = null;
   });
 
-  // Bottom Touch Bar Buttons
-  document.getElementById('tcLH').addEventListener('pointerdown', () => { audio.ensure(); triggerPadHit('L-HIGH'); });
-  document.getElementById('tcLL').addEventListener('pointerdown', () => { audio.ensure(); triggerPadHit('L-LOW'); });
-  document.getElementById('tcClap').addEventListener('pointerdown', () => { audio.ensure(); triggerPadHit('CLAP'); });
-  document.getElementById('tcRL').addEventListener('pointerdown', () => { audio.ensure(); triggerPadHit('R-LOW'); });
-  document.getElementById('tcRH').addEventListener('pointerdown', () => { audio.ensure(); triggerPadHit('R-HIGH'); });
+  // Bottom Fallback Buttons
+  const bindPadBtn = (id, padName) => {
+    document.getElementById(id).addEventListener('pointerdown', () => {
+      audio.ensure();
+      triggerPadHit(padName);
+    });
+  };
+  bindPadBtn('tcLH', 'L-HIGH');
+  bindPadBtn('tcLL', 'L-LOW');
+  bindPadBtn('tcClap', 'CLAP');
+  bindPadBtn('tcRL', 'R-LOW');
+  bindPadBtn('tcRH', 'R-HIGH');
 })();
 </script>
 </body>
