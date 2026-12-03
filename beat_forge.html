@@ -2296,6 +2296,55 @@ body.tv-webcam-mode .controls-bar { display: none; }
     // Draw Incoming Notes & 2-Pad Sweep Arcs
     if (state.mode === 'PLAYING') {
       const t = state.songTime;
+      const originX = w * 0.5, originY = h * 0.52;
+
+      // Subtle center beat emitter hub
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(originX, originY, (12 + beatPulse * 6) * s, 0, Math.PI * 2);
+      ctx.fillStyle = fever ? 'rgba(255, 184, 77, 0.22)' : 'rgba(255, 255, 255, 0.08)';
+      ctx.fill();
+      ctx.lineWidth = 2 * s;
+      ctx.strokeStyle = fever ? 'rgba(255, 184, 77, 0.65)' : 'rgba(199, 208, 220, 0.30)';
+      ctx.stroke();
+      ctx.restore();
+
+      const drawIncomingDot = (tx, ty, frac, color) => {
+        const prog = clamp(1 - frac, 0, 1);
+        const bx = originX + (tx - originX) * prog;
+        const by = originY + (ty - originY) * prog;
+        const tailProg = Math.max(0, prog - 0.16);
+        const tailX = originX + (tx - originX) * tailProg;
+        const tailY = originY + (ty - originY) * tailProg;
+
+        ctx.save();
+        // Short comet trail from center toward pad
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(bx, by);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = (4 + prog * 4) * s;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Glowing beat dot + white core
+        ctx.globalAlpha = clamp(0.35 + prog * 0.65, 0.35, 1);
+        ctx.beginPath();
+        ctx.arc(bx, by, (7 + prog * 9) * s, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 12 * s;
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(bx, by, (3 + prog * 3.5) * s, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.restore();
+      };
+
       for (const n of state.notes) {
         if (n.hit || n.missed) continue;
         const dtStart = n.time - t;
@@ -2339,7 +2388,7 @@ body.tv-webcam-mode .controls-bar { display: none; }
             ctx.restore();
           }
 
-          // Start approach ring (if not started) OR moving tracer orb (if started)
+          // Start approach ring + center-to-pad dot (if not started) OR moving tracer orb (if started)
           if (!n.started) {
             const frac = clamp(dtStart / APPROACH_SEC, 0, 1);
             const ringR = padR + frac * 72 * s;
@@ -2348,6 +2397,7 @@ body.tv-webcam-mode .controls-bar { display: none; }
             ctx.strokeStyle = pStart.color;
             ctx.lineWidth = 5 * s;
             ctx.stroke();
+            drawIncomingDot(sx, sy, frac, pStart.color);
           } else {
             const dur = Math.max(0.1, n.endTime - n.time);
             const prog = clamp((t - n.time) / dur, 0, 1);
@@ -2369,17 +2419,19 @@ body.tv-webcam-mode .controls-bar { display: none; }
           }
           ctx.restore();
         } else {
-          // Regular shrinking approach ring
+          // Regular shrinking approach ring + center-to-pad beat dot
           const frac = clamp(dtStart / APPROACH_SEC, 0, 1);
           const ringR = padR + frac * 76 * s;
+          const noteColor = fever ? '#FFB84D' : pStart.color;
           ctx.save();
           ctx.beginPath();
           ctx.arc(sx, sy, ringR, 0, Math.PI * 2);
-          ctx.strokeStyle = fever ? '#FFB84D' : pStart.color;
+          ctx.strokeStyle = noteColor;
           ctx.lineWidth = (dtStart <= PERFECT_WIN ? 6 : 4) * s;
           ctx.globalAlpha = clamp(1.15 - frac * 0.75, 0.25, 1);
           ctx.stroke();
           ctx.restore();
+          drawIncomingDot(sx, sy, frac, noteColor);
         }
       }
     }
