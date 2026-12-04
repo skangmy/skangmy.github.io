@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shadow Mirror v0.2 - Camera Posture Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0E1013;
+      --surface: #16191F;
+      --surface-2: #1E232B;
+      --border: rgba(255, 255, 255, 0.10);
+      --ink: #F2F5F8;
+      --muted: #93A0B0;
+      --emerald: #38F28B;
+      --cyan: #38BDF8;
+      --coral: #FF5C77;
+      --amber: #FFB84D;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: clamp(6px, 1vmin, 14px);
+      padding: clamp(8px, 1.2vmin, 14px) clamp(10px, 1.8vmin, 22px);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: clamp(10px, 1.3vmin, 14px);
+      height: clamp(10px, 1.3vmin, 14px);
+      border-radius: 50%;
+      background: var(--muted);
+      transition: background 0.2s, box-shadow 0.2s;
+      flex-shrink: 0;
+    }
+
+    .brand-dot.active {
+      background: var(--emerald);
+      box-shadow: 0 0 12px rgba(56, 242, 139, 0.65);
+    }
+
+    .brand h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(15px, 2.1vmin, 28px);
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .version-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(10px, 1.1vmin, 14px);
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-strip {
+      display: flex;
+      align-items: center;
+      gap: clamp(10px, 1.5vmin, 22px);
+      flex-wrap: wrap;
+    }
+
+    .hud-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.1;
+    }
+
+    .hud-label {
+      font-size: clamp(9px, 1vmin, 12px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .hud-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: clamp(13px, 1.8vmin, 23px);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .hud-val.emerald { color: var(--emerald); }
+    .hud-val.cyan { color: var(--cyan); }
+    .hud-val.amber { color: var(--amber); }
+    .hud-val.coral { color: var(--coral); }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: clamp(5px, 0.8vmin, 10px);
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: clamp(11px, 1.25vmin, 15px);
+      color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: clamp(6px, 0.9vmin, 10px) clamp(10px, 1.4vmin, 15px);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .topbar .btn,
+    .controls-bar .btn {
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #272E38;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn.primary {
+      background: var(--emerald);
+      color: #07140D;
+      border-color: var(--emerald);
+    }
+
+    .btn.primary:hover {
+      background: #55F79D;
+    }
+
+    .btn.cyan-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .btn.danger {
+      background: rgba(255, 92, 119, 0.14);
+      color: var(--coral);
+      border-color: rgba(255, 92, 119, 0.45);
+    }
+
+    .btn.active-state {
+      background: rgba(56, 242, 139, 0.18);
+      color: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    /* Non-blocking Status Banner */
+    .status-banner {
+      position: absolute;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(22, 25, 31, 0.95);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-size: clamp(12px, 1.35vmin, 16px);
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 10px;
+      z-index: 18;
+      display: none;
+      max-width: min(640px, calc(100vw - 24px));
+      text-align: center;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+
+    /* Stage Container */
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #webcamVideo {
+      display: none;
+    }
+
+    /* Dedicated Hands-Free Dwell Overlay */
+    #handOverlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* Modal Backdrop & Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 13, 0.80);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 15;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: min(720px, calc(100vw - 24px));
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: clamp(16px, 2.5vmin, 28px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.6vmin, 18px);
+    }
+
+    .modal-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(11px, 1.2vmin, 14px);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .modal-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(22px, 3.2vmin, 38px);
+      line-height: 1.08;
+      color: var(--ink);
+    }
+
+    .modal-sub {
+      font-size: clamp(13px, 1.45vmin, 16px);
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .selector-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .selector-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(10px, 1.1vmin, 12px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      min-width: 0;
+    }
+
+    @media (max-width: 560px) {
+      .mode-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .mode-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      text-align: left;
+      padding: clamp(10px, 1.4vmin, 16px);
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      min-width: 0;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .mode-btn.compact {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: clamp(10px, 1.4vmin, 14px);
+    }
+
+    .mode-btn.selected {
+      border-color: var(--emerald);
+      background: rgba(56, 242, 139, 0.10);
+    }
+
+    .mode-btn.selected.cyan-sel {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.10);
+    }
+
+    .mode-btn-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: clamp(14px, 1.7vmin, 19px);
+      color: var(--ink);
+    }
+
+    .mode-btn-desc {
+      font-size: clamp(11px, 1.25vmin, 14px);
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .control-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(11px, 1.2vmin, 13px);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      min-width: 0;
+    }
+
+    @media (max-width: 520px) {
+      .stats-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(10px, 1.4vmin, 15px);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .stat-card-label {
+      font-size: clamp(10px, 1.1vmin, 12px);
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stat-card-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: clamp(15px, 2.1vmin, 24px);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 2px;
+    }
+
+    .modal-actions .btn {
+      flex: 1 1 170px;
+      padding: clamp(11px, 1.5vmin, 16px) clamp(14px, 1.8vmin, 22px);
+      font-size: clamp(14px, 1.65vmin, 19px);
+      border-radius: 12px;
+      white-space: normal;
+      text-align: center;
+    }
+
+    /* Bottom Keyboard & Touch Fallback Controls */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    body.tv-webcam-mode .controls-bar {
+      display: none;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 3px;
+      text-transform: uppercase;
+    }
+
+    .pose-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #14181E;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .pose-btn.active {
+      background: var(--emerald);
+      color: #07140D;
+      border-color: var(--emerald);
+    }
+
+    .pose-btn.active.p2-active {
+      background: var(--cyan);
+      color: #06131A;
+      border-color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot" id="camIndicator"></div>
+        <h1>SHADOW MIRROR</h1>
+        <span class="version-pill" id="appVersion">v0.2</span>
+      </div>
+
+      <!-- 1P HUD Strip -->
+      <div class="hud-strip" id="hud1P">
+        <div class="hud-item">
+          <span class="hud-label">Score</span>
+          <span class="hud-val emerald" id="hudScore">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Combo</span>
+          <span class="hud-val amber" id="hudCombo">0x</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Wave</span>
+          <span class="hud-val cyan" id="hudWave">1</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Hearts</span>
+          <span class="hud-val coral" id="hudShields">3/3</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Best / Streak</span>
+          <span class="hud-val" id="hudBest">0 / 0d</span>
+        </div>
+      </div>
+
+      <!-- 2P HUD Strip -->
+      <div class="hud-strip" id="hud2P" style="display: none;">
+        <div class="hud-item">
+          <span class="hud-label">P1 Score</span>
+          <span class="hud-val emerald" id="hudP1Score">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Round</span>
+          <span class="hud-val amber" id="hud2PWave">1</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">P2 Score</span>
+          <span class="hud-val cyan" id="hudP2Score">0</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn cyan-btn" id="btnWebcam">Enable Webcam</button>
+        <button class="btn" id="btnCalibrate">Calibrate Pose</button>
+        <button class="btn" id="btnSound">Sound: On</button>
+        <button class="btn" id="btnFullscreen">Fullscreen</button>
+      </div>
+    </header>
+
+    <!-- Non-blocking Status Banner -->
+    <div class="status-banner" id="statusBanner"></div>
+
+    <!-- Main Stage -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas"></canvas>
+      <video id="webcamVideo" playsinline muted></video>
+    </main>
+
+    <!-- Instant Keyboard & Touch Fallback Controls -->
+    <footer class="controls-bar" id="controlsBar">
+      <div class="ctrl-group" id="touchPlayerSwitchGroup" style="display: none;">
+        <span class="ctrl-label">Control</span>
+        <button class="pose-btn active" id="btnTouchP1">P1</button>
+        <button class="pose-btn" id="btnTouchP2">P2</button>
+      </div>
+      <div class="ctrl-group" id="leftArmGroup">
+        <span class="ctrl-label">L-Arm</span>
+        <button class="pose-btn" data-side="left" data-state="UP">Up</button>
+        <button class="pose-btn" data-side="left" data-state="DIAG_UP">Diag</button>
+        <button class="pose-btn" data-side="left" data-state="OUT">Out</button>
+        <button class="pose-btn" data-side="left" data-state="IN">In</button>
+        <button class="pose-btn active" data-side="left" data-state="DOWN">Down</button>
+      </div>
+      <div class="ctrl-group" id="rightArmGroup">
+        <span class="ctrl-label">R-Arm</span>
+        <button class="pose-btn" data-side="right" data-state="UP">Up</button>
+        <button class="pose-btn" data-side="right" data-state="DIAG_UP">Diag</button>
+        <button class="pose-btn" data-side="right" data-state="OUT">Out</button>
+        <button class="pose-btn" data-side="right" data-state="IN">In</button>
+        <button class="pose-btn active" data-side="right" data-state="DOWN">Down</button>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Stance</span>
+        <button class="pose-btn" id="btnSquatToggle">Squat</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hands-Free Dwell Overlay Canvas -->
+  <canvas id="handOverlay"></canvas>
+
+  <!-- Modal System -->
+  <div class="modal-backdrop open" id="modalBackdrop">
+    <div class="modal" id="modalBox">
+      <div class="modal-header">
+        <span class="modal-kicker" id="modalKicker">POSTURE MIRROR ARCADE</span>
+        <h2 class="modal-title" id="modalTitle">SHADOW MIRROR</h2>
+        <p class="modal-sub" id="modalSub">
+          Mimic the glowing target silhouette before time runs out. Hold 75%+ alignment for 0.45s to lock a PERFECT clear.
+        </p>
+      </div>
+
+      <!-- Selectors (Start & Post-Match) -->
+      <div id="selectorsWrap" style="display: flex; flex-direction: column; gap: 12px; min-width: 0;">
+        <div class="selector-group">
+          <span class="selector-label">Players</span>
+          <div class="mode-grid">
+            <button class="mode-btn compact selected" id="btnMode1P">
+              <span class="mode-btn-title">1P Solo</span>
+            </button>
+            <button class="mode-btn compact" id="btnMode2P">
+              <span class="mode-btn-title">2P Versus</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="selector-group">
+          <span class="selector-label">Body Mode</span>
+          <div class="mode-grid">
+            <button class="mode-btn selected" id="modeFullBody">
+              <span class="mode-btn-title">Full-Body Mode</span>
+              <span class="mode-btn-desc">All 12 postures including Power Squat and Low T-Hold.</span>
+            </button>
+            <button class="mode-btn" id="modeUpperBody">
+              <span class="mode-btn-title">Upper-Body Only</span>
+              <span class="mode-btn-desc">10 arm postures. Seated and small-room friendly.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control-hint" id="controlHint">
+          Keyboard: Q/W/A/S/Z (Left Arm), E/R/D/F/C (Right Arm), Space (hold Squat). Or enable Webcam for hands-free play.
+        </div>
+      </div>
+
+      <!-- Summary Stats (Shown on Wave Clear / Game Over / 2P Round End) -->
+      <div class="stats-grid" id="modalStats" style="display: none;">
+        <div class="stat-card">
+          <span class="stat-card-label" id="stat1Label">Run Score</span>
+          <span class="stat-card-val emerald" id="stat1Val">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label" id="stat2Label">Banked Stash</span>
+          <span class="stat-card-val cyan" id="stat2Val">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-label" id="stat3Label">Daily Streak</span>
+          <span class="stat-card-val amber" id="stat3Val">0d</span>
+        </div>
+      </div>
+
+      <!-- Modal Action Buttons -->
+      <div class="modal-actions" id="modalActions">
+        <button class="btn primary" id="btnStartGame">Start Shadow Mirror</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const APP_VERSION = 'v0.2';
+      document.getElementById('appVersion').textContent = APP_VERSION;
+      document.title = `Shadow Mirror ${APP_VERSION} - Camera Posture Arcade`;
+
+      // =========================================================================
+      // 1. PURE FUNCTIONS & PROCEDURAL POSE LIBRARY
+      // =========================================================================
+      const ARM_UNIT_VECTORS = {
+        UP:      { outX: 0,      dy: -1 },
+        DIAG_UP: { outX: 0.7071, dy: -0.7071 },
+        OUT:     { outX: 1,      dy: 0 },
+        DOWN:    { outX: 0,      dy: 1 },
+        IN:      { outX: -1,     dy: 0 }
+      };
+
+      const POSE_LIBRARY = [
+        { id: 't_pose',       name: 'T-POSE',       leftArm: 'OUT',     rightArm: 'OUT',     squat: false },
+        { id: 'victory_v',    name: 'VICTORY V',    leftArm: 'DIAG_UP', rightArm: 'DIAG_UP', squat: false },
+        { id: 'sky_reach',    name: 'SKY REACH',    leftArm: 'UP',      rightArm: 'UP',      squat: false },
+        { id: 'left_salute',  name: 'LEFT SALUTE',  leftArm: 'UP',      rightArm: 'DOWN',    squat: false },
+        { id: 'right_salute', name: 'RIGHT SALUTE', leftArm: 'DOWN',    rightArm: 'UP',      squat: false },
+        { id: 'x_guard',      name: 'X-GUARD',      leftArm: 'IN',      rightArm: 'IN',      squat: false },
+        { id: 'archer_left',  name: 'ARCHER LEFT',  leftArm: 'OUT',     rightArm: 'IN',      squat: false },
+        { id: 'archer_right', name: 'ARCHER RIGHT', leftArm: 'IN',      rightArm: 'OUT',     squat: false },
+        { id: 'disco_left',   name: 'DISCO LEFT',   leftArm: 'DIAG_UP', rightArm: 'DOWN',    squat: false },
+        { id: 'disco_right',  name: 'DISCO RIGHT',  leftArm: 'DOWN',    rightArm: 'DIAG_UP', squat: false },
+        { id: 'power_squat',  name: 'POWER SQUAT',  leftArm: 'IN',      rightArm: 'IN',      squat: true  },
+        { id: 'low_t_hold',   name: 'LOW T-HOLD',   leftArm: 'OUT',     rightArm: 'OUT',     squat: true  }
+      ];
+
+      /**
+       * Scale-invariant arm state classifier in mirrored screen coordinates.
+       */
+      function classifyArmState(dx, dy, side) {
+        const len = Math.hypot(dx, dy);
+        if (len < 0.03) return 'IN';
+        const outX = (side === 'left' ? -dx : dx) / len;
+        const ny = dy / len;
+
+        let bestState = 'DOWN';
+        let bestDot = -2;
+        for (const [key, vec] of Object.entries(ARM_UNIT_VECTORS)) {
+          const dot = outX * vec.outX + ny * vec.dy;
+          if (dot > bestDot) {
+            bestDot = dot;
+            bestState = key;
+          }
+        }
+        return bestState;
+      }
+
+      /**
+       * Pure, scale-invariant pose matching.
+       * Forgiving ~42 degree cone (dot >= 0.74).
+       */
+      function evaluatePoseMatch(pose, target, upperBodyOnly = false) {
+        const CONE_DOT = 0.74;
+
+        function scoreLimb(targetState, vec, discreteState, side) {
+          const targetVec = ARM_UNIT_VECTORS[targetState] || ARM_UNIT_VECTORS.DOWN;
+          if (vec && typeof vec.dx === 'number' && typeof vec.dy === 'number') {
+            const len = Math.hypot(vec.dx, vec.dy);
+            if (len < 0.03) {
+              const ok = targetState === 'IN';
+              return { ok, ratio: ok ? 1 : 0.2 };
+            }
+            const outX = (side === 'left' ? -vec.dx : vec.dx) / len;
+            const ny = vec.dy / len;
+            const dot = outX * targetVec.outX + ny * targetVec.dy;
+            const ok = dot >= CONE_DOT;
+            const ratio = ok ? 1 : Math.max(0, (dot - 0.15) / (CONE_DOT - 0.15));
+            return { ok, ratio };
+          }
+          const pVec = ARM_UNIT_VECTORS[discreteState] || ARM_UNIT_VECTORS.DOWN;
+          const dot = pVec.outX * targetVec.outX + pVec.dy * targetVec.dy;
+          const ok = discreteState === targetState;
+          const ratio = ok ? 1 : Math.max(0, dot * 0.55);
+          return { ok, ratio };
+        }
+
+        const leftRes = scoreLimb(target.leftArm, pose.leftVec, pose.leftArm, 'left');
+        const rightRes = scoreLimb(target.rightArm, pose.rightVec, pose.rightArm, 'right');
+        const squatOk = upperBodyOnly ? true : (Boolean(pose.squat) === Boolean(target.squat));
+
+        const rawScore = upperBodyOnly
+          ? (leftRes.ratio * 0.50 + rightRes.ratio * 0.50) * 100
+          : (leftRes.ratio * 0.40 + rightRes.ratio * 0.40 + (squatOk ? 0.20 : 0)) * 100;
+
+        return {
+          score: Math.round(Math.max(0, Math.min(100, rawScore))),
+          leftOk: leftRes.ok,
+          rightOk: rightRes.ok,
+          squatOk
+        };
+      }
+
+      /**
+       * Pure helper: mirrors shoulder midpoint X = 1 - (ls.x + rs.x) / 2 and assigns
+       * detected poses left-to-right so P1 is always left half and P2 is always right half.
+       * In 2P mode with only 1 detected pose, assigns P1 if mirrored X < 0.5 else P2.
+       */
+      function assignPlayersFromPoses(landmarksList, is2P) {
+        if (!Array.isArray(landmarksList) || landmarksList.length === 0) {
+          return { p1: null, p2: null };
+        }
+
+        const valid = [];
+        for (const lm of landmarksList) {
+          if (lm && lm[11] && lm[12]) {
+            const mirroredX = 1 - (lm[11].x + lm[12].x) * 0.5;
+            valid.push({ lm, mirroredX });
+          }
+        }
+        if (valid.length === 0) return { p1: null, p2: null };
+
+        valid.sort((a, b) => a.mirroredX - b.mirroredX);
+
+        if (!is2P) {
+          return { p1: valid[0].lm, p2: null };
+        }
+        if (valid.length === 1) {
+          return valid[0].mirroredX < 0.5
+            ? { p1: valid[0].lm, p2: null }
+            : { p1: null, p2: valid[0].lm };
+        }
+        return { p1: valid[0].lm, p2: valid[valid.length - 1].lm };
+      }
+
+      /**
+       * Pure helper: declares 2P round winner string.
+       */
+      function resolve2PMatchWinner(p1Score, p2Score) {
+        if (p1Score > p2Score) return 'P1 WINS!';
+        if (p2Score > p1Score) return 'P2 WINS!';
+        return 'DRAW!';
+      }
+
+      function getCameraZoneWarning(rawCamX, rawCamY, lostSec, label = '') {
+        const prefix = label ? `${label}: ` : '';
+        if (lostSec > 0.35) {
+          return { level: 'lost', text: `${prefix}STEP INTO CAMERA VIEW`, edge: 'both' };
+        }
+        if (rawCamX < 0.14) {
+          return { level: 'drift', text: `${prefix}STEP RIGHT`, edge: 'left' };
+        }
+        if (rawCamX > 0.86) {
+          return { level: 'drift', text: `${prefix}STEP LEFT`, edge: 'right' };
+        }
+        if (rawCamY < 0.08 || rawCamY > 0.92) {
+          return { level: 'drift', text: `${prefix}CENTER IN FRAME`, edge: 'both' };
+        }
+        return null;
+      }
+
+      function calcDwellProgress(elapsedSec, requiredSec = 1.0) {
+        if (requiredSec <= 0) return 1;
+        return Math.max(0, Math.min(1, elapsedSec / requiredSec));
+      }
+
+      function calcRenderBuffer(cssW, cssH, dpr = 1, maxW = 1920, maxH = 1080) {
+        const rawW = Math.max(1, Math.round(cssW * dpr));
+        const rawH = Math.max(1, Math.round(cssH * dpr));
+        const ratio = Math.min(1, maxW / rawW, maxH / rawH);
+        return {
+          width: Math.max(1, Math.round(rawW * ratio)),
+          height: Math.max(1, Math.round(rawH * ratio))
+        };
+      }
+
+      function calcCanvasScale(w, h) {
+        return Math.max(0.65, Math.min(w / 1000, h / 600));
+      }
+
+      function runSelfCheck() {
+        const assert = (cond, msg) => {
+          if (!cond) throw new Error(`SelfCheck FAILED: ${msg}`);
+        };
+
+        // 1. evaluatePoseMatch
+        const tPose = POSE_LIBRARY[0];
+        const pExact = evaluatePoseMatch({ leftArm: 'OUT', rightArm: 'OUT', squat: false }, tPose, false);
+        assert(pExact.score === 100 && pExact.leftOk && pExact.rightOk && pExact.squatOk, 'evaluatePoseMatch discrete exact');
+        const pVec = evaluatePoseMatch({ leftVec: { dx: -0.45, dy: -0.04 }, rightVec: { dx: 0.45, dy: 0.04 }, squat: false }, tPose, false);
+        assert(pVec.score === 100 && pVec.leftOk && pVec.rightOk, 'evaluatePoseMatch vector cone');
+        const sqPose = POSE_LIBRARY[10];
+        const sqStand = evaluatePoseMatch({ leftArm: 'IN', rightArm: 'IN', squat: false }, sqPose, false);
+        assert(!sqStand.squatOk && sqStand.score === 80, 'evaluatePoseMatch squat penalty');
+        const sqUpper = evaluatePoseMatch({ leftArm: 'IN', rightArm: 'IN', squat: false }, sqPose, true);
+        assert(sqUpper.squatOk && sqUpper.score === 100, 'evaluatePoseMatch upper-body ignores squat');
+
+        // 2. assignPlayersFromPoses
+        const makeLm = (rawX) => {
+          const arr = [];
+          arr[11] = { x: rawX, y: 0.4 };
+          arr[12] = { x: rawX, y: 0.4 };
+          return arr;
+        };
+        const lmLeftOnScreen = makeLm(0.75);  // mirrored X = 0.25 (left side)
+        const lmRightOnScreen = makeLm(0.25); // mirrored X = 0.75 (right side)
+        const twoP = assignPlayersFromPoses([lmRightOnScreen, lmLeftOnScreen], true);
+        assert(twoP.p1 === lmLeftOnScreen && twoP.p2 === lmRightOnScreen, 'assignPlayersFromPoses sorts left-to-right');
+        const singleRight = assignPlayersFromPoses([lmRightOnScreen], true);
+        assert(singleRight.p1 === null && singleRight.p2 === lmRightOnScreen, 'assignPlayersFromPoses single right stays P2');
+        const singleLeft = assignPlayersFromPoses([lmLeftOnScreen], true);
+        assert(singleLeft.p1 === lmLeftOnScreen && singleLeft.p2 === null, 'assignPlayersFromPoses single left stays P1');
+        const solo = assignPlayersFromPoses([lmRightOnScreen], false);
+        assert(solo.p1 === lmRightOnScreen && solo.p2 === null, 'assignPlayersFromPoses 1P always P1');
+
+        // 3. resolve2PMatchWinner
+        assert(resolve2PMatchWinner(900, 750) === 'P1 WINS!', 'resolve2PMatchWinner P1');
+        assert(resolve2PMatchWinner(600, 820) === 'P2 WINS!', 'resolve2PMatchWinner P2');
+        assert(resolve2PMatchWinner(500, 500) === 'DRAW!', 'resolve2PMatchWinner DRAW');
+
+        // 4. calcDwellProgress
+        assert(calcDwellProgress(-0.1, 1.0) === 0, 'calcDwellProgress low clamp');
+        assert(calcDwellProgress(0.5, 1.0) === 0.5, 'calcDwellProgress mid');
+        assert(calcDwellProgress(1.6, 1.0) === 1, 'calcDwellProgress high clamp');
+
+        // 5. calcRenderBuffer & calcCanvasScale
+        const buf4k = calcRenderBuffer(3840, 2160, 1);
+        assert(buf4k.width === 1920 && buf4k.height === 1080, 'calcRenderBuffer 4K cap');
+        assert(calcCanvasScale(3840, 2160) > calcCanvasScale(1280, 720), 'calcCanvasScale scales up');
+
+        console.log(`[Shadow Mirror ${APP_VERSION}] runSelfCheck PASSED (all assertions green).`);
+      }
+
+      // =========================================================================
+      // 2. PERSISTENT STORAGE (SANDBOX SAFE)
+      // =========================================================================
+      const STORAGE_KEY = 'shadow_mirror_v02_save';
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        return { bankedStash: 0, bestScore: 0, streak: 0, lastPlayDate: '' };
+      }
+
+      function writeSave(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (_) {}
+      }
+
+      function updateDailyStreak(save) {
+        const today = new Date().toISOString().slice(0, 10);
+        if (save.lastPlayDate === today) return;
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        if (save.lastPlayDate === yesterday) {
+          save.streak = (save.streak || 0) + 1;
+        } else {
+          save.streak = Math.max(1, save.streak || 1);
+        }
+        save.lastPlayDate = today;
+      }
+
+      const saveData = loadSave();
+
+      // =========================================================================
+      // 3. WEB AUDIO SYNTH ENGINE
+      // =========================================================================
+      const sound = {
+        ctx: null,
+        enabled: true,
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+        tone(freq, dur = 0.12, type = 'sine', gainVal = 0.14, delay = 0) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(gainVal, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        },
+        tick(step = 0) {
+          this.tone(420 + step * 70, 0.09, 'triangle', 0.12);
+        },
+        chime() {
+          this.tone(587.33, 0.14, 'sine', 0.13, 0);
+          this.tone(880.00, 0.22, 'sine', 0.14, 0.07);
+        },
+        firstLock() {
+          this.tone(659.25, 0.12, 'triangle', 0.14, 0);
+          this.tone(987.77, 0.20, 'sine', 0.15, 0.05);
+        },
+        perfect(combo = 1) {
+          const semitoneBoost = Math.min(12, Math.max(0, combo - 1));
+          const root = 440 * Math.pow(2, semitoneBoost / 12);
+          this.tone(root, 0.15, 'triangle', 0.14, 0);
+          this.tone(root * 1.25, 0.17, 'sine', 0.13, 0.05);
+          this.tone(root * 1.5, 0.24, 'sine', 0.14, 0.10);
+        },
+        good() {
+          this.tone(523.25, 0.13, 'triangle', 0.12, 0);
+          this.tone(659.25, 0.17, 'sine', 0.12, 0.06);
+        },
+        miss() {
+          this.tone(180, 0.22, 'sawtooth', 0.14, 0);
+          this.tone(135, 0.28, 'sawtooth', 0.12, 0.09);
+        },
+        waveClear() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            this.tone(f, 0.22, 'triangle', 0.14, i * 0.08);
+          });
+        }
+      };
+
+      // =========================================================================
+      // 4. GAME STATE (1P SOLO & 2P VERSUS)
+      // =========================================================================
+      function createPlayerState(id, color) {
+        return {
+          id,
+          color,
+          score: 0,
+          combo: 0,
+          maxCombo: 0,
+          perfects: 0,
+          totalMatchSum: 0,
+          posesGraded: 0,
+          squat: false,
+          leftArm: 'DOWN',
+          rightArm: 'DOWN',
+          leftVec: null,
+          rightVec: null,
+          match: { score: 0, leftOk: false, rightOk: false, squatOk: true },
+          holdElapsed: 0,
+          locked: false,
+          lockedFirst: false,
+          feedbackText: '',
+          feedbackColor: color,
+          feedbackTimer: 0,
+          // Webcam per-player tracking
+          baselineShoulderY: 0.40,
+          smoothShoulderX: id === 1 ? 0.30 : 0.70,
+          smoothShoulderY: 0.40,
+          rawCamX: id === 1 ? 0.30 : 0.70,
+          rawCamY: 0.40,
+          lostSec: 0,
+          zoneWarning: null,
+          hands: {
+            left: { x: 0.3, y: 0.5, visible: false },
+            right: { x: 0.7, y: 0.5, visible: false }
+          }
+        };
+      }
+
+      const state = {
+        mode: 'MENU', // MENU | READY | PLAYING | WAVE_CLEAR | GAME_OVER
+        is2P: false,
+        upperBodyOnly: false,
+        touchControlPlayer: 1, // 1 or 2 for bottom touch bar in 2P mode
+        wave: 1,
+        multiplier: 1.0,
+        shields: 3,
+        maxShields: 3,
+        posesPerWave: 8,
+        poseIndex: 0,
+        currentPose: POSE_LIBRARY[0],
+        poseDuration: 5.5,
+        poseElapsed: 0,
+        holdRequired: 0.45,
+        readyTimer: 3.0,
+        lastReadyInt: 4,
+        firstLockClaimed: false,
+        shakeTimer: 0,
+        flashColor: null,
+        flashAlpha: 0,
+        particles: [],
+
+        players: [
+          createPlayerState(1, '#38F28B'),
+          createPlayerState(2, '#38BDF8')
+        ],
+
+        webcam: {
+          active: false,
+          loading: false,
+          stream: null,
+          landmarker: null,
+          currentNumPoses: 1,
+          lastVideoTime: -1,
+          calibrating: false,
+          calibTimer: 0,
+          calibInterval: null,
+          dwell: {
+            targetBtn: null,
+            elapsed: 0,
+            cooldown: 0,
+            handKey: null,
+            playerIdx: 0
+          }
+        }
+      };
+
+      // =========================================================================
+      // 5. DOM REFERENCES
+      // =========================================================================
+      const gameCanvas = document.getElementById('gameCanvas');
+      const ctx = gameCanvas.getContext('2d');
+      const handCanvas = document.getElementById('handOverlay');
+      const hctx = handCanvas.getContext('2d');
+      const stageWrap = document.getElementById('stageWrap');
+      const videoEl = document.getElementById('webcamVideo');
+
+      const camIndicator = document.getElementById('camIndicator');
+      const statusBanner = document.getElementById('statusBanner');
+
+      const hud1P = document.getElementById('hud1P');
+      const hud2P = document.getElementById('hud2P');
+      const hudScore = document.getElementById('hudScore');
+      const hudWave = document.getElementById('hudWave');
+      const hudCombo = document.getElementById('hudCombo');
+      const hudShields = document.getElementById('hudShields');
+      const hudBest = document.getElementById('hudBest');
+      const hudP1Score = document.getElementById('hudP1Score');
+      const hud2PWave = document.getElementById('hud2PWave');
+      const hudP2Score = document.getElementById('hudP2Score');
+
+      const btnWebcam = document.getElementById('btnWebcam');
+      const btnCalibrate = document.getElementById('btnCalibrate');
+      const btnSound = document.getElementById('btnSound');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalKicker = document.getElementById('modalKicker');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalSub = document.getElementById('modalSub');
+      const selectorsWrap = document.getElementById('selectorsWrap');
+      const btnMode1P = document.getElementById('btnMode1P');
+      const btnMode2P = document.getElementById('btnMode2P');
+      const modeFullBody = document.getElementById('modeFullBody');
+      const modeUpperBody = document.getElementById('modeUpperBody');
+      const controlHint = document.getElementById('controlHint');
+      const modalStats = document.getElementById('modalStats');
+      const modalActions = document.getElementById('modalActions');
+
+      const touchPlayerSwitchGroup = document.getElementById('touchPlayerSwitchGroup');
+      const btnTouchP1 = document.getElementById('btnTouchP1');
+      const btnTouchP2 = document.getElementById('btnTouchP2');
+      const btnSquatToggle = document.getElementById('btnSquatToggle');
+
+      let bannerTimer = null;
+      function showStatus(msg, durationMs = 4000) {
+        statusBanner.textContent = msg;
+        statusBanner.classList.add('show');
+        clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => statusBanner.classList.remove('show'), durationMs);
+      }
+
+      function updateHUD() {
+        const p1 = state.players[0];
+        const p2 = state.players[1];
+        if (state.is2P) {
+          hud1P.style.display = 'none';
+          hud2P.style.display = 'flex';
+          hudP1Score.textContent = p1.score.toLocaleString();
+          hud2PWave.textContent = `R${state.wave}`;
+          hudP2Score.textContent = p2.score.toLocaleString();
+        } else {
+          hud1P.style.display = 'flex';
+          hud2P.style.display = 'none';
+          hudScore.textContent = p1.score.toLocaleString();
+          hudCombo.textContent = `${p1.combo}x`;
+          hudWave.textContent = `${state.wave} (${state.multiplier.toFixed(1)}x)`;
+          hudShields.textContent = `${state.shields}/${state.maxShields}`;
+          hudBest.textContent = `${saveData.bestScore.toLocaleString()} / ${saveData.streak}d`;
+        }
+      }
+
+      function updateControlHint() {
+        if (state.is2P) {
+          controlHint.textContent = 'P1: Q/W/A/S/Z (L-Arm), E/R/D/F/C (R-Arm), Space (Squat) | P2: U/I/J/K/N (L-Arm), O/P/L/;/M (R-Arm), Enter (Squat).';
+        } else {
+          controlHint.textContent = 'Keyboard: Q/W/A/S/Z (Left Arm), E/R/D/F/C (Right Arm), Space (hold Squat). Or enable Webcam for hands-free play.';
+        }
+        touchPlayerSwitchGroup.style.display = state.is2P ? 'flex' : 'none';
+        if (!state.is2P) state.touchControlPlayer = 1;
+        syncFallbackButtons();
+      }
+
+      // =========================================================================
+      // 6. CANVAS RESIZING (1080P BACKING BUFFER CAP FOR 4K TVS)
+      // =========================================================================
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = stageWrap.getBoundingClientRect();
+        const buf = calcRenderBuffer(rect.width, rect.height, dpr, 1920, 1080);
+        if (gameCanvas.width !== buf.width || gameCanvas.height !== buf.height) {
+          gameCanvas.width = buf.width;
+          gameCanvas.height = buf.height;
+        }
+        const hBuf = calcRenderBuffer(window.innerWidth, window.innerHeight, dpr, 1920, 1080);
+        if (handCanvas.width !== hBuf.width || handCanvas.height !== hBuf.height) {
+          handCanvas.width = hBuf.width;
+          handCanvas.height = hBuf.height;
+        }
+      }
+      window.addEventListener('resize', resizeCanvases);
+      resizeCanvases();
+
+      // =========================================================================
+      // 7. GAMEPLAY FLOW (1P SURVIVAL & 2P VERSUS)
+      // =========================================================================
+      function getActivePosePool() {
+        return state.upperBodyOnly
+          ? POSE_LIBRARY.filter(p => !p.squat)
+          : POSE_LIBRARY;
+      }
+
+      function pickNextPose() {
+        const pool = getActivePosePool();
+        let next = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && state.currentPose && next.id === state.currentPose.id) {
+          next = pool[(pool.indexOf(next) + 1) % pool.length];
+        }
+        state.currentPose = next;
+        state.poseDuration = Math.max(2.9, 5.5 - (state.wave - 1) * 0.55);
+        state.poseElapsed = 0;
+        state.firstLockClaimed = false;
+        for (const p of state.players) {
+          p.holdElapsed = 0;
+          p.locked = false;
+          p.lockedFirst = false;
+        }
+      }
+
+      function spawnBurst(cx, cy, color, count = 22) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+          const spd = 110 + Math.random() * 240;
+          state.particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8,
+            size: 3 + Math.random() * 4.5,
+            color
+          });
+        }
+      }
+
+      function setPlayerFeedback(p, text, color) {
+        p.feedbackText = text;
+        p.feedbackColor = color;
+        p.feedbackTimer = 0.95;
+      }
+
+      function resetPlayerStats(p) {
+        p.score = 0;
+        p.combo = 0;
+        p.maxCombo = 0;
+        p.perfects = 0;
+        p.totalMatchSum = 0;
+        p.posesGraded = 0;
+        p.holdElapsed = 0;
+        p.locked = false;
+        p.lockedFirst = false;
+        p.feedbackTimer = 0;
+      }
+
+      function startNewRun() {
+        sound.ensure();
+        state.wave = 1;
+        state.multiplier = 1.0;
+        state.shields = state.maxShields;
+        resetPlayerStats(state.players[0]);
+        resetPlayerStats(state.players[1]);
+        startWave();
+      }
+
+      function startWave() {
+        modalBackdrop.classList.remove('open');
+        state.mode = 'READY';
+        state.poseIndex = 0;
+        state.readyTimer = 3.0;
+        state.lastReadyInt = 4;
+        if (state.is2P) {
+          // Reset round scores for fresh 2P round while keeping wave counter
+          for (const p of state.players) {
+            p.holdElapsed = 0;
+            p.locked = false;
+            p.lockedFirst = false;
+          }
+        }
+        pickNextPose();
+        updateHUD();
+      }
+
+      function getPlayerCenterX(playerIdx) {
+        const w = gameCanvas.width;
+        if (!state.is2P) return w * 0.5;
+        return playerIdx === 0 ? w * 0.25 : w * 0.75;
+      }
+
+      function lockPlayerPerfect(pIdx) {
+        const p = state.players[pIdx];
+        if (p.locked) return;
+        p.locked = true;
+        p.combo += 1;
+        p.maxCombo = Math.max(p.maxCombo, p.combo);
+        p.perfects += 1;
+        p.totalMatchSum += Math.max(75, p.match.score);
+        p.posesGraded += 1;
+
+        const speedBonus = Math.round(Math.max(0, (state.poseDuration - state.poseElapsed) * 20));
+        let pts = Math.round((150 + speedBonus) * state.multiplier);
+        let label = `PERFECT! +${pts}`;
+
+        if (state.is2P && !state.firstLockClaimed) {
+          state.firstLockClaimed = true;
+          p.lockedFirst = true;
+          pts += 50;
+          label = `+50 FIRST! +${pts}`;
+          sound.firstLock();
+        } else {
+          sound.perfect(p.combo);
+        }
+
+        p.score += pts;
+        setPlayerFeedback(p, label, p.color);
+        spawnBurst(getPlayerCenterX(pIdx), gameCanvas.height * 0.54, p.color, 26);
+
+        if (!state.is2P) {
+          state.flashColor = '#38F28B';
+          state.flashAlpha = 0.24;
+        }
+        updateHUD();
+      }
+
+      function gradeUnlockedPlayerOnTimeout(pIdx) {
+        const p = state.players[pIdx];
+        if (p.locked) return;
+        const sc = p.match.score;
+        p.totalMatchSum += sc;
+        p.posesGraded += 1;
+
+        const cx = getPlayerCenterX(pIdx);
+        const cy = gameCanvas.height * 0.54;
+
+        if (sc >= 75) {
+          p.combo += 1;
+          p.maxCombo = Math.max(p.maxCombo, p.combo);
+          const pts = Math.round(110 * state.multiplier);
+          p.score += pts;
+          sound.good();
+          setPlayerFeedback(p, `GREAT! +${pts}`, '#38BDF8');
+          spawnBurst(cx, cy, '#38BDF8', 18);
+        } else if (sc >= 60) {
+          p.combo += 1;
+          p.maxCombo = Math.max(p.maxCombo, p.combo);
+          const pts = Math.round(70 * state.multiplier);
+          p.score += pts;
+          sound.good();
+          setPlayerFeedback(p, `GOOD +${pts}`, '#FFB84D');
+          spawnBurst(cx, cy, '#FFB84D', 12);
+        } else {
+          p.combo = 0;
+          sound.miss();
+          setPlayerFeedback(p, 'MISS!', '#FF5C77');
+          spawnBurst(cx, cy, '#FF5C77', 18);
+          if (!state.is2P) {
+            state.shields = Math.max(0, state.shields - 1);
+            state.shakeTimer = 0.35;
+            state.flashColor = '#FF5C77';
+            state.flashAlpha = 0.28;
+          }
+        }
+      }
+
+      function advancePoseOrFinishWave() {
+        updateHUD();
+        if (!state.is2P && state.shields <= 0) {
+          end1PRun(false);
+          return;
+        }
+        state.poseIndex += 1;
+        if (state.poseIndex >= state.posesPerWave) {
+          if (state.is2P) {
+            open2PRoundEndModal();
+          } else {
+            open1PWaveClearModal();
+          }
+        } else {
+          pickNextPose();
+        }
+      }
+
+      function open1PWaveClearModal() {
+        state.mode = 'WAVE_CLEAR';
+        sound.waveClear();
+        const p1 = state.players[0];
+        const nextMult = Number((1.0 + state.wave * 0.5).toFixed(1));
+
+        modalKicker.textContent = `WAVE ${state.wave} CLEARED`;
+        modalTitle.textContent = 'PUSH YOUR LUCK?';
+        modalSub.textContent = `Bank your ${p1.score.toLocaleString()} points safely into your stash, or risk them in Wave ${state.wave + 1} for a ${nextMult}x multiplier.`;
+        selectorsWrap.style.display = 'none';
+        modalStats.style.display = 'grid';
+        document.getElementById('stat1Label').textContent = 'Unbanked Run';
+        document.getElementById('stat1Val').textContent = p1.score.toLocaleString();
+        document.getElementById('stat2Label').textContent = 'Banked Stash';
+        document.getElementById('stat2Val').textContent = saveData.bankedStash.toLocaleString();
+        document.getElementById('stat3Label').textContent = 'Next Multiplier';
+        document.getElementById('stat3Val').textContent = `${nextMult}x`;
+
+        modalActions.innerHTML = '';
+        const btnBank = document.createElement('button');
+        btnBank.className = 'btn cyan-btn';
+        btnBank.textContent = 'Bank Score Safe';
+        btnBank.onclick = () => end1PRun(true);
+
+        const btnRisk = document.createElement('button');
+        btnRisk.className = 'btn primary';
+        btnRisk.textContent = `Risk Wave ${state.wave + 1} (${nextMult}x)`;
+        btnRisk.onclick = () => {
+          state.wave += 1;
+          state.multiplier = nextMult;
+          startWave();
+        };
+
+        modalActions.append(btnBank, btnRisk);
+        modalBackdrop.classList.add('open');
+      }
+
+      function end1PRun(banked) {
+        state.mode = 'GAME_OVER';
+        const p1 = state.players[0];
+        if (banked) {
+          saveData.bankedStash += p1.score;
+          if (p1.score > saveData.bestScore) saveData.bestScore = p1.score;
+          updateDailyStreak(saveData);
+          writeSave(saveData);
+          sound.chime();
+        } else {
+          updateDailyStreak(saveData);
+          writeSave(saveData);
+        }
+        updateHUD();
+
+        modalKicker.textContent = banked ? 'EXTRACTION COMPLETE' : 'HEARTS DEPLETED';
+        modalTitle.textContent = banked ? 'SCORE BANKED!' : 'RUN ENDED';
+        modalSub.textContent = banked
+          ? `You banked ${p1.score.toLocaleString()} points with a ${p1.maxCombo}x max combo. Ready for another round?`
+          : `You ran out of hearts on Wave ${state.wave}. Your Banked Stash and Daily Streak remain safe.`;
+
+        selectorsWrap.style.display = 'flex';
+        modalStats.style.display = 'grid';
+        document.getElementById('stat1Label').textContent = banked ? 'Banked Run' : 'Max Combo';
+        document.getElementById('stat1Val').textContent = banked ? p1.score.toLocaleString() : `${p1.maxCombo}x`;
+        document.getElementById('stat2Label').textContent = 'Total Stash';
+        document.getElementById('stat2Val').textContent = saveData.bankedStash.toLocaleString();
+        document.getElementById('stat3Label').textContent = 'Daily Streak';
+        document.getElementById('stat3Val').textContent = `${saveData.streak}d`;
+
+        modalActions.innerHTML = '';
+        const btnAgain = document.createElement('button');
+        btnAgain.className = 'btn primary';
+        btnAgain.textContent = 'Play Again';
+        btnAgain.onclick = startNewRun;
+        modalActions.append(btnAgain);
+        modalBackdrop.classList.add('open');
+      }
+
+      function open2PRoundEndModal() {
+        state.mode = 'GAME_OVER';
+        sound.waveClear();
+        const p1 = state.players[0];
+        const p2 = state.players[1];
+        const winner = resolve2PMatchWinner(p1.score, p2.score);
+        const p1Acc = p1.posesGraded > 0 ? Math.round(p1.totalMatchSum / p1.posesGraded) : 0;
+        const p2Acc = p2.posesGraded > 0 ? Math.round(p2.totalMatchSum / p2.posesGraded) : 0;
+
+        modalKicker.textContent = `2P VERSUS ROUND ${state.wave} COMPLETE`;
+        modalTitle.textContent = winner;
+        modalSub.textContent = `P1: ${p1.perfects} Perfects (${p1Acc}% avg) | P2: ${p2.perfects} Perfects (${p2Acc}% avg).`;
+
+        selectorsWrap.style.display = 'flex';
+        modalStats.style.display = 'grid';
+        document.getElementById('stat1Label').textContent = 'P1 Score';
+        document.getElementById('stat1Val').textContent = p1.score.toLocaleString();
+        document.getElementById('stat2Label').textContent = 'P2 Score';
+        document.getElementById('stat2Val').textContent = p2.score.toLocaleString();
+        document.getElementById('stat3Label').textContent = 'Result';
+        document.getElementById('stat3Val').textContent = winner;
+
+        modalActions.innerHTML = '';
+        const btnNext = document.createElement('button');
+        btnNext.className = 'btn cyan-btn';
+        btnNext.textContent = 'Next Round';
+        btnNext.onclick = () => {
+          state.wave += 1;
+          startWave();
+        };
+
+        const btnRematch = document.createElement('button');
+        btnRematch.className = 'btn primary';
+        btnRematch.textContent = 'Rematch';
+        btnRematch.onclick = startNewRun;
+
+        modalActions.append(btnNext, btnRematch);
+        modalBackdrop.classList.add('open');
+      }
+
+      // =========================================================================
+      // 8. WEBCAM & MEDIAPIPE POSE LANDMARKER (DYNAMIC 1P / 2P)
+      // =========================================================================
+      async function syncLandmarkerNumPoses() {
+        const desired = state.is2P ? 2 : 1;
+        if (!state.webcam.landmarker || state.webcam.currentNumPoses === desired) return;
+        try {
+          await state.webcam.landmarker.setOptions({ numPoses: desired });
+          state.webcam.currentNumPoses = desired;
+        } catch (err) {
+          console.warn('Could not update numPoses:', err);
+        }
+      }
+
+      async function enableWebcam() {
+        if (state.webcam.loading) return;
+        if (state.webcam.active) {
+          disableWebcam();
+          return;
+        }
+
+        state.webcam.loading = true;
+        btnWebcam.textContent = 'Loading Camera...';
+
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('Webcam API unavailable in this browser.');
+          }
+
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640 }, height: { ideal: 360 }, facingMode: 'user' },
+            audio: false
+          });
+          state.webcam.stream = stream;
+          videoEl.srcObject = stream;
+          await videoEl.play();
+
+          const desiredPoses = state.is2P ? 2 : 1;
+          if (!state.webcam.landmarker) {
+            const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/vision_bundle.mjs');
+            const fileset = await vision.FilesetResolver.forVisionTasks(
+              'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.12/wasm'
+            );
+            state.webcam.landmarker = await vision.PoseLandmarker.createFromOptions(fileset, {
+              baseOptions: {
+                modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+                delegate: 'GPU'
+              },
+              runningMode: 'VIDEO',
+              numPoses: desiredPoses
+            });
+            state.webcam.currentNumPoses = desiredPoses;
+          } else {
+            await syncLandmarkerNumPoses();
+          }
+
+          state.webcam.active = true;
+          for (const p of state.players) {
+            p.lostSec = 0;
+            p.zoneWarning = null;
+          }
+          camIndicator.classList.add('active');
+          document.body.classList.add('tv-webcam-mode');
+          btnWebcam.textContent = 'Disable Webcam';
+          btnWebcam.classList.add('active-state');
+          showStatus('Webcam active! Step back 1.5 to 2.5m and click Calibrate Pose.', 3600);
+        } catch (err) {
+          disableWebcam();
+          showStatus(`Webcam unavailable (${err.message || 'permission denied'}). Keyboard and touch controls remain active.`, 5000);
+        } finally {
+          state.webcam.loading = false;
+        }
+      }
+
+      function disableWebcam() {
+        cancelCalibration();
+        if (state.webcam.stream) {
+          state.webcam.stream.getTracks().forEach(t => t.stop());
+          state.webcam.stream = null;
+        }
+        videoEl.srcObject = null;
+        state.webcam.active = false;
+        for (const p of state.players) {
+          p.leftVec = null;
+          p.rightVec = null;
+          p.zoneWarning = null;
+          p.hands.left.visible = false;
+          p.hands.right.visible = false;
+        }
+        camIndicator.classList.remove('active');
+        document.body.classList.remove('tv-webcam-mode');
+        btnWebcam.textContent = 'Enable Webcam';
+        btnWebcam.classList.remove('active-state');
+      }
+
+      function cancelCalibration() {
+        if (state.webcam.calibInterval) {
+          clearInterval(state.webcam.calibInterval);
+          state.webcam.calibInterval = null;
+        }
+        state.webcam.calibrating = false;
+        state.webcam.calibTimer = 0;
+        btnCalibrate.textContent = 'Calibrate Pose';
+        btnCalibrate.classList.remove('danger');
+      }
+
+      function toggleCalibration() {
+        sound.ensure();
+        if (!state.webcam.active) {
+          showStatus('Enable Webcam first to calibrate standing height.', 3200);
+          return;
+        }
+        if (state.webcam.calibrating) {
+          cancelCalibration();
+          showStatus('Calibration cancelled.', 2000);
+          return;
+        }
+
+        state.webcam.calibrating = true;
+        state.webcam.calibTimer = 5;
+        btnCalibrate.textContent = 'Cancel (5s)';
+        btnCalibrate.classList.add('danger');
+        sound.tick(0);
+
+        state.webcam.calibInterval = setInterval(() => {
+          state.webcam.calibTimer -= 1;
+          if (state.webcam.calibTimer > 0) {
+            btnCalibrate.textContent = `Cancel (${state.webcam.calibTimer}s)`;
+            sound.tick(5 - state.webcam.calibTimer);
+          } else {
+            const activeCount = state.is2P ? 2 : 1;
+            let calibratedAny = false;
+            for (let i = 0; i < activeCount; i++) {
+              const p = state.players[i];
+              if (p.lostSec < 0.35) {
+                p.baselineShoulderY = p.smoothShoulderY;
+                calibratedAny = true;
+              }
+            }
+            if (calibratedAny) {
+              sound.chime();
+              showStatus(state.is2P ? 'Standing poses calibrated for detected players!' : 'Standing pose calibrated!', 2600);
+            } else {
+              sound.miss();
+              showStatus('No body detected at 0. Previous baseline kept; step into view and retry.', 3600);
+            }
+            cancelCalibration();
+          }
+        }, 1000);
+      }
+
+      function applyLandmarksToPlayer(p, lm, dt, label) {
+        if (!lm || !lm[11] || !lm[12]) {
+          p.lostSec += dt;
+          p.hands.left.visible = false;
+          p.hands.right.visible = false;
+          p.zoneWarning = getCameraZoneWarning(p.rawCamX, p.rawCamY, p.lostSec, label);
+          return;
+        }
+
+        p.lostSec = 0;
+        const ls = lm[11];
+        const rs = lm[12];
+        const rawMidX = 1 - (ls.x + rs.x) * 0.5;
+        const rawMidY = (ls.y + rs.y) * 0.5;
+        p.rawCamX = rawMidX;
+        p.rawCamY = rawMidY;
+
+        const alphaBody = 0.35;
+        p.smoothShoulderX += (rawMidX - p.smoothShoulderX) * alphaBody;
+        p.smoothShoulderY += (rawMidY - p.smoothShoulderY) * alphaBody;
+
+        p.squat = (p.smoothShoulderY - p.baselineShoulderY) > 0.105;
+
+        const mPt = (idx) => {
+          const pt = lm[idx];
+          return pt ? { x: 1 - pt.x, y: pt.y, v: pt.visibility ?? 1 } : null;
+        };
+
+        const viewLeftShoulder = mPt(12);
+        const viewLeftWrist = mPt(16);
+        const viewRightShoulder = mPt(11);
+        const viewRightWrist = mPt(15);
+
+        if (viewLeftShoulder && viewLeftWrist) {
+          const dx = viewLeftWrist.x - viewLeftShoulder.x;
+          const dy = viewLeftWrist.y - viewLeftShoulder.y;
+          p.leftVec = { dx, dy };
+          p.leftArm = classifyArmState(dx, dy, 'left');
+        }
+        if (viewRightShoulder && viewRightWrist) {
+          const dx = viewRightWrist.x - viewRightShoulder.x;
+          const dy = viewRightWrist.y - viewRightShoulder.y;
+          p.rightVec = { dx, dy };
+          p.rightArm = classifyArmState(dx, dy, 'right');
+        }
+
+        // Menu hand cursors (index 19/20, fallback wrist 15/16)
+        const updateHand = (key, idxTip, idxWrist) => {
+          const tip = mPt(idxTip);
+          const wrist = mPt(idxWrist);
+          const pt = (tip && tip.v > 0.35) ? tip : (wrist && wrist.v > 0.35 ? wrist : null);
+          const h = p.hands[key];
+          if (!pt) {
+            h.visible = false;
+            return;
+          }
+          h.visible = true;
+          h.x += (pt.x - h.x) * 0.42;
+          h.y += (pt.y - h.y) * 0.42;
+        };
+        updateHand('left', 20, 16);
+        updateHand('right', 19, 15);
+
+        p.zoneWarning = getCameraZoneWarning(rawMidX, rawMidY, 0, label);
+      }
+
+      function updateWebcamPose(dt) {
+        if (!state.webcam.active || !state.webcam.landmarker || videoEl.readyState < 2) return;
+
+        const nowMs = performance.now();
+        if (videoEl.currentTime === state.webcam.lastVideoTime) return;
+        state.webcam.lastVideoTime = videoEl.currentTime;
+
+        const res = state.webcam.landmarker.detectForVideo(videoEl, nowMs);
+        const assigned = assignPlayersFromPoses(res ? res.landmarks : [], state.is2P);
+
+        applyLandmarksToPlayer(state.players[0], assigned.p1, dt, state.is2P ? 'P1' : '');
+        if (state.is2P) {
+          applyLandmarksToPlayer(state.players[1], assigned.p2, dt, 'P2');
+        }
+      }
+
+      // =========================================================================
+      // 9. HANDS-FREE DWELL-TO-CLICK MENUS (#handOverlay - P1 EMERALD, P2 CYAN)
+      // =========================================================================
+      function updateAndRenderHandOverlay(dt) {
+        hctx.clearRect(0, 0, handCanvas.width, handCanvas.height);
+        if (!state.webcam.active || state.mode === 'PLAYING') {
+          state.webcam.dwell.targetBtn = null;
+          state.webcam.dwell.elapsed = 0;
+          return;
+        }
+
+        const w = handCanvas.width;
+        const h = handCanvas.height;
+        const scale = calcCanvasScale(w, h);
+        const dwell = state.webcam.dwell;
+        if (dwell.cooldown > 0) dwell.cooldown = Math.max(0, dwell.cooldown - dt);
+
+        const visibleButtons = Array.from(document.querySelectorAll('button')).filter(btn => {
+          const r = btn.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return false;
+          if (modalBackdrop.classList.contains('open')) {
+            return modalBackdrop.contains(btn) || btn.closest('.topbar');
+          }
+          return true;
+        });
+
+        const activePlayers = state.is2P ? 2 : 1;
+        let hoveredBtn = null;
+        let hoveredHand = null;
+        let hoveredPlayerIdx = 0;
+        const pad = 12 * scale;
+
+        for (let pIdx = 0; pIdx < activePlayers; pIdx++) {
+          const p = state.players[pIdx];
+          for (const key of ['left', 'right']) {
+            const hand = p.hands[key];
+            if (!hand.visible) continue;
+            const clientX = hand.x * window.innerWidth;
+            const clientY = hand.y * window.innerHeight;
+
+            for (const btn of visibleButtons) {
+              const r = btn.getBoundingClientRect();
+              if (clientX >= r.left - pad && clientX <= r.right + pad && clientY >= r.top - pad && clientY <= r.bottom + pad) {
+                hoveredBtn = btn;
+                hoveredHand = key;
+                hoveredPlayerIdx = pIdx;
+                break;
+              }
+            }
+            if (hoveredBtn) break;
+          }
+          if (hoveredBtn) break;
+        }
+
+        if (hoveredBtn && dwell.cooldown <= 0) {
+          if (dwell.targetBtn === hoveredBtn) {
+            dwell.elapsed += dt;
+          } else {
+            dwell.targetBtn = hoveredBtn;
+            dwell.elapsed = 0;
+          }
+          dwell.handKey = hoveredHand;
+          dwell.playerIdx = hoveredPlayerIdx;
+          const prog = calcDwellProgress(dwell.elapsed, 1.0);
+          if (prog >= 1) {
+            sound.chime();
+            hoveredBtn.click();
+            dwell.cooldown = 0.9;
+            dwell.elapsed = 0;
+            dwell.targetBtn = null;
+          }
+        } else {
+          dwell.targetBtn = null;
+          dwell.elapsed = 0;
+          dwell.handKey = null;
+        }
+
+        // Draw hand halos for active players
+        for (let pIdx = 0; pIdx < activePlayers; pIdx++) {
+          const p = state.players[pIdx];
+          const haloCol = pIdx === 0 ? '#38F28B' : '#38BDF8';
+          const fillCol = pIdx === 0 ? 'rgba(56, 242, 139, 0.20)' : 'rgba(56, 189, 248, 0.20)';
+
+          for (const key of ['left', 'right']) {
+            const hand = p.hands[key];
+            if (!hand.visible) continue;
+            const hx = hand.x * w;
+            const hy = hand.y * h;
+            const r = 18 * scale;
+
+            hctx.save();
+            hctx.beginPath();
+            hctx.arc(hx, hy, r, 0, Math.PI * 2);
+            hctx.fillStyle = fillCol;
+            hctx.fill();
+            hctx.lineWidth = 3 * scale;
+            hctx.strokeStyle = haloCol;
+            hctx.stroke();
+
+            if (dwell.playerIdx === pIdx && dwell.handKey === key && dwell.elapsed > 0) {
+              const prog = calcDwellProgress(dwell.elapsed, 1.0);
+              hctx.beginPath();
+              hctx.arc(hx, hy, r + 6 * scale, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+              hctx.lineWidth = 5 * scale;
+              hctx.strokeStyle = haloCol;
+              hctx.stroke();
+            }
+            hctx.restore();
+          }
+        }
+      }
+
+      // =========================================================================
+      // 10. KEYBOARD & TOUCH FALLBACK CONTROLS
+      // =========================================================================
+      function syncFallbackButtons() {
+        const activeP = state.players[state.touchControlPlayer - 1];
+        const isP2 = state.touchControlPlayer === 2;
+
+        btnTouchP1.classList.toggle('active', !isP2);
+        btnTouchP2.classList.toggle('active', isP2);
+        btnTouchP2.classList.toggle('p2-active', isP2);
+
+        document.querySelectorAll('.pose-btn[data-side]').forEach(btn => {
+          const side = btn.dataset.side;
+          const st = btn.dataset.state;
+          const active = (side === 'left' && activeP.leftArm === st) ||
+                         (side === 'right' && activeP.rightArm === st);
+          btn.classList.toggle('active', active);
+          btn.classList.toggle('p2-active', active && isP2);
+        });
+        btnSquatToggle.classList.toggle('active', activeP.squat);
+        btnSquatToggle.classList.toggle('p2-active', activeP.squat && isP2);
+      }
+
+      btnTouchP1.addEventListener('click', () => {
+        state.touchControlPlayer = 1;
+        syncFallbackButtons();
+      });
+      btnTouchP2.addEventListener('click', () => {
+        state.touchControlPlayer = 2;
+        syncFallbackButtons();
+      });
+
+      document.querySelectorAll('.pose-btn[data-side]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sound.ensure();
+          const p = state.players[state.touchControlPlayer - 1];
+          if (btn.dataset.side === 'left') p.leftArm = btn.dataset.state;
+          if (btn.dataset.side === 'right') p.rightArm = btn.dataset.state;
+          p.leftVec = null;
+          p.rightVec = null;
+          syncFallbackButtons();
+        });
+      });
+
+      btnSquatToggle.addEventListener('click', () => {
+        sound.ensure();
+        const p = state.players[state.touchControlPlayer - 1];
+        p.squat = !p.squat;
+        syncFallbackButtons();
+      });
+
+      const P1_KEY_MAP = {
+        KeyQ: ['left', 'UP'],
+        KeyW: ['left', 'DIAG_UP'],
+        KeyA: ['left', 'OUT'],
+        KeyS: ['left', 'IN'],
+        KeyZ: ['left', 'DOWN'],
+        KeyE: ['right', 'UP'],
+        KeyR: ['right', 'DIAG_UP'],
+        KeyD: ['right', 'OUT'],
+        KeyF: ['right', 'IN'],
+        KeyC: ['right', 'DOWN']
+      };
+
+      const P2_KEY_MAP = {
+        KeyU: ['left', 'UP'],
+        KeyI: ['left', 'DIAG_UP'],
+        KeyJ: ['left', 'OUT'],
+        KeyK: ['left', 'IN'],
+        KeyN: ['left', 'DOWN'],
+        KeyO: ['right', 'UP'],
+        KeyP: ['right', 'DIAG_UP'],
+        KeyL: ['right', 'OUT'],
+        Semicolon: ['right', 'IN'],
+        KeyM: ['right', 'DOWN']
+      };
+
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        if (P1_KEY_MAP[e.code]) {
+          sound.ensure();
+          const [side, st] = P1_KEY_MAP[e.code];
+          const p1 = state.players[0];
+          if (side === 'left') p1.leftArm = st;
+          else p1.rightArm = st;
+          p1.leftVec = null;
+          p1.rightVec = null;
+          syncFallbackButtons();
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          sound.ensure();
+          state.players[0].squat = true;
+          syncFallbackButtons();
+        } else if (state.is2P && P2_KEY_MAP[e.code]) {
+          sound.ensure();
+          const [side, st] = P2_KEY_MAP[e.code];
+          const p2 = state.players[1];
+          if (side === 'left') p2.leftArm = st;
+          else p2.rightArm = st;
+          p2.leftVec = null;
+          p2.rightVec = null;
+          syncFallbackButtons();
+        } else if (state.is2P && e.code === 'Enter' && state.mode === 'PLAYING') {
+          e.preventDefault();
+          sound.ensure();
+          state.players[1].squat = true;
+          syncFallbackButtons();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space') {
+          state.players[0].squat = false;
+          syncFallbackButtons();
+        } else if (state.is2P && e.code === 'Enter') {
+          state.players[1].squat = false;
+          syncFallbackButtons();
+        }
+      });
+
+      // Top bar & modal bindings
+      btnWebcam.addEventListener('click', enableWebcam);
+      btnCalibrate.addEventListener('click', toggleCalibration);
+      btnSound.addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        btnSound.textContent = sound.enabled ? 'Sound: On' : 'Sound: Off';
+        if (sound.enabled) sound.tick(1);
+      });
+      btnFullscreen.addEventListener('click', () => {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        } catch (_) {}
+      });
+
+      btnMode1P.addEventListener('click', () => {
+        state.is2P = false;
+        btnMode1P.classList.add('selected');
+        btnMode2P.classList.remove('selected', 'cyan-sel');
+        syncLandmarkerNumPoses();
+        updateControlHint();
+        updateHUD();
+      });
+
+      btnMode2P.addEventListener('click', () => {
+        state.is2P = true;
+        btnMode2P.classList.add('selected', 'cyan-sel');
+        btnMode1P.classList.remove('selected');
+        syncLandmarkerNumPoses();
+        updateControlHint();
+        updateHUD();
+      });
+
+      modeFullBody.addEventListener('click', () => {
+        state.upperBodyOnly = false;
+        modeFullBody.classList.add('selected');
+        modeUpperBody.classList.remove('selected');
+      });
+
+      modeUpperBody.addEventListener('click', () => {
+        state.upperBodyOnly = true;
+        modeUpperBody.classList.add('selected');
+        modeFullBody.classList.remove('selected');
+      });
+
+      document.getElementById('btnStartGame').addEventListener('click', startNewRun);
+
+      // =========================================================================
+      // 11. RENDERING (1P CENTERED & 2P 50/50 SPLIT ARENA)
+      // =========================================================================
+      function drawProceduralSilhouette(cx, cy, unit, pose, style) {
+        const squatDrop = pose.squat ? unit * 0.42 : 0;
+        const headY = cy - unit * 1.15 + squatDrop;
+        const shoulderY = cy - unit * 0.72 + squatDrop;
+        const hipY = cy + unit * 0.15 + squatDrop * 0.75;
+        const footY = cy + unit * 1.15;
+        const shoulderW = unit * 0.42;
+        const armLen = unit * 0.85;
+
+        const armEnd = (side, armState) => {
+          const v = ARM_UNIT_VECTORS[armState] || ARM_UNIT_VECTORS.DOWN;
+          const sx = cx + (side === 'left' ? -shoulderW : shoulderW);
+          const dx = (side === 'left' ? -v.outX : v.outX) * armLen;
+          const dy = v.dy * armLen;
+          return { sx, sy: shoulderY, ex: sx + dx, ey: shoulderY + dy };
+        };
+
+        const lArm = armEnd('left', pose.leftArm);
+        const rArm = armEnd('right', pose.rightArm);
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const drawSeg = (x1, y1, x2, y2, color, lw) => {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          ctx.stroke();
+        };
+
+        const lw = style.lineWidth;
+        const torsoCol = style.torsoColor;
+        const kneeSpread = pose.squat ? unit * 0.42 : unit * 0.24;
+        const kneeY = pose.squat ? hipY + unit * 0.22 : (hipY + footY) * 0.5;
+        drawSeg(cx - shoulderW, shoulderY, cx + shoulderW, shoulderY, torsoCol, lw);
+        drawSeg(cx, shoulderY, cx, hipY, torsoCol, lw);
+        drawSeg(cx - unit * 0.22, hipY, cx + unit * 0.22, hipY, torsoCol, lw);
+        drawSeg(cx - unit * 0.22, hipY, cx - kneeSpread, kneeY, torsoCol, lw);
+        drawSeg(cx - kneeSpread, kneeY, cx - unit * 0.26, footY, torsoCol, lw);
+        drawSeg(cx + unit * 0.22, hipY, cx + kneeSpread, kneeY, torsoCol, lw);
+        drawSeg(cx + kneeSpread, kneeY, cx + unit * 0.26, footY, torsoCol, lw);
+
+        ctx.beginPath();
+        ctx.arc(cx, headY, unit * 0.22, 0, Math.PI * 2);
+        ctx.strokeStyle = torsoCol;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+
+        drawSeg(lArm.sx, lArm.sy, lArm.ex, lArm.ey, style.leftColor, lw * 1.15);
+        drawSeg(rArm.sx, rArm.sy, rArm.ex, rArm.ey, style.rightColor, lw * 1.15);
+
+        for (const [end, col] of [[lArm, style.leftColor], [rArm, style.rightColor]]) {
+          ctx.beginPath();
+          ctx.arc(end.ex, end.ey, lw * 0.7, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function renderPlayerArena(pIdx, cx, cy, arenaW, arenaH, scale, progress) {
+        const p = state.players[pIdx];
+        const accent = p.color;
+        const wallScale = 0.58 + progress * 0.42;
+        const wallW = Math.min(arenaW * 0.80, 480 * scale) * wallScale;
+        const wallH = Math.min(arenaH * 0.68, 390 * scale) * wallScale;
+
+        // Cutout frame
+        ctx.save();
+        ctx.strokeStyle = p.locked ? accent : (progress > 0.78 ? '#FF5C77' : 'rgba(255, 255, 255, 0.24)');
+        ctx.lineWidth = (2.2 + progress * 2.5) * scale;
+        ctx.strokeRect(cx - wallW * 0.5, cy - wallH * 0.5, wallW, wallH);
+        ctx.fillStyle = p.locked ? 'rgba(56, 242, 139, 0.06)' : 'rgba(255, 255, 255, 0.02)';
+        ctx.fillRect(cx - wallW * 0.5, cy - wallH * 0.5, wallW, wallH);
+        ctx.restore();
+
+        // Target Silhouette
+        const silUnit = Math.min(arenaW, arenaH) * (state.is2P ? 0.175 : 0.195);
+        if (state.currentPose) {
+          drawProceduralSilhouette(cx, cy, silUnit, state.currentPose, {
+            lineWidth: 11 * scale,
+            torsoColor: 'rgba(242, 245, 248, 0.18)',
+            leftColor: 'rgba(242, 245, 248, 0.28)',
+            rightColor: 'rgba(242, 245, 248, 0.28)'
+          });
+        }
+
+        // Player Silhouette with real-time per-limb feedback
+        const m = p.match;
+        const leftCol = m.leftOk ? '#38F28B' : '#FFB84D';
+        const rightCol = m.rightOk ? '#38F28B' : '#FFB84D';
+        const torsoCol = m.squatOk ? accent : '#FF5C77';
+
+        ctx.save();
+        if (state.webcam.active && p.lostSec > 0.35) {
+          ctx.setLineDash([7 * scale, 7 * scale]);
+          ctx.globalAlpha = 0.42;
+        }
+        drawProceduralSilhouette(cx, cy, silUnit * 0.96, p, {
+          lineWidth: 5.5 * scale,
+          torsoColor: torsoCol,
+          leftColor: leftCol,
+          rightColor: rightCol
+        });
+        ctx.restore();
+
+        // Radial Match % Ring & Hold-Lock Arc
+        const ringR = silUnit * 1.44;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 7 * scale;
+        ctx.stroke();
+
+        const matchFrac = m.score / 100;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * matchFrac);
+        ctx.strokeStyle = p.locked ? accent : (m.score >= 75 ? '#38F28B' : (m.score >= 60 ? '#FFB84D' : '#FF5C77'));
+        ctx.lineWidth = 7 * scale;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        if (state.mode === 'PLAYING' && p.holdElapsed > 0 && !p.locked) {
+          const holdFrac = Math.min(1, p.holdElapsed / state.holdRequired);
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringR + 10 * scale, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * holdFrac);
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 4.5 * scale;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Per-player header badge & Match %
+        ctx.save();
+        ctx.textAlign = 'center';
+        if (state.is2P) {
+          ctx.font = `800 ${Math.round(18 * scale)}px 'Syne', sans-serif`;
+          ctx.fillStyle = accent;
+          ctx.fillText(pIdx === 0 ? 'P1' : 'P2', cx, cy - ringR - 26 * scale);
+        }
+        ctx.font = `700 ${Math.round(15 * scale)}px 'JetBrains Mono', monospace`;
+        ctx.fillStyle = p.locked ? accent : (m.score >= 75 ? '#38F28B' : '#93A0B0');
+        ctx.fillText(p.locked ? 'LOCKED!' : `${m.score}%`, cx, cy + ringR + 24 * scale);
+
+        if (p.feedbackTimer > 0) {
+          ctx.font = `800 ${Math.round(26 * scale)}px 'Syne', sans-serif`;
+          ctx.fillStyle = p.feedbackColor;
+          ctx.fillText(p.feedbackText, cx, cy - ringR - (state.is2P ? 48 : 16) * scale);
+        }
+        ctx.restore();
+
+        // Out-of-camera-zone warning for this player
+        if (state.webcam.active && p.zoneWarning && (state.mode === 'READY' || state.mode === 'PLAYING')) {
+          const warn = p.zoneWarning;
+          const pulse = 0.55 + 0.45 * Math.sin(performance.now() * 0.01);
+          const bw = Math.min(arenaW - 24 * scale, 290 * scale);
+          const bh = 36 * scale;
+          ctx.save();
+          ctx.fillStyle = `rgba(255, 92, 119, ${0.88 * pulse})`;
+          ctx.beginPath();
+          ctx.roundRect(cx - bw * 0.5, gameCanvas.height - bh - 16 * scale, bw, bh, 10 * scale);
+          ctx.fill();
+          ctx.fillStyle = '#0E1013';
+          ctx.textAlign = 'center';
+          ctx.font = `800 ${Math.round(14 * scale)}px 'JetBrains Mono', monospace`;
+          ctx.fillText(warn.text, cx, gameCanvas.height - 29 * scale);
+          ctx.restore();
+        }
+      }
+
+      function renderStage() {
+        const w = gameCanvas.width;
+        const h = gameCanvas.height;
+        const scale = calcCanvasScale(w, h);
+        const cx = w * 0.5;
+        const cy = h * 0.56;
+
+        ctx.save();
+        if (state.shakeTimer > 0) {
+          const mag = 9 * scale * (state.shakeTimer / 0.35);
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        // Background
+        ctx.fillStyle = '#0E1013';
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle perspective lines
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.lineWidth = 1.2 * scale;
+        for (let i = 0; i < 12; i++) {
+          const ang = (Math.PI * 2 * i) / 12;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(ang) * w, cy + Math.sin(ang) * h);
+          ctx.stroke();
+        }
+
+        const progress = state.mode === 'PLAYING'
+          ? Math.min(1, state.poseElapsed / state.poseDuration)
+          : 0.25;
+
+        if (state.is2P) {
+          // Crisp 1px center divider
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx, h * 0.18);
+          ctx.lineTo(cx, h);
+          ctx.stroke();
+
+          renderPlayerArena(0, w * 0.25, cy, w * 0.5, h, scale, progress);
+          renderPlayerArena(1, w * 0.75, cy, w * 0.5, h, scale, progress);
+        } else {
+          renderPlayerArena(0, cx, cy, w, h, scale, progress);
+        }
+
+        // Shared Top Target Pose Header
+        if (state.currentPose && (state.mode === 'PLAYING' || state.mode === 'READY')) {
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.font = `800 ${Math.round(28 * scale)}px 'Syne', sans-serif`;
+          ctx.fillStyle = '#F2F5F8';
+          ctx.fillText(state.currentPose.name, cx, h * 0.09);
+
+          const timeLeft = Math.max(0, state.poseDuration - state.poseElapsed).toFixed(1);
+          ctx.font = `700 ${Math.round(15 * scale)}px 'JetBrains Mono', monospace`;
+          ctx.fillStyle = '#93A0B0';
+          ctx.fillText(`POSE ${state.poseIndex + 1}/${state.posesPerWave}   |   ${timeLeft}s`, cx, h * 0.135);
+
+          if (state.currentPose.squat && !state.upperBodyOnly) {
+            ctx.fillStyle = '#FFB84D';
+            ctx.font = `800 ${Math.round(16 * scale)}px 'JetBrains Mono', monospace`;
+            ctx.fillText('SQUAT!', cx, h * 0.175);
+          }
+          ctx.restore();
+        }
+
+        // Particles
+        for (const pt of state.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size * scale, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Hit Flash
+        if (state.flashAlpha > 0 && state.flashColor) {
+          ctx.save();
+          ctx.globalAlpha = state.flashAlpha;
+          ctx.fillStyle = state.flashColor;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+
+        // Pre-Wave GET READY Countdown
+        if (state.mode === 'READY') {
+          ctx.save();
+          ctx.fillStyle = 'rgba(14, 16, 19, 0.58)';
+          ctx.fillRect(0, 0, w, h);
+          ctx.textAlign = 'center';
+          ctx.font = `800 ${Math.round(26 * scale)}px 'Syne', sans-serif`;
+          ctx.fillStyle = '#38BDF8';
+          ctx.fillText(state.is2P ? `ROUND ${state.wave} - GET READY` : `WAVE ${state.wave} - GET READY`, cx, cy - 48 * scale);
+          ctx.font = `800 ${Math.round(92 * scale)}px 'JetBrains Mono', monospace`;
+          ctx.fillStyle = '#38F28B';
+          ctx.fillText(String(Math.ceil(state.readyTimer)), cx, cy + 44 * scale);
+          ctx.restore();
+        }
+
+        // 5-Second Calibration Overlay
+        if (state.webcam.calibrating) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(14, 16, 19, 0.74)';
+          ctx.fillRect(0, 0, w, h);
+          ctx.textAlign = 'center';
+          ctx.font = `800 ${Math.round(26 * scale)}px 'Syne', sans-serif`;
+          ctx.fillStyle = '#FFB84D';
+          ctx.fillText(state.is2P ? 'BOTH PLAYERS: STAND STILL' : 'STAND STILL IN PLAY SPOT', cx, cy - 52 * scale);
+          ctx.font = `800 ${Math.round(108 * scale)}px 'JetBrains Mono', monospace`;
+          ctx.fillStyle = '#F2F5F8';
+          ctx.fillText(String(state.webcam.calibTimer), cx, cy + 54 * scale);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 12. MAIN ANIMATION LOOP
+      // =========================================================================
+      let lastTime = performance.now();
+      function gameLoop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        updateWebcamPose(dt);
+
+        const activeCount = state.is2P ? 2 : 1;
+        if (state.currentPose) {
+          for (let i = 0; i < activeCount; i++) {
+            state.players[i].match = evaluatePoseMatch(state.players[i], state.currentPose, state.upperBodyOnly);
+          }
+        }
+
+        if (state.mode === 'READY') {
+          state.readyTimer -= dt;
+          const curInt = Math.ceil(state.readyTimer);
+          if (curInt < state.lastReadyInt && curInt > 0) {
+            state.lastReadyInt = curInt;
+            sound.tick(3 - curInt);
+          }
+          if (state.readyTimer <= 0) {
+            state.mode = 'PLAYING';
+            sound.chime();
+          }
+        } else if (state.mode === 'PLAYING') {
+          state.poseElapsed += dt;
+
+          for (let i = 0; i < activeCount; i++) {
+            const p = state.players[i];
+            if (p.locked) continue;
+            if (p.match.score >= 75) {
+              p.holdElapsed += dt;
+              if (p.holdElapsed >= state.holdRequired) {
+                lockPlayerPerfect(i);
+              }
+            } else {
+              p.holdElapsed = Math.max(0, p.holdElapsed - dt * 1.5);
+            }
+          }
+
+          const allLocked = state.is2P
+            ? (state.players[0].locked && state.players[1].locked)
+            : state.players[0].locked;
+
+          if (allLocked) {
+            advancePoseOrFinishWave();
+          } else if (state.poseElapsed >= state.poseDuration) {
+            for (let i = 0; i < activeCount; i++) {
+              if (!state.players[i].locked) {
+                gradeUnlockedPlayerOnTimeout(i);
+              }
+            }
+            advancePoseOrFinishWave();
+          }
+        }
+
+        // Decay FX
+        if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+        if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 1.2);
+        for (const p of state.players) {
+          if (p.feedbackTimer > 0) p.feedbackTimer = Math.max(0, p.feedbackTimer - dt);
+        }
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+
+        renderStage();
+        updateAndRenderHandOverlay(dt);
+        requestAnimationFrame(gameLoop);
+      }
+
+      window.onload = () => {
+        runSelfCheck();
+        updateControlHint();
+        updateHUD();
+        resizeCanvases();
+        requestAnimationFrame(gameLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
